@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-02T18:59:06+08:00",
+  "updatedAt": "2026-12-02T20:34:21+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -65,6 +65,14 @@
       "path": "previews/crm-order-association/",
       "updatedAt": "2026-12-02T18:51:33+08:00",
       "createdAt": "2026-12-02T18:50:26+08:00"
+    },
+    {
+      "slug": "large-order-partial-return",
+      "name": "大订单部分归还与服务费扣退",
+      "summary": "商家与CRM扫码发起、用户连续授权认证签约、实际商品租金核对、期末切换及服务费扣退到账演示，附逐页PRD。",
+      "path": "previews/large-order-partial-return/",
+      "updatedAt": "2026-12-02T20:34:21+08:00",
+      "createdAt": "2026-12-02T20:34:21+08:00"
     }
   ]
 }
