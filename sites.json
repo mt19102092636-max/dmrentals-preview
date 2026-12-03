@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-03T15:14:01+08:00",
+  "updatedAt": "2026-12-03T15:16:45+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -31,7 +31,7 @@
       "name": "CRM风控基座 · 公海领取规则",
       "summary": "按账号角色配置线下销售与电销客服的领取上限，支持限定数量、不限及超限归属，附 PRD。",
       "path": "previews/crm-pool-claim-rules/",
-      "updatedAt": "2026-12-03T15:14:01+08:00",
+      "updatedAt": "2026-12-03T15:16:45+08:00",
       "createdAt": "2026-11-11T15:55:54+08:00"
     },
     {
