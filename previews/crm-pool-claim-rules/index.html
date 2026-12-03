@@ -12,7 +12,7 @@
 .changed-quota{background:#fff2eb;border:1px solid #f0b29d;border-radius:4px;padding:4px 8px}
 .summary{align-items:center}
 #dialog .pairgrid.single{grid-template-columns:minmax(0,1fr);width:min(480px,95vw)}
-</style></head><body>
+[hidden]{display:none!important}</style></head><body>
 <header class="top"><div class="brand"><i>♞</i>雕马CRM管理系统</div><div class="nav"><b>CRM</b><span>商学院管理</span><span>商学院</span><span>工单</span></div><div class="user">AI　体验馆二维码　演示账号　⌄</div></header>
 <div class="work"><aside class="rail"><label>CRM 风控基座 / 页面切换</label><button class="choice on" data-page="setting">⚙　业务设置</button><button class="choice" data-page="pool">▤　公海客户列表</button><div class="demo-role" id="demoRole" hidden><label for="actor">演示领取身份</label><select id="actor"><option value="sales">线下销售</option><option value="phone">电销客服</option></select></div></aside><main class="main"><div class="crumb"><span class="parentCrumb">系统管理</span>　/　<span id="crumb">业务设置</span></div><div class="stage"><div class="heading"><h1 id="pagetitle">CRM后台 · 业务设置</h1><span class="tag">静态原型 · 示例数据</span></div><div class="split" id="split"><section class="board"><div class="apphead"><strong>雕马CRM管理系统</strong><span>CRM</span><span>商学院管理</span><span>商学院</span><span>工单</span><small>体验馆二维码　演示账号⌄</small></div><div class="sidenav"><aside class="menu" id="menu"><div>员工管理</div><div>职务管理</div><div>组织架构</div><div>企业管理</div><div>系统管理</div><div class="sel">业务设置</div><div>基础配置</div></aside><div class="content"><div class="innercrumb">☰　<span class="parentCrumb">系统管理</span>　/　<span id="innercrumb">业务设置</span></div><section class="page" id="settingPage"><div class="box"><h2>客户绑定渠道归属人设置</h2><div class="radio"><label><input type="radio" name="bind" checked> 启用</label><label><input type="radio" name="bind"> 不启用</label></div><div class="formrow"><label>绑定渠道名称：</label><input value="系统自然渠道" disabled><label>指定流入：</label><select><option>固定归属人</option><option>绑定归属人</option></select><label>归属人员：</label><input value="示例客服"></div><div class="formrow"><label>绑定渠道名称：</label><input value="CRM扫码渠道" disabled><label>指定流入：</label><select><option>绑定归属人</option><option>固定归属人</option></select></div><button class="btn green" onclick="toast('渠道归属设置已保存')">保存</button></div>
 <form class="box" id="policyForm">
@@ -20,16 +20,27 @@
   <p>领取时先校验当前登录账号的领取权限，再按账号的 CRM 业务角色匹配下方规则。</p>
   <div class="team">
     <div class="teamtop"><strong>线下销售</strong></div>
-    <div class="formrow">个人领取上限：<b>100</b></div>
-    <div class="formrow"><label for="overflow">超限归属：</label>
-      <select id="overflow"><option value="assign">指定归属人员</option><option value="self">仍归属领取人</option></select>
-      <label for="owner" id="ownerLabel">归属人员：</label>
-      <input id="owner" value="示例销售主管" maxlength="30" required>
+    <div class="formrow"><label for="salesMode">个人领取上限：</label>
+      <select id="salesMode"><option value="limited" selected>限定数量</option><option value="unlimited">不限</option></select>
+      <input id="salesLimit" type="number" min="1" step="1" value="100" aria-label="线下销售个人领取上限">
+    </div>
+    <div class="formrow" id="salesOverflowRow"><label for="salesOverflow">超限归属：</label>
+      <select id="salesOverflow"><option value="assign">指定归属人员</option><option value="self">仍归属领取人</option></select>
+      <label for="salesOwner" id="salesOwnerLabel">归属人员：</label>
+      <input id="salesOwner" value="示例销售主管" maxlength="30">
     </div>
   </div>
-  <div class="team"><div class="teamtop"><strong>电销客服</strong></div>
-    <div class="formrow">个人领取上限：<b>不限</b></div>
-    <p class="muted">通过现有领取校验后，客户直接归属领取人。</p>
+  <div class="team">
+    <div class="teamtop"><strong>电销客服</strong></div>
+    <div class="formrow"><label for="phoneMode">个人领取上限：</label>
+      <select id="phoneMode"><option value="limited">限定数量</option><option value="unlimited" selected>不限</option></select>
+      <input id="phoneLimit" type="number" min="1" step="1" value="100" aria-label="电销客服个人领取上限">
+    </div>
+    <div class="formrow" id="phoneOverflowRow"><label for="phoneOverflow">超限归属：</label>
+      <select id="phoneOverflow"><option value="assign">指定归属人员</option><option value="self">仍归属领取人</option></select>
+      <label for="phoneOwner" id="phoneOwnerLabel">归属人员：</label>
+      <input id="phoneOwner" value="" maxlength="30">
+    </div>
   </div>
   <button class="btn green" style="margin-top:14px" type="submit">保存</button>
 </form>
@@ -60,7 +71,7 @@ const roles = {
   phone: {name:'电销客服', held:126, today:0, limit:Infinity}
 };
 const dailyLimit = 2;
-let policy = {overflow:'assign', owner:'示例销售主管'};
+let policies = {sales: {overflow:'assign', owner:'示例销售主管'}, phone: {overflow:'assign', owner:''}};
 let applied = {};
 const selected = new Set();
 const records = [
@@ -84,14 +95,14 @@ el('filters').innerHTML = filterFields.map(([key,label,control]) => `<label>${la
 const pagePrd = {
   setting:`<h3>按账号的 CRM 业务角色匹配规则</h3>
   <p>过去电销客服需要人工调高上限，漏调时客户会被转给线下销售的指定归属人员。提交领取时，后端先校验当前登录账号的公海领取权限。有领取权限时，读取该账号的 CRM 业务角色，匹配线下销售或电销客服规则。新员工配置电销客服角色后自动适用对应规则。</p>
-  <ul><li>线下销售：个人领取上限为 100，达到上限后按配置决定下一位客户的归属。</li><li>电销客服：个人领取总量不限，通过领取校验后归属领取人。</li></ul>
-  <h3>合并超限归属设置</h3>
-  <p>在线下销售规则下选择「指定归属人员」或「仍归属领取人」。选择指定时归属人员必填，当前值为示例销售主管。点击同区「保存」后，对后续领取生效。原型用姓名输入演示人员选择。</p>
+  <ul><li>线下销售：默认个人领取上限 100，支持修改数量或选择「不限」。</li><li>电销客服：默认「不限」，支持改为限定数量并设置超限归属。</li></ul>
+  <h3>上限与超限归属设置</h3><p>两个角色分别配置。限定数量时必填大于 0 的整数，并选择超限归属方式；指定归属人员时人员必填。选择「不限」时隐藏数量和超限归属配置，也无需填写归属人员。点击保存后，新配置对后续领取生效。</p>
+  <p>两个角色均支持「指定归属人员」或「仍归属领取人」。原型用姓名输入演示人员选择。</p>
   <h3>待确认</h3><p>现有 CRM 是否已配置这两个业务角色，以及账号同时拥有两个角色或未匹配角色时如何处理。</p>`,
   pool:`<h3>剩余可领取用户总数</h3>
-  <ul><li>线下销售：显示个人剩余量 / 100，例如 1/100。</li><li>电销客服：显示「不限」，当日领取额度仍独立校验。</li></ul>
+  <ul><li>限定数量时，显示个人剩余量 / 已保存上限；剩余量为上限减当前持有量，最小为 0。</li><li>配置不限时显示「不限」，当日领取额度仍独立校验。</li></ul>
   <h3>单条与批量领取归属</h3>
-  <p>提交时由后端校验当前登录账号的领取权限，再按账号的 CRM 业务角色应用规则。原型左侧的身份切换用于模拟不同账号角色。线下销售领取第 100 位客户时归属本人，下一位按超限配置处理。电销客服通过领取校验后归属本人。批量领取逐条应用同一规则。</p>`
+  <p>提交时由后端校验当前登录账号的领取权限，再按账号的 CRM 业务角色应用规则。原型左侧的身份切换用于模拟不同账号角色。两个角色均按已保存上限校验。达到数量上限后，下一位按对应角色的超限配置处理；配置不限时通过领取校验后归属本人。批量领取逐条应用同一规则。</p>`
 };
 
 function switchPage(page) {
@@ -124,26 +135,50 @@ function toast(message) {
   el('toast').classList.add('show');
   toastTimer = setTimeout(() => el('toast').classList.remove('show'), 3600);
 }
-function syncOwnerField() {
-  const show = el('overflow').value === 'assign';
-  el('ownerLabel').hidden = !show;
-  el('owner').hidden = !show;
-  el('owner').required = show;
-  el('owner').disabled = !show;
+function syncPolicyFields(key) {
+  const limited = el(key+'Mode').value === 'limited';
+  const assigned = limited && el(key+'Overflow').value === 'assign';
+  el(key+'Limit').hidden = !limited;
+  el(key+'Limit').disabled = !limited;
+  el(key+'Limit').required = limited;
+  el(key+'OverflowRow').hidden = !limited;
+  el(key+'Overflow').disabled = !limited;
+  el(key+'OwnerLabel').hidden = !assigned;
+  el(key+'Owner').hidden = !assigned;
+  el(key+'Owner').disabled = !assigned;
+  el(key+'Owner').required = assigned;
 }
-el('overflow').onchange = syncOwnerField;
-el('owner').oninput = () => el('owner').setCustomValidity('');
+for (const key of ['sales','phone']) {
+  el(key+'Mode').onchange = () => syncPolicyFields(key);
+  el(key+'Overflow').onchange = () => syncPolicyFields(key);
+  el(key+'Owner').oninput = () => el(key+'Owner').setCustomValidity('');
+  syncPolicyFields(key);
+}
 el('policyForm').onsubmit = event => {
   event.preventDefault();
-  const overflow = el('overflow').value;
-  const owner = el('owner').value.trim();
-  if (overflow === 'assign' && !owner) {
-    el('owner').setCustomValidity('请输入归属人员');
-    el('owner').reportValidity();
-    return;
+  const next = {};
+  for (const key of ['sales','phone']) {
+    const limited = el(key+'Mode').value === 'limited';
+    const limit = limited ? Number(el(key+'Limit').value) : Infinity;
+    const overflow = el(key+'Overflow').value;
+    const owner = el(key+'Owner').value.trim();
+    if (limited && (!Number.isSafeInteger(limit) || limit < 1)) {
+      toast('个人领取上限需填写大于 0 的整数');
+      el(key+'Limit').focus();
+      return;
+    }
+    if (limited && overflow === 'assign' && !owner) {
+      el(key+'Owner').setCustomValidity('请输入归属人员');
+      el(key+'Owner').reportValidity();
+      return;
+    }
+    next[key] = {limit, overflow, owner};
   }
-  policy = {overflow,owner};
-  toast('公海领取规则已保存');
+  for (const key of ['sales','phone']) {
+    roles[key].limit = next[key].limit;
+    policies[key] = {overflow:next[key].overflow, owner:next[key].owner};
+  }
+  toast('公海领取规则已保存，后续领取应用新配置');
 };
 
 function visibleRecords() {
@@ -234,11 +269,12 @@ function claim(ids) {
   if (!targets.length) return;
   const title = ids.length === 1 ? '领取客户确认' : '批量领取确认';
   openDialog(title, `<p class="change-heading">当前账号角色：${actor.name} <span class="change-label">本次改动</span></p><p>领取 ${targets.length} 位客户：${targets.map(record=>record.name).join('、')}</p>`,
-    '<h3>一、本次改动</h3><p>提交时先校验当前登录账号的领取权限，再读取账号的 CRM 业务角色，逐条决定归属。线下销售达到个人上限后按超限配置处理，电销客服通过领取校验后归属本人。</p>',
+    '<h3>一、本次改动</h3><p>提交时先校验当前登录账号的领取权限，再读取账号的 CRM 业务角色，逐条决定归属。按当前角色已保存的上限和超限归属配置处理；配置不限时通过领取校验后归属本人。</p>',
     () => {
       if (targets.some(record=>record.owner)) return toast('客户状态已变化，请重新选择');
       if (actor.today + targets.length > dailyLimit) return toast('当日剩余领取额度不足');
       let assigned = 0;
+      const policy = policies[key];
       for (const record of targets) {
         const redirect = actor.held >= actor.limit && policy.overflow === 'assign';
         record.owner = redirect ? policy.owner : actor.name;
