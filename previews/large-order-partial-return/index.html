@@ -77,7 +77,7 @@
 .qr-panel35{text-align:center;background:#fff;border:1px solid #e5eaf0;border-radius:8px;padding:18px;margin:16px 0}.qr-panel35 svg{width:230px;height:230px;max-width:100%;display:block;margin:auto;background:white}.qr-panel35 p{font-size:13px;line-height:1.8;color:#697480}.qr-status35{color:#29955a}.qr-review35{border:1px dashed #c6d0dc;border-radius:6px;padding:14px;font-size:12px;background:#f8fafc}.qr-review35 p{line-height:1.8;color:#7d8794}.qr-review35 label{display:flex;align-items:center;gap:10px;margin:10px 0}.qr-review35 select{font-size:12px}.qr-review35 button{margin-top:10px}.sales-actions19 button{display:block;margin:5px 0;text-align:left}.qr-origin35{font-size:12px;color:#777;background:#fff;padding:10px 13px;border-radius:10px;margin-bottom:10px}
 </style></head>
 <body>
-<header class="reviewbar"><div><strong>大订单部分归还 <span class="muted">/</span> 原型与 PRD</strong><small>V3.3 · 2026.12.02 修订 · 扫码办理与技术服务费扣退演示</small></div><div class="review-actions"><button id="guide">操作路径</button><button id="receipts">模拟回执</button><button id="resetData">重置样例</button><button id="resetWidth">恢复比例</button><button data-action="ui13-focus">放大原型</button></div></header>
+<header class="reviewbar"><div><strong>大订单部分归还 <span class="muted">/</span> 原型与 PRD</strong><small>V3.3 · 2026.12.03 修订 · 补齐各端新增 / 调整评审标识</small></div><div class="review-actions"><button id="guide">操作路径</button><button id="receipts">模拟回执</button><button id="resetData">重置样例</button><button id="resetWidth">恢复比例</button><button data-action="ui13-focus">放大原型</button></div></header>
 <div class="workspace"><nav class="reviewnav" id="reviewnav"></nav><div class="layout" id="layout"><main class="board" id="board"></main><div id="resizer" class="resizer" role="separator" aria-label="调整原型与 PRD 宽度" aria-orientation="vertical" tabindex="0"></div><aside class="prd" aria-label="当前页面需求说明"><header class="prd-head"><div class="titleblock"><small>CONTEXTUAL PRD</small><strong id="prdTitle">订单列表</strong></div><button id="togglePrd" aria-expanded="true">收起说明</button></header><div class="prd-content" id="prdContent"></div></aside></div></div>
 <div id="overlay" class="overlay" hidden></div><div id="toast" class="toast" role="status" hidden></div>
 <script>
@@ -4500,5 +4500,99 @@ function resetWidth(){prdCollapsed=false;setWidth(innerWidth<=1400?320:370);sync
 $('#resetWidth').onclick=resetWidth;$('#resizer').ondblclick=resetWidth;$('#resizer').onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const w=$('.prd').getBoundingClientRect().width;setWidth(w+(e.key==='ArrowLeft'?20:-20))}if(e.key==='Home'){e.preventDefault();resetWidth()}};
 $('#resizer').onpointerdown=e=>{const el=e.currentTarget;el.setPointerCapture(e.pointerId);document.body.style.userSelect='none';const move=v=>setWidth($('#layout').getBoundingClientRect().right-v.clientX);el.addEventListener('pointermove',move);const end=()=>{document.body.style.userSelect='';el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end)};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)};
 document.addEventListener('keydown',e=>{if($('#overlay').hidden)return;if(e.key==='Escape'){closeModal();return}if(e.key==='Tab'){const els=[...$('#overlay').querySelectorAll('button:not(:disabled),input,select,textarea,a[href]')].filter(x=>x.getClientRects().length),first=els[0],last=els[els.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
+// Review-only annotations. No order, payment or demo state is changed here.
+function cleanMarks37(root){root?.querySelectorAll('.review-mark16,.change-tag').forEach(e=>e.remove())}
+function plain37(el){if(!el)return '';const copy=el.cloneNode(true);cleanMarks37(copy);return copy.textContent.trim()}
+function markGroup37(root,selector,added,ref,description,entries){
+ const els=typeof selector==='string'?[...root.querySelectorAll(selector)]:selector.filter(Boolean);
+ if(!els.length)return;
+ for(const el of els){mark16(el,added,ref,description);el.lastElementChild?.classList.add('review-mark37')}
+ if(!entries.some(x=>x.ref===ref))entries.push({added,ref,description});
+}
+function markerDoc37(panel,entries){
+ if(!panel)return;panel.querySelectorAll('.marker-doc37').forEach(e=>e.remove());
+ const list='<ul class="prd16-changes">'+entries.map(x=>'<li><span class="prd16-no">'+x.ref+'</span><b>'+(x.added?'新增':'调整')+'</b> · '+esc(x.description)+'</li>').join('')+'</ul>';
+ const existing=panel.querySelector('.prd16-changes');
+ if(existing){existing.outerHTML=list}else if(entries.length){panel.insertAdjacentHTML('afterbegin','<section class="marker-doc37"><h3 class="prd16-heading">本页变更位置</h3>'+list+'</section>')}
+ panel.insertAdjacentHTML('beforeend','<section class="marker-doc37"><h3 class="prd16-heading">原型操作 · 变更标识</h3><p class="prd16-note">红色“新增”表示本期新入口、页面或弹窗；橙色“调整”表示原页面的局部变化。编号与本页说明对应。整页 / 整个弹窗新增仅在标题标一次，内部字段由标题统一覆盖；既有页面未变动的部分不加标识。标识仅供评审，不参与订单状态或收费。</p></section>');
+}
+function annotatePage37(){
+ const root=$('#board');if(!root)return;cleanMarks37(root);const entries=[];
+ const mark=(selector,added,ref,description)=>markGroup37(root,selector,added,ref,description,entries);
+ const text=(selector,value)=>[...root.querySelectorAll(selector)].filter(el=>plain37(el)===value);
+ if(view==='orders'||view==='merchant'){
+  mark('[data-action="v33-merchant-form"]',true,'①','当前订单新增发起部分归还入口，保存后由用户本人扫码办理。');
+  mark('[data-action="v33-receive"]',false,'②','原归还验收入口增加寄出日、逐商品实收及用户办理状态核对。');
+  mark('[data-action="v33-rent-form"]',true,'③','新增本期租金确认入口：系统预填，商家可修改并留痕。');
+  mark('.period32-summary',false,'④','订单内补充归还进度、实际起租日、后台账期起点及计租查看入口。');
+  mark('[data-action="v35-qr"]',true,'⑤','待用户办理时新增二维码入口；授权、认证和签署完成后隐藏。');
+  mark('[data-action="export-orders"]',false,'⑥','原订单导出补充本次归还、新旧关联、双日期及办理状态。');
+  mark('[data-action="v28-order-income"]',true,'⑦','在当前关联订单查看同根订单的原扣、新扣与实际退回流水。');
+  const bare=[...root.querySelectorAll('[data-action="v33-progress"]')].filter(el=>!el.closest('.period32-summary'));
+  mark(bare,true,'⑧','新增当前批次进度与本期商品计租明细查看入口。');
+ }else if(view==='crmOrders'){
+  mark('[data-action="v35-crm-form"]',true,'①','CRM当前订单新增发起部分归还，保存后生成用户本人办理二维码。');
+  mark('[data-action="v35-qr"]',true,'②','仅待用户办理时显示二维码；完成授权、认证和签署后隐藏。');
+  mark(text('th','操作'),false,'③','操作列补充跟进及已授权标识，销售线下跟进，不能代用户办理。');
+  mark('[data-action="v33-progress"]',true,'④','新增只读归还进度入口，与商家读取同一事件。');
+ }else if(view==='income'){
+  mark([root.querySelector('#feeType')?.closest('label')?.querySelector('span')],false,'①','来源/去路增加技术服务费退回等对应流水类型。');
+  mark(text('th','交易说明'),false,'②','原交易说明补充收费基数、覆盖期、渠道凭证及服务费变更查看入口。');
+  mark(text('th','关联订单'),false,'③','原单与关联新单可同根追溯；只按实际扣款和退商家到账回执入账。');
+ }else if(view==='detail'){
+  for(const th of root.querySelectorAll('.detail-desc th')){
+   const td=th.nextElementSibling;if(!td)continue;
+   if(plain37(th)==='关联订单'&&td.querySelector('button'))mark([th],false,'①','沿用原关联订单位置，补充部分归还原新单及办理进度。');
+   if(plain37(th)==='服务费'&&td.querySelector('button'))mark([th],false,'②','原服务费字段增加本次服务费扣退明细查看。');
+  }
+  mark('[data-action="v28-order-income"]',true,'③','新增当前订单关联收支查看入口，保留原详情页签及字段结构。');
+ }else if(view==='mobile'){
+  const c=current32(mobileId),whole=['authorize','identity34','face34','contract','handover','segments33'].includes(mobilePage)&&!!c;
+  if(whole){mark([root.querySelector('.phone-head>span')],true,'①','本期新增的归还连续办理页面：授权、身份核验、协议签署、归还进度或商品计租详情，内部字段由标题统一标识。')}
+  else if(mobilePage==='return'){
+   mark([root.querySelector('#miniShip33')?.closest('label')?.querySelector('span')],true,'①','原物流区新增用户寄出日期，作为实际起租日期；不替代商家验收时间。');
+   mark([root.querySelector('.mini-warning')],false,'②','原提示调整为直接告知用户：提交部分归还时连续完成新单授权、身份核验及协议签署。');
+   if(stock33(order(mobileId)).length>1)mark(text('h4', '归还数量（还剩'+stock33(order(mobileId)).reduce((a,i)=>a+i.remaining,0)+'件未归还）'),false,'③','多商品时按SKU填写本批归还数量，保持原全部归还 / 自定义结构。');
+  }else if(mobilePage==='list'){
+   mark('.mini-inline22',false,'①','仅存在本次归还记录的订单补充轻量进度和查看入口；保留原订单状态页签。');
+  }else if(mobilePage==='detail'&&c){
+   mark('.mini-related34 h4',true,'①','原订单详情内新增本次部分归还关联信息，仅有归还事件时展示。');
+   mark('.mini-state-tag',false,'②','原状态区域补充部分归还进度，旧单在切换前仍继续履约。');
+  }else if(mobilePage==='document'&&c&&miniDocumentKind33==='bill'){
+   mark([root.querySelector('#miniScroll h4')],false,'①','原账单页补充本期商品实际计租、商家确认结果和实际退款进度。');
+  }
+ }else if(view==='overview'||view==='scenarios'){
+  mark('.page-title',true,'①','本期新增评审说明页面，展示部分归还流程、节点变化及边界，页面内容统一由标题覆盖。');
+ }else if(view==='crm'||view==='crmDetail'){
+  mark(text('th','备注'),false,'①','沿原业绩明细的备注查看本次部分归还及关联费用变化，历史业绩仍保留原记录。');
+  mark('[data-action="v15-relations"]',true,'②','新增当前订单关联变化查看入口。');
+ }
+ markerDoc37($('#prdContent'),entries);
+}
+function annotateModal37(title){
+ const root=$('#overlay .modal-card'),panel=$('#overlay .modal-prd');if(!root)return;
+ const head=root.querySelector('#modalTitle');const clean=(title||plain37(head)).replace(/<[^>]*>/g,'').replace(/本次新增|本次调整/g,'').trim();
+ const whole=/^(发起部分归还|用户扫码办理|确认本期租金|本期实际商品计租明细|部分归还办理进度|本次剩余设备租赁协议|服务费变更明细|演示目录 \/ 操作记录|模拟回执与期末切换|订单操作记录)$/.test(clean);
+ if(!whole&&!/归还验收|归还记录/.test(clean))return;
+ cleanMarks37(root);const entries=[];
+ if(whole){markGroup37(root,[head],true,'①','本期新增“'+clean+'”弹窗，内部字段与按钮由标题统一标识。',entries)}
+ else if(/归还验收/.test(clean)){
+  markGroup37(root,[head],false,'①','沿用原归还验收，增加本批寄出日、归还商品和新单授权状态核对；验收不立即完结旧单。',entries);
+ }else{markGroup37(root,[...root.querySelectorAll('th')].filter(x=>plain37(x)==='操作'),false,'①','归还记录的原操作列补充当前批次办理进度查看。',entries)}
+ markerDoc37(panel,entries);
+}
+function installMarkers37(){
+ // Replace obsolete selector annotations, then annotate once after each final renderer.
+ annotate16=()=>{};
+ const wrap=fn=>function(...args){const result=fn.apply(this,args);annotatePage37();return result};
+ renderOrders=wrap(renderOrders);renderDetail=wrap(renderDetail);renderIncome=wrap(renderIncome);renderMobile=wrap(renderMobile);renderCrmOrders18=wrap(renderCrmOrders18);renderCrm=wrap(renderCrm);renderOverview=wrap(renderOverview);renderScenarios=wrap(renderScenarios);
+ const previousModal=modal32;modal32=function(title,...args){const result=previousModal(title,...args);annotateModal37(title);return result};
+ const previousCustom=customModal;customModal=function(title,...args){const result=previousCustom(title,...args);annotateModal37(title);return result};
+ const previousQr=openQr35;openQr35=function(...args){const result=previousQr(...args);annotateModal37();return result};
+ const previousMerchant=merchantForm33;merchantForm33=function(...args){const result=previousMerchant(...args);annotateModal37();return result};
+ document.head.insertAdjacentHTML('beforeend','<style id="review-markers37">.review-mark37{pointer-events:none;font-weight:600;flex-shrink:0}.period32-summary>.review-mark37{margin:4px 0 0}#miniDevice .phone-head>span:first-of-type{display:flex;align-items:center;flex-wrap:wrap;gap:3px;min-width:0}#miniDevice .phone-head .review-mark37{margin-left:3px;line-height:16px;font-size:9px!important}#miniDevice .mini-warning>.review-mark37{margin:4px 0 0}.headright{flex-wrap:wrap}.prd16-changes b{font-weight:650}</style>');
+}
+
+installMarkers37();
 ensure15();syncPrd();render();init19();
 </script></body></html>
