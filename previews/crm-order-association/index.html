@@ -1,13 +1,2320 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CRM 订单关联 · 交互原型与 PRD</title><style>
-:root{--green:#58c65f;--blue:#409eff;--ink:#303133;--line:#dfe4eb;--prd:350px}*{box-sizing:border-box}body{margin:0;background:#eef2f4;color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}button,input,select,textarea{font:inherit}button,a,summary{cursor:pointer}button{padding:8px 15px;border:1px solid #dcdfe6;background:#fff;border-radius:4px;color:#606266;white-space:nowrap}button:hover{color:#399b45;border-color:#8ad594}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,a:focus-visible,summary:focus-visible,[role=separator]:focus-visible{outline:3px solid #409eff;outline-offset:2px}.primary{background:var(--green);color:#fff;border-color:var(--green)}.primary:hover{background:#46b74d;color:#fff}.link{border:0;background:none;color:#568fff;padding:2px 0;text-align:left}.small{font-size:12px;padding:4px 9px}.muted,small{color:#909399;font-size:12px}.green{color:#49b752}.review-top{height:70px;background:#fff;display:flex;align-items:center;padding:0 22px;gap:14px;border-bottom:1px solid #dce3e5}.review-logo{background:#176858;color:#fff;padding:7px 10px;border-radius:8px;font-weight:800}.review-top h1{font-size:18px;margin:0}.review-top p{font-size:12px;color:#788480;margin:0}.review-top .top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}.pill{background:#ecf6f0;border:1px solid #d1e7d7;color:#417954;border-radius:12px;padding:2px 9px;font-size:11px}.workspace{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;padding:14px}.review-rail{align-self:start;background:white;border:1px solid var(--line);border-radius:8px;padding:15px 10px;position:sticky;top:14px}.review-rail h2{font-size:11px;color:#82918b;letter-spacing:2px;margin:0 0 5px}.review-rail b{display:block;font-size:15px;margin-bottom:16px}.review-rail button{width:100%;text-align:left;white-space:normal;padding:10px 8px;margin:4px 0;border-color:transparent}.review-rail button.active{background:#e8f4ed;color:#1f714c;border-color:#c8e2d1}.review-rail p{font-size:11px;color:#8b9791;padding:12px 4px 0;border-top:1px solid #eee}.layout{display:grid;grid-template-columns:minmax(0,1fr) 10px var(--prd);gap:5px;min-width:0;align-items:start}.board{min-width:0;border:1px solid #dce3e6;background:white;border-radius:7px;overflow:hidden}.resizer{height:calc(100vh - 105px);position:sticky;top:14px;cursor:col-resize;touch-action:none;display:grid;place-items:center}.resizer:after{content:'';height:54px;width:4px;border-radius:5px;background:#becac4}.prototype-prd{background:white;border:1px solid #dce3e6;border-radius:8px;position:sticky;top:14px;max-height:calc(100vh - 100px);overflow:auto;min-width:0}.prd-head{position:sticky;top:0;background:#f4f9f6;border-bottom:1px solid #dce6df;padding:13px 14px;display:flex;align-items:center;justify-content:space-between;z-index:2}.prd-head h2{font-size:14px;margin:0}.prd-content{padding:0 16px 18px;font-size:13px;line-height:1.8}.prd-content h3{font-size:14px;color:#246d4b;margin:16px 0 6px}.prd-content p{margin:7px 0}.prd-content dl{margin:7px 0}.prd-content dt{font-weight:650;margin-top:9px}.prd-content dd{margin:2px 0 7px;color:#606b65}.prd-content details{border-bottom:1px solid #e5ece7;padding:11px 0}.prd-content summary{font-weight:650;color:#346f50}.prd-key{color:#c62828;font-weight:700}.prd-context{font-size:11px;letter-spacing:1px;color:#789383;margin:13px 0 3px}.collapsed{grid-template-columns:minmax(0,1fr) 42px}.collapsed .resizer,.collapsed .prd-content,.collapsed .prd-head h2{display:none}.collapsed .prototype-prd{min-height:150px}.collapsed .prd-head{padding:9px 4px;justify-content:center}.collapsed .prd-head button{writing-mode:vertical-rl}.appbar{height:62px;background:#191919;color:#eee;display:flex;align-items:center;gap:25px;padding:0 17px;white-space:nowrap;overflow:hidden}.appbrand{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:700}.horse{color:#50dc30;border-radius:5px;background:#303030;padding:4px 8px;font-size:21px}.topnav{height:100%;display:flex;align-items:center;gap:20px;font-size:13px}.topnav span:first-child{background:#454545;padding:19px 20px;border-radius:6px;position:relative}.topnav span:first-child:after{content:'';position:absolute;background:var(--blue);height:3px;width:22px;bottom:4px;left:23px}.appaccount{font-size:12px;margin-left:auto;color:#ccc}.app-shell{display:grid;grid-template-columns:155px minmax(0,1fr);min-height:820px}.appnav{border-right:1px solid #e3e6eb;background:#fff;overflow:hidden}.appnav .group{padding:15px 13px;font-size:14px}.appnav button{display:block;border:0;border-radius:0;padding:13px 14px 13px 25px;width:100%;text-align:left;font-size:13px}.appnav button[data-view="orders"],.appnav button[data-view="products"],.appnav button[data-view="commission"]{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.appnav button .change-tag{margin-left:0;font-size:9px;padding:1px 4px}.appnav button.selected{background:#ecf5ff;color:var(--blue);border-right:2px solid var(--blue)}.appnav .faded{color:#606266;font-size:12px;padding:12px 25px;white-space:nowrap}.appmain{min-width:0;background:#f1f3f6}.breadcrumb{padding:14px 15px;background:#fff;border-bottom:1px solid #e5e8ec;font-size:13px;color:#909dad}.breadcrumb b{font-weight:400;color:#303133}.content{margin:12px;background:#fff;padding:16px;min-width:0}.filter{background:#f5f7fb;border:1px solid #e3e8f0;border-radius:4px;padding:20px 16px}.filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px}.field{display:flex;align-items:center;gap:9px;min-width:0;font-size:12px;color:#606266}.field>span{width:106px;text-align:right;flex-shrink:0;font-weight:600}.field input,.field select{width:100%;min-width:0;height:35px;padding:5px 9px;border:1px solid #dcdfe6;border-radius:4px;color:#606266;background:#fff}.field input::placeholder{color:#b9bec8}.field.added{grid-column:span 3;border-top:1px dashed #d9dfe5;padding-top:16px}.field.added select{max-width:200px}.filter-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:19px}.tabs{display:flex;gap:18px;overflow:auto;border-bottom:2px solid #e4e7ed;margin:20px 0 15px;white-space:nowrap}.tabs button{border:0;border-radius:0;padding:10px 0;background:none;font-size:13px}.tabs button.active{border-bottom:2px solid var(--green);color:#4ebb55}.badge{background:#f56c6c;color:white;font-size:10px;border-radius:10px;padding:0 5px;margin-left:3px}.list-layout{display:grid;grid-template-columns:115px minmax(0,1fr);gap:12px}.org{font-size:12px;border-right:1px solid #eee;padding:8px 5px;color:#686d75}.org input{width:100%;border:1px solid #ddd;padding:5px;font-size:11px;margin-bottom:9px}.table-scroll{overflow:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:12px;text-align:left}th,td{border:1px solid #dfe5ec;padding:12px 10px;vertical-align:top}th{background:#fff;font-weight:650;white-space:nowrap}td{color:#606266;line-height:1.9}tbody tr:nth-child(odd){background:#f6f8fa}td p{margin:0 0 3px}.order-table{min-width:1510px}.order-table .operations{min-width:155px;position:sticky;right:0;background:#fff;box-shadow:-4px 0 8px #00000008}.order-table .operations button{display:block;font-size:12px;margin-bottom:4px}.order-table th:last-child{position:sticky;right:0;z-index:1}.order-table .oid{min-width:275px}.order-table .change-tag{font-size:9px}.relation-box{border-top:1px dashed #d9e0e8;padding-top:8px;margin-top:9px}.relation-heading{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:600;color:#606266;margin-bottom:5px}.relation-heading .change-tag{font-size:10px}.relation-box .relation-label{color:#909399}.notice{padding:11px 13px;background:#f1f8f2;border:1px solid #d3e9d5;border-radius:4px;color:#4e7c53;font-size:12px;margin:12px 0}.notice.warn{background:#fdf7e9;border-color:#eedbaa;color:#8b713d}.pagebar{display:flex;justify-content:flex-end;gap:7px;align-items:center;margin-top:16px;font-size:12px;flex-wrap:wrap}.pagebar button.active{background:var(--green);color:white;border-color:var(--green)}.change-tag{display:inline-flex;align-items:center;vertical-align:middle;padding:2px 7px;border:1px solid #efaa9c;border-radius:4px;background:#fff0eb;color:#b42318;font-size:10px;font-weight:700;line-height:1.5;white-space:nowrap}.change-tag.adjusted{border-color:#e4c576;background:#fff7df;color:#865b00}button .change-tag,h2 .change-tag{margin-left:6px}.review-caption{padding:10px 17px;background:#f8fbf9;color:#809186;border-bottom:1px solid #dce8df;font-size:11px;display:flex;justify-content:space-between;gap:10px}.section-title{font-size:15px;margin:8px 0 18px}.form-layout{display:grid;grid-template-columns:35% minmax(0,1fr);gap:25px;padding:16px 8px}.product-art{min-height:270px;display:flex;align-items:center;justify-content:center;background:#fafbfc;border:1px solid #f1f2f5;border-radius:4px}.product-art svg{width:90%;max-width:280px}.product-info h2{font-size:17px;margin:0 0 6px}.spec{background:#f6f7fa;padding:14px;margin:18px 0}.spec p{display:flex;gap:18px;align-items:center;font-size:12px;color:#909399;margin:12px 0}.spec b{border:1px solid #79bc72;color:#64705f;padding:5px 8px;font-weight:400;background:#fff}.create-field{display:grid;grid-template-columns:108px minmax(0,1fr);gap:12px;align-items:start;margin:17px 0;color:#7c8088;font-size:12px}.create-field>span{padding-top:8px}.create-field input:not([type=radio]):not([type=checkbox]),.create-field select,.create-field textarea{border:1px solid #dcdfe6;padding:8px;width:100%;min-width:0;border-radius:4px;background:#fff;color:#606266}.create-field textarea{height:70px;resize:vertical}.required{color:#e75c5c}.create-actions{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0}.association-field{border:0;padding:0}.source-picker{display:flex;align-items:center;gap:7px;width:100%;min-width:0;height:35px;padding:5px 8px;border:1px solid #dcdfe6;border-radius:4px;background:#fff;color:#606266;text-align:left;font-size:12px}.source-picker .source-value{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.source-picker .source-caret{color:#a8adb5;font-size:11px}.source-picker .change-tag{margin:0;font-size:9px;padding:1px 4px}.source-help{font-size:11px;color:#909399;margin-top:4px;line-height:1.6}.source-help .link{font-size:11px;padding:0}.empty{padding:35px;text-align:center;color:#909399}.stats-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}.stats-row article{border:1px solid #e2e8ed;background:#fbfcfd;padding:12px}.stats-row b{display:block;font-size:23px;color:#303b35;margin-top:4px}.stats-table{min-width:1040px}.relation-event-section{margin-top:24px;border-top:1px solid #e4e8ec;padding-top:8px}.relation-event-table{min-width:950px}.relation-event-table td{overflow-wrap:anywhere}.related-order-table{min-width:1210px}.related-order-table th:last-child,.related-order-table td:last-child{position:sticky;right:0;background:#fff;box-shadow:-2px 0 5px #00000008}.related-order-table .current-order td:last-child{background:#edf7ef}.related-order-table td{vertical-align:middle;white-space:nowrap}.related-order-table .amount{text-align:right;font-variant-numeric:tabular-nums}.related-order-table .current-order td{background:#edf7ef}.current-order-label{display:inline-block;margin-left:7px;padding:1px 5px;font-size:10px;background:#def0e2;color:#357744;border:1px solid #c0ddc6;border-radius:3px;white-space:nowrap}.modal-mask{position:fixed;inset:0;z-index:100;background:#101a2290;overflow:auto;padding:5vh 24px}.modal-layout{max-width:1450px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}.modal-card,.modal-context-prd{background:#fff;border-radius:6px;min-width:0;box-shadow:0 10px 40px #0002}.modal-context-prd{max-height:88vh;overflow:auto}.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #e7eaee}.modal-head h2{font-size:17px;margin:0}.close{border:0;font-size:22px;background:none;padding:0 5px;color:#93989e}.modal-body{padding:19px 22px;max-height:65vh;overflow:auto}.modal-footer{display:flex;gap:10px;justify-content:flex-end;padding:14px 22px;border-top:1px solid #e7eaee;flex-wrap:wrap}.modal-body h3{font-size:14px;margin:16px 0 8px}.modal-body input[type=search],.modal-body textarea,.modal-body select{border:1px solid #dcdfe6;padding:8px;border-radius:4px;max-width:100%}.searchbar{display:flex;gap:8px;margin-bottom:14px}.searchbar input{flex:1;min-width:0}.candidate-table{min-width:730px}.candidate-table td{padding:10px}.candidate-table input{accent-color:#55ba5a}.candidate-table tr.chosen{background:#edf8ef}.error{color:#c62828;background:#fff0ee;padding:10px;border-radius:3px;font-size:12px;margin:12px 0}.kv{display:grid;grid-template-columns:130px minmax(0,1fr);font-size:12px;gap:9px;padding:13px;background:#f7f9fb;margin-bottom:12px;overflow-wrap:anywhere}.kv dt{color:#909399}.kv dd{margin:0}.flow{display:flex;gap:10px;align-items:stretch;margin:16px 0}.flow>div{padding:14px;border:1px solid #dce8de;background:#f6fbf7;flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px}.flow b{display:block;margin-bottom:6px}.flow>span{align-self:center;color:#8eb798}.checkline{display:flex;align-items:start;gap:8px;font-size:12px;padding:10px 0}.checkline input{margin-top:4px}.operation-log-table{min-width:700px;table-layout:fixed}.operation-log-table td{overflow-wrap:anywhere}.operation-log-table th{background:#fff}.operation-log-table tbody tr{background:#fff}.operation-log-table .empty{height:84px;vertical-align:middle}.operation-log-layout .modal-body{padding:32px 24px 36px}.operation-log-layout .modal-head{border-bottom:0}.operation-log-layout .modal-card{padding-bottom:0}.history-item{padding:12px 0;border-bottom:1px solid #e5e8eb;font-size:12px}.toast{position:fixed;z-index:300;top:24px;left:50%;transform:translateX(-50%);background:#f1faef;border:1px solid #bce1b2;border-radius:4px;color:#4e9243;padding:12px 22px;box-shadow:0 3px 18px #0001;max-width:90vw;font-size:13px}[hidden]{display:none!important}
-@media(min-width:1750px){:root{--prd:390px}.workspace{grid-template-columns:145px minmax(0,1fr)}.app-shell{grid-template-columns:180px minmax(0,1fr)}.filter-grid{gap:20px}.field{font-size:13px}.field>span{width:120px}}
+:root{--green:#58c65f;--blue:#409eff;--ink:#303133;--line:#dfe4eb;--prd:350px}*{box-sizing:border-box}body{margin:0;background:#eef2f4;color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}button,input,select,textarea{font:inherit}button,a,summary{cursor:pointer}button{padding:8px 15px;border:1px solid #dcdfe6;background:#fff;border-radius:4px;color:#606266;white-space:nowrap}button:hover{color:#399b45;border-color:#8ad594}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,a:focus-visible,summary:focus-visible,[role=separator]:focus-visible{outline:3px solid #409eff;outline-offset:2px}.primary{background:var(--green);color:#fff;border-color:var(--green)}.primary:hover{background:#46b74d;color:#fff}.link{border:0;background:none;color:#568fff;padding:2px 0;text-align:left}.small{font-size:12px;padding:4px 9px}.muted,small{color:#909399;font-size:12px}.green{color:#49b752}.review-top{height:70px;background:#fff;display:flex;align-items:center;padding:0 22px;gap:14px;border-bottom:1px solid #dce3e5}.review-logo{background:#176858;color:#fff;padding:7px 10px;border-radius:8px;font-weight:800}.review-top h1{font-size:18px;margin:0}.review-top p{font-size:12px;color:#788480;margin:0}.review-top .top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}.pill{background:#ecf6f0;border:1px solid #d1e7d7;color:#417954;border-radius:12px;padding:2px 9px;font-size:11px}.workspace{padding:14px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 10px var(--prd);gap:5px;min-width:0;align-items:start}.board{min-width:0;border:1px solid #dce3e6;background:white;border-radius:7px;overflow:hidden}.resizer{height:calc(100vh - 105px);position:sticky;top:14px;cursor:col-resize;touch-action:none;display:grid;place-items:center}.resizer:after{content:'';height:54px;width:4px;border-radius:5px;background:#becac4}.prototype-prd{background:white;border:1px solid #dce3e6;border-radius:8px;position:sticky;top:14px;max-height:calc(100vh - 100px);overflow:auto;min-width:0}.prd-head{position:sticky;top:0;background:#f4f9f6;border-bottom:1px solid #dce6df;padding:13px 14px;display:flex;align-items:center;justify-content:space-between;z-index:2}.prd-head h2{font-size:14px;margin:0}.prd-content{padding:0 16px 18px;font-size:13px;line-height:1.8}.prd-content h3{font-size:14px;color:#246d4b;margin:16px 0 6px}.prd-content p{margin:7px 0}.prd-content dl{margin:7px 0}.prd-content dt{font-weight:650;margin-top:9px}.prd-content dd{margin:2px 0 7px;color:#606b65}.prd-content details{border-bottom:1px solid #e5ece7;padding:11px 0}.prd-content summary{font-weight:650;color:#346f50}.prd-key{color:#c62828;font-weight:700}.prd-context{font-size:11px;letter-spacing:1px;color:#789383;margin:13px 0 3px}.collapsed{grid-template-columns:minmax(0,1fr) 42px}.collapsed .resizer,.collapsed .prd-content,.collapsed .prd-head h2{display:none}.collapsed .prototype-prd{min-height:150px}.collapsed .prd-head{padding:9px 4px;justify-content:center}.collapsed .prd-head button{writing-mode:vertical-rl}.appbar{height:62px;background:#191919;color:#eee;display:flex;align-items:center;gap:25px;padding:0 17px;white-space:nowrap;overflow:hidden}.appbrand{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:700}.horse{color:#50dc30;border-radius:5px;background:#303030;padding:4px 8px;font-size:21px}.topnav{height:100%;display:flex;align-items:center;gap:20px;font-size:13px}.topnav span:first-child{background:#454545;padding:19px 20px;border-radius:6px;position:relative}.topnav span:first-child:after{content:'';position:absolute;background:var(--blue);height:3px;width:22px;bottom:4px;left:23px}.appaccount{font-size:12px;margin-left:auto;color:#ccc}.app-shell{display:grid;grid-template-columns:155px minmax(0,1fr);min-height:820px}.appnav{border-right:1px solid #e3e6eb;background:#fff;overflow:hidden}.appnav .group{padding:15px 13px;font-size:14px}.appnav button{display:block;border:0;border-radius:0;padding:13px 14px 13px 25px;width:100%;text-align:left;font-size:13px}.appnav button[data-view="orders"],.appnav button[data-view="products"],.appnav button[data-view="commission"]{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.appnav button .change-tag{margin-left:0;font-size:9px;padding:1px 4px}.appnav button.selected{background:#ecf5ff;color:var(--blue);border-right:2px solid var(--blue)}.appnav .faded{color:#606266;font-size:12px;padding:12px 25px;white-space:nowrap}.appmain{min-width:0;background:#f1f3f6}.breadcrumb{padding:14px 15px;background:#fff;border-bottom:1px solid #e5e8ec;font-size:13px;color:#909dad}.breadcrumb b{font-weight:400;color:#303133}.content{margin:12px;background:#fff;padding:16px;min-width:0}.filter{background:#f5f7fb;border:1px solid #e3e8f0;border-radius:4px;padding:20px 16px}.filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px}.field{display:flex;align-items:center;gap:9px;min-width:0;font-size:12px;color:#606266}.field>span{width:106px;text-align:right;flex-shrink:0;font-weight:600}.field input,.field select{width:100%;min-width:0;height:35px;padding:5px 9px;border:1px solid #dcdfe6;border-radius:4px;color:#606266;background:#fff}.field input::placeholder{color:#b9bec8}.field.added{grid-column:span 3;border-top:1px dashed #d9dfe5;padding-top:16px}.field.added select{max-width:200px}.filter-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:19px}.tabs{display:flex;gap:18px;overflow:auto;border-bottom:2px solid #e4e7ed;margin:20px 0 15px;white-space:nowrap}.tabs button{border:0;border-radius:0;padding:10px 0;background:none;font-size:13px}.tabs button.active{border-bottom:2px solid var(--green);color:#4ebb55}.badge{background:#f56c6c;color:white;font-size:10px;border-radius:10px;padding:0 5px;margin-left:3px}.list-layout{display:grid;grid-template-columns:115px minmax(0,1fr);gap:12px}.org{font-size:12px;border-right:1px solid #eee;padding:8px 5px;color:#686d75}.org input{width:100%;border:1px solid #ddd;padding:5px;font-size:11px;margin-bottom:9px}.table-scroll{overflow:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:12px;text-align:left}th,td{border:1px solid #dfe5ec;padding:12px 10px;vertical-align:top}th{background:#fff;font-weight:650;white-space:nowrap}td{color:#606266;line-height:1.9}tbody tr:nth-child(odd){background:#f6f8fa}td p{margin:0 0 3px}.order-table{min-width:1510px}.order-table .operations{min-width:155px;position:sticky;right:0;background:#fff;box-shadow:-4px 0 8px #00000008}.order-table .operations button{display:block;font-size:12px;margin-bottom:4px}.order-table th:last-child{position:sticky;right:0;z-index:1}.order-table .oid{min-width:275px}.order-table .change-tag{font-size:9px}.relation-box{border-top:1px dashed #d9e0e8;padding-top:8px;margin-top:9px}.relation-heading{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:600;color:#606266;margin-bottom:5px}.relation-heading .change-tag{font-size:10px}.relation-box .relation-label{color:#909399}.notice{padding:11px 13px;background:#f1f8f2;border:1px solid #d3e9d5;border-radius:4px;color:#4e7c53;font-size:12px;margin:12px 0}.notice.warn{background:#fdf7e9;border-color:#eedbaa;color:#8b713d}.pagebar{display:flex;justify-content:flex-end;gap:7px;align-items:center;margin-top:16px;font-size:12px;flex-wrap:wrap}.pagebar button.active{background:var(--green);color:white;border-color:var(--green)}.change-tag{display:inline-flex;align-items:center;vertical-align:middle;padding:2px 7px;border:1px solid #efaa9c;border-radius:4px;background:#fff0eb;color:#b42318;font-size:10px;font-weight:700;line-height:1.5;white-space:nowrap}.change-tag.adjusted{border-color:#e4c576;background:#fff7df;color:#865b00}button .change-tag,h2 .change-tag{margin-left:6px}.review-caption{padding:10px 17px;background:#f8fbf9;color:#809186;border-bottom:1px solid #dce8df;font-size:11px;display:flex;justify-content:space-between;gap:10px}.section-title{font-size:15px;margin:8px 0 18px}.form-layout{display:grid;grid-template-columns:35% minmax(0,1fr);gap:25px;padding:16px 8px}.product-art{min-height:270px;display:flex;align-items:center;justify-content:center;background:#fafbfc;border:1px solid #f1f2f5;border-radius:4px}.product-art svg{width:90%;max-width:280px}.product-info h2{font-size:17px;margin:0 0 6px}.spec{background:#f6f7fa;padding:14px;margin:18px 0}.spec p{display:flex;gap:18px;align-items:center;font-size:12px;color:#909399;margin:12px 0}.spec b{border:1px solid #79bc72;color:#64705f;padding:5px 8px;font-weight:400;background:#fff}.create-field{display:grid;grid-template-columns:108px minmax(0,1fr);gap:12px;align-items:start;margin:17px 0;color:#7c8088;font-size:12px}.create-field>span{padding-top:8px}.create-field input:not([type=radio]):not([type=checkbox]),.create-field select,.create-field textarea{border:1px solid #dcdfe6;padding:8px;width:100%;min-width:0;border-radius:4px;background:#fff;color:#606266}.create-field textarea{height:70px;resize:vertical}.required{color:#e75c5c}.create-actions{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0}.association-field{border:0;padding:0}.source-picker{display:flex;align-items:center;gap:7px;width:100%;min-width:0;height:35px;padding:5px 8px;border:1px solid #dcdfe6;border-radius:4px;background:#fff;color:#606266;text-align:left;font-size:12px}.source-picker .source-value{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.source-picker .source-caret{color:#a8adb5;font-size:11px}.source-picker .change-tag{margin:0;font-size:9px;padding:1px 4px}.source-help{font-size:11px;color:#909399;margin-top:4px;line-height:1.6}.source-help .link{font-size:11px;padding:0}.empty{padding:35px;text-align:center;color:#909399}.stats-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}.stats-row article{border:1px solid #e2e8ed;background:#fbfcfd;padding:12px}.stats-row b{display:block;font-size:23px;color:#303b35;margin-top:4px}.stats-table{min-width:1040px}.relation-event-section{margin-top:24px;border-top:1px solid #e4e8ec;padding-top:8px}.relation-event-table{min-width:950px}.relation-event-table td{overflow-wrap:anywhere}.related-order-table{min-width:1210px}.related-order-table th:last-child,.related-order-table td:last-child{position:sticky;right:0;background:#fff;box-shadow:-2px 0 5px #00000008}.related-order-table .current-order td:last-child{background:#edf7ef}.related-order-table td{vertical-align:middle;white-space:nowrap}.related-order-table .amount{text-align:right;font-variant-numeric:tabular-nums}.related-order-table .current-order td{background:#edf7ef}.current-order-label{display:inline-block;margin-left:7px;padding:1px 5px;font-size:10px;background:#def0e2;color:#357744;border:1px solid #c0ddc6;border-radius:3px;white-space:nowrap}.modal-mask{position:fixed;inset:0;z-index:100;background:#101a2290;overflow:auto;padding:5vh 24px}.modal-layout{max-width:1450px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}.modal-card,.modal-context-prd{background:#fff;border-radius:6px;min-width:0;box-shadow:0 10px 40px #0002}.modal-context-prd{max-height:88vh;overflow:auto}.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #e7eaee}.modal-head h2{font-size:17px;margin:0}.close{border:0;font-size:22px;background:none;padding:0 5px;color:#93989e}.modal-body{padding:19px 22px;max-height:65vh;overflow:auto}.modal-footer{display:flex;gap:10px;justify-content:flex-end;padding:14px 22px;border-top:1px solid #e7eaee;flex-wrap:wrap}.modal-body h3{font-size:14px;margin:16px 0 8px}.modal-body input[type=search],.modal-body textarea,.modal-body select{border:1px solid #dcdfe6;padding:8px;border-radius:4px;max-width:100%}.searchbar{display:flex;gap:8px;margin-bottom:14px}.searchbar input{flex:1;min-width:0}.candidate-table{min-width:730px}.candidate-table td{padding:10px}.candidate-table input{accent-color:#55ba5a}.candidate-table tr.chosen{background:#edf8ef}.error{color:#c62828;background:#fff0ee;padding:10px;border-radius:3px;font-size:12px;margin:12px 0}.kv{display:grid;grid-template-columns:130px minmax(0,1fr);font-size:12px;gap:9px;padding:13px;background:#f7f9fb;margin-bottom:12px;overflow-wrap:anywhere}.kv dt{color:#909399}.kv dd{margin:0}.flow{display:flex;gap:10px;align-items:stretch;margin:16px 0}.flow>div{padding:14px;border:1px solid #dce8de;background:#f6fbf7;flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px}.flow b{display:block;margin-bottom:6px}.flow>span{align-self:center;color:#8eb798}.checkline{display:flex;align-items:start;gap:8px;font-size:12px;padding:10px 0}.checkline input{margin-top:4px}.operation-log-table{min-width:700px;table-layout:fixed}.operation-log-table td{overflow-wrap:anywhere}.operation-log-table th{background:#fff}.operation-log-table tbody tr{background:#fff}.operation-log-table .empty{height:84px;vertical-align:middle}.operation-log-layout .modal-body{padding:32px 24px 36px}.operation-log-layout .modal-head{border-bottom:0}.operation-log-layout .modal-card{padding-bottom:0}.history-item{padding:12px 0;border-bottom:1px solid #e5e8eb;font-size:12px}.toast{position:fixed;z-index:300;top:24px;left:50%;transform:translateX(-50%);background:#f1faef;border:1px solid #bce1b2;border-radius:4px;color:#4e9243;padding:12px 22px;box-shadow:0 3px 18px #0001;max-width:90vw;font-size:13px}[hidden]{display:none!important}
+@media(min-width:1750px){:root{--prd:390px}.app-shell{grid-template-columns:180px minmax(0,1fr)}.filter-grid{gap:20px}.field{font-size:13px}.field>span{width:120px}}
 @media(max-width:1250px){.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.field.added{grid-column:span 2}.app-shell{grid-template-columns:125px minmax(0,1fr)}.appnav button{padding-left:16px}.appnav .group{font-size:12px}.appnav .faded{padding-left:16px}.topnav{gap:10px}.appbrand{font-size:14px}.appbar{gap:15px}.list-layout{grid-template-columns:1fr}.org{display:none}.form-layout{grid-template-columns:1fr}.product-art{min-height:160px}.product-art svg{max-height:150px}.product-info{min-width:0}}
-@media(max-width:1000px){.workspace{grid-template-columns:1fr}.review-rail{position:static;display:flex;align-items:center;gap:9px;padding:8px 12px;overflow:auto}.review-rail h2,.review-rail p{display:none}.review-rail b{font-size:12px;margin:0;white-space:nowrap}.review-rail button{width:auto;white-space:nowrap;margin:0}.layout{grid-template-columns:minmax(0,1fr)}.resizer{display:none}.prototype-prd{position:static;max-height:none}.collapsed{grid-template-columns:1fr}.collapsed .prototype-prd{min-height:0}.collapsed .prd-head button{writing-mode:horizontal-tb}.collapsed .prd-head{justify-content:flex-end}.modal-layout{grid-template-columns:1fr}.modal-context-prd{max-height:none}.modal-body{max-height:none}.modal-mask{padding:18px 12px}.modal-head,.modal-footer{position:sticky;background:#fff;z-index:2}.modal-head{top:-18px}.modal-footer{bottom:-18px}}
-@media(max-width:600px){.review-top{height:auto;padding:12px;flex-wrap:wrap}.review-top h1{font-size:16px}.review-top .top-actions{width:100%;justify-content:flex-end}.review-top .pill{display:none}.workspace{padding:8px;gap:8px}.app-shell{grid-template-columns:1fr}.appnav{display:flex;overflow:auto;border-bottom:1px solid #ddd}.appnav .group,.appnav .faded{display:none}.appnav button{width:auto;white-space:nowrap;padding:10px 14px}.appbar{height:50px;padding:0 10px}.topnav{display:none}.appaccount{font-size:10px}.content{padding:11px;margin:8px}.filter{padding:12px 9px}.filter-grid{grid-template-columns:1fr;gap:12px}.field.added{grid-column:auto}.field>span{width:102px}.field input,.field select{font-size:12px}.filter-actions button{font-size:12px;padding:7px 9px}.form-layout{padding:0}.create-field{grid-template-columns:88px minmax(0,1fr)}.stats-row{grid-template-columns:1fr}.flow{flex-direction:column}.flow>span{transform:rotate(90deg)}.modal-head,.modal-body,.modal-footer{padding:12px}.modal-head h2{font-size:15px}.kv{grid-template-columns:94px minmax(0,1fr)}.review-caption{display:block}.searchbar{flex-wrap:wrap}}
-.stats-table{min-width:1980px;table-layout:fixed}.stats-table td{vertical-align:middle}.stats-table th:first-child,.stats-table td:first-child{position:sticky;left:0;z-index:2;background:#f5f7fa}.stats-table th:last-child,.stats-table td:last-child{position:sticky;right:0;z-index:2;background:#f5f7fa;box-shadow:-2px 0 4px #dce3ea}.stats-table thead th{background:white}.stats-table td p{margin:6px 0}.stats-table .commission-total{color:#b6261e;font-weight:600;text-decoration:underline}.commission-actions .link{display:block;text-align:left;white-space:normal;margin:8px 0}.commission-grade+.commission-grade{border-top:1px solid #dfe4eb;margin-top:16px;padding-top:12px}.commission-date-field{grid-column:span 2}.commission-date-range{display:flex;gap:8px;align-items:center;min-width:0}.commission-date-range input{width:calc(50% - 15px);min-width:0}.commission-page-jump{width:54px}.commission-table-scroll{max-width:100%}@media(max-width:700px){.commission-date-field{grid-column:span 1}.stats-table th:first-child,.stats-table td:first-child{position:static}}.commission-filter .filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.commission-filter .field>span{width:88px}.commission-filter .commission-date-range{flex:1}.commission-table-scroll{overflow-x:scroll;scrollbar-width:thin}@media(max-width:700px){.commission-filter .filter-grid{grid-template-columns:1fr}.commission-filter .field>span{width:102px}}.commission-table-scroll{container-type:inline-size}@container(max-width:950px){.stats-table th:first-child,.stats-table td:first-child,.stats-table th:last-child,.stats-table td:last-child{position:static;box-shadow:none}}.candidate-selected{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}.candidate-selected button{overflow-wrap:anywhere;white-space:normal;max-width:100%}.order-detail{container-type:inline-size;color:#303133}.detail-topline{display:flex;align-items:center;justify-content:space-between;gap:12px}.detail-topline>.tabs{flex:1;min-width:0;margin:0}.detail-topline>.small{flex-shrink:0}.detail-section{border-bottom:1px solid #dcdfe6;padding:22px 0}.detail-section:last-child{border:0}.detail-section h3{font-size:15px;margin:0 0 18px;color:#17191c}.detail-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px 22px;font-size:12px}.detail-item{display:flex;align-items:flex-start;gap:5px;min-width:0;line-height:1.75}.detail-label{flex-shrink:0;color:#303133}.detail-value{min-width:0;overflow-wrap:anywhere;color:#303133}.detail-wide{grid-column:1/-1}.detail-wide .detail-value{flex:1}.detail-association .detail-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.detail-association-actions{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-top:14px}.detail-association-actions .change-tag{margin-left:5px}.detail-product{display:flex;gap:28px}.detail-product-art{flex:0 0 150px;width:150px;align-self:start}.detail-product-fields{flex:1;grid-template-columns:repeat(3,minmax(0,1fr))}.detail-enterprise{display:inline-block;background:#fff8e8;color:#e6a23c;border:1px solid #faecd8;padding:2px 8px;border-radius:4px;font-size:11px}.detail-bills{min-width:1550px;table-layout:auto}.detail-bills th{background:#fff;white-space:normal;min-width:85px}.detail-bills .empty{height:65px;background:#fff}.detail-return-info{margin-top:24px;padding-top:24px;border-top:1px solid #dcdfe6}.detail-risk-disclaimer{padding:18px;background:#f6f8fb;font-size:12px;color:#606266;margin-top:18px}.detail-risk-disclaimer p{margin-bottom:0}.detail-risk-privacy{padding:12px 18px;border:1px solid #f4d6a6;background:#fdf6ec;color:#996c29;font-size:12px}.detail-risk-level{padding:18px;background:#fcf5e8;color:#b77b25}.detail-risk-empty{padding:36px;text-align:center;color:#909399;border:1px dashed #dcdfe6;border-radius:6px}.detail-risk-empty p{font-size:12px}.detail-note-form{padding:24px 0}.detail-note-row{display:grid;grid-template-columns:70px minmax(0,1fr);gap:15px;margin:0 0 20px}.detail-note-row textarea{width:100%;border:1px solid #dcdfe6;border-radius:4px;padding:12px;resize:vertical}.detail-note-count{text-align:right;color:#909399;font-size:12px}.detail-note-form>p{font-size:12px;color:#606266}.detail-note-timeline article{position:relative;margin:0 0 0 10px;border-left:2px solid #e4e7ed;padding:5px 0 18px 23px;overflow-wrap:anywhere}.detail-note-timeline article:before{content:'';position:absolute;width:10px;height:10px;border-radius:50%;background:#58c65f;left:-6px;top:14px}.detail-note-timeline h4{margin:0;font-size:14px;font-weight:500;white-space:pre-wrap}.detail-note-timeline p{color:#909399;font-size:12px;margin:5px 0 0}@container(max-width:1150px){.detail-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.detail-product-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}@container(max-width:780px){.detail-grid,.detail-association .detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-product{gap:15px}.detail-product-art{flex-basis:105px;width:105px}.detail-product-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-label{max-width:125px;white-space:normal}.detail-topline{align-items:flex-start;flex-wrap:wrap}.detail-topline .tabs button{padding:10px 8px;font-size:12px}}@container(max-width:460px){.detail-grid,.detail-association .detail-grid{grid-template-columns:1fr}.detail-product{flex-direction:column}.detail-topline>.small{margin-bottom:8px}}</style></head><body>
+@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}.resizer{display:none}.prototype-prd{position:static;max-height:none}.collapsed{grid-template-columns:1fr}.collapsed .prototype-prd{min-height:0}.collapsed .prd-head button{writing-mode:horizontal-tb}.collapsed .prd-head{justify-content:flex-end}.modal-layout{grid-template-columns:1fr}.modal-context-prd{max-height:none}.modal-body{max-height:none}.modal-mask{padding:18px 12px}.modal-head,.modal-footer{position:sticky;background:#fff;z-index:2}.modal-head{top:-18px}.modal-footer{bottom:-18px}}
+@media(max-width:600px){.review-top{height:auto;padding:12px;flex-wrap:wrap}.review-top h1{font-size:16px}.review-top .top-actions{width:100%;justify-content:flex-end}.review-top .pill{display:none}.workspace{padding:8px}.app-shell{grid-template-columns:1fr}.appnav{display:flex;overflow:auto;border-bottom:1px solid #ddd}.appnav .group,.appnav .faded{display:none}.appnav button{width:auto;white-space:nowrap;padding:10px 14px}.appbar{height:50px;padding:0 10px}.topnav{display:none}.appaccount{font-size:10px}.content{padding:11px;margin:8px}.filter{padding:12px 9px}.filter-grid{grid-template-columns:1fr;gap:12px}.field.added{grid-column:auto}.field>span{width:102px}.field input,.field select{font-size:12px}.filter-actions button{font-size:12px;padding:7px 9px}.form-layout{padding:0}.create-field{grid-template-columns:88px minmax(0,1fr)}.stats-row{grid-template-columns:1fr}.flow{flex-direction:column}.flow>span{transform:rotate(90deg)}.modal-head,.modal-body,.modal-footer{padding:12px}.modal-head h2{font-size:15px}.kv{grid-template-columns:94px minmax(0,1fr)}.review-caption{display:block}.searchbar{flex-wrap:wrap}}
+.stats-table{min-width:1980px;table-layout:fixed}.stats-table td{vertical-align:middle}.stats-table th:first-child,.stats-table td:first-child{position:sticky;left:0;z-index:2;background:#f5f7fa}.stats-table th:last-child,.stats-table td:last-child{position:sticky;right:0;z-index:2;background:#f5f7fa;box-shadow:-2px 0 4px #dce3ea}.stats-table thead th{background:white}.stats-table td p{margin:6px 0}.stats-table .commission-total{color:#b6261e;font-weight:600;text-decoration:underline}.commission-actions .link{display:block;text-align:left;white-space:normal;margin:8px 0}.commission-grade+.commission-grade{border-top:1px solid #dfe4eb;margin-top:16px;padding-top:12px}.commission-date-field{grid-column:span 2}.commission-date-range{display:flex;gap:8px;align-items:center;min-width:0}.commission-date-range input{width:calc(50% - 15px);min-width:0}.commission-page-jump{width:54px}.commission-table-scroll{max-width:100%}@media(max-width:700px){.commission-date-field{grid-column:span 1}.stats-table th:first-child,.stats-table td:first-child{position:static}}.commission-filter .filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.commission-filter .field>span{width:88px}.commission-filter .commission-date-range{flex:1}.commission-table-scroll{overflow-x:scroll;scrollbar-width:thin}@media(max-width:700px){.commission-filter .filter-grid{grid-template-columns:1fr}.commission-filter .field>span{width:102px}}.commission-table-scroll{container-type:inline-size}@container(max-width:950px){.stats-table th:first-child,.stats-table td:first-child,.stats-table th:last-child,.stats-table td:last-child{position:static;box-shadow:none}}.candidate-selected{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}.candidate-selected button{overflow-wrap:anywhere;white-space:normal;max-width:100%}.order-detail{container-type:inline-size;color:#303133}.detail-topline{display:flex;align-items:center;justify-content:space-between;gap:12px}.detail-topline>.tabs{flex:1;min-width:0;margin:0}.detail-topline>.small{flex-shrink:0}.detail-section{border-bottom:1px solid #dcdfe6;padding:22px 0}.detail-section:last-child{border:0}.detail-section h3{font-size:15px;margin:0 0 18px;color:#17191c}.detail-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px 22px;font-size:12px}.detail-item{display:flex;align-items:flex-start;gap:5px;min-width:0;line-height:1.75}.detail-label{flex-shrink:0;color:#303133}.detail-value{min-width:0;overflow-wrap:anywhere;color:#303133}.detail-wide{grid-column:1/-1}.detail-wide .detail-value{flex:1}.detail-association .detail-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.detail-association-actions{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-top:14px}.detail-association-actions .change-tag{margin-left:5px}.detail-product{display:flex;gap:28px}.detail-product-art{flex:0 0 150px;width:150px;align-self:start}.detail-product-fields{flex:1;grid-template-columns:repeat(3,minmax(0,1fr))}.detail-enterprise{display:inline-block;background:#fff8e8;color:#e6a23c;border:1px solid #faecd8;padding:2px 8px;border-radius:4px;font-size:11px}.detail-bills{min-width:1550px;table-layout:auto}.detail-bills th{background:#fff;white-space:normal;min-width:85px}.detail-bills .empty{height:65px;background:#fff}.detail-return-info{margin-top:24px;padding-top:24px;border-top:1px solid #dcdfe6}.detail-risk-disclaimer{padding:18px;background:#f6f8fb;font-size:12px;color:#606266;margin-top:18px}.detail-risk-disclaimer p{margin-bottom:0}.detail-risk-privacy{padding:12px 18px;border:1px solid #f4d6a6;background:#fdf6ec;color:#996c29;font-size:12px}.detail-risk-level{padding:18px;background:#fcf5e8;color:#b77b25}.detail-risk-empty{padding:36px;text-align:center;color:#909399;border:1px dashed #dcdfe6;border-radius:6px}.detail-risk-empty p{font-size:12px}.detail-note-form{padding:24px 0}.detail-note-row{display:grid;grid-template-columns:70px minmax(0,1fr);gap:15px;margin:0 0 20px}.detail-note-row textarea{width:100%;border:1px solid #dcdfe6;border-radius:4px;padding:12px;resize:vertical}.detail-note-count{text-align:right;color:#909399;font-size:12px}.detail-note-form>p{font-size:12px;color:#606266}.detail-note-timeline article{position:relative;margin:0 0 0 10px;border-left:2px solid #e4e7ed;padding:5px 0 18px 23px;overflow-wrap:anywhere}.detail-note-timeline article:before{content:'';position:absolute;width:10px;height:10px;border-radius:50%;background:#58c65f;left:-6px;top:14px}.detail-note-timeline h4{margin:0;font-size:14px;font-weight:500;white-space:pre-wrap}.detail-note-timeline p{color:#909399;font-size:12px;margin:5px 0 0}@container(max-width:1150px){.detail-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.detail-product-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}@container(max-width:780px){.detail-grid,.detail-association .detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-product{gap:15px}.detail-product-art{flex-basis:105px;width:105px}.detail-product-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-label{max-width:125px;white-space:normal}.detail-topline{align-items:flex-start;flex-wrap:wrap}.detail-topline .tabs button{padding:10px 8px;font-size:12px}}@container(max-width:460px){.detail-grid,.detail-association .detail-grid{grid-template-columns:1fr}.detail-product{flex-direction:column}.detail-topline>.small{margin-bottom:8px}}
+.checkout-qr{width:180px;padding:8px;border:1px solid #dcdfe6;margin:0 auto 16px;background:#fff}
+.checkout-qr svg{width:100%;height:auto;display:block}
+.checkout-link-label{display:block;margin:12px 0 6px;font-weight:600}
+.checkout-link-row{display:flex;gap:8px;align-items:center}
+.checkout-link-row input{min-width:0;flex:1;padding:8px;border:1px solid #dcdfe6;border-radius:4px;color:#303133}
+.checkout-link-row button{flex-shrink:0}
+</style></head><body>
 <header class="review-top"><div class="review-logo">梅</div><div><h1>CRM · 订单之间支持关联</h1><p>增量需求评审原型 / V1.0 · 2026.12.02</p></div><div class="top-actions"><span class="pill">原页面基础上新增</span><button class="small" id="resetDemo">重置模拟数据</button><button class="small" id="ratioReset">恢复比例</button></div></header>
-<div class="workspace"><aside class="review-rail"><h2>REVIEW</h2><b>系统 / 角色</b><button class="active" data-role="sales">CRM · 销售</button><button data-role="finance">CRM · 财务</button><p>中央为业务页面<br>右侧为当前 PRD<br><br>样例均为模拟数据<br>截止 2026-12-02<br>未接入真实后台</p></aside><div class="layout" id="layout"><section class="board"><div class="review-caption"><span id="roleCaption">评审角色：销售 · 本地模拟</span><span>风控、认证、签约沿用既有基座</span></div><header class="appbar"><div class="appbrand"><span class="horse">♘</span>雕马CRM管理系统</div><nav class="topnav"><span>CRM</span><span>商学院管理</span><span>商学院</span><span>工单</span></nav><span class="appaccount">测试环境　　销售甲 ⌄</span></header><div class="app-shell"><nav class="appnav" id="appnav"></nav><main class="appmain"><div class="breadcrumb" id="crumb"></div><div class="content" id="page"></div></main></div></section><div class="resizer" id="resizer" tabindex="0" role="separator" aria-label="调整页面与 PRD 比例" aria-orientation="vertical" aria-valuemin="280" aria-valuemax="620" aria-valuenow="350" title="拖动或使用左右方向键；双击恢复比例"></div><aside class="prototype-prd"><header class="prd-head"><h2 id="prdTitle">当前页面 · PRD</h2><button class="small" id="prdToggle" aria-expanded="true">收起</button></header><div class="prd-content" id="prd"></div></aside></div></div>
+<div class="workspace"><div class="layout" id="layout"><section class="board"><div class="review-caption"><span>销售视角 · 模拟数据</span><span>风控、认证、签约沿用既有基座</span></div><header class="appbar"><div class="appbrand"><span class="horse">♘</span>雕马CRM管理系统</div><nav class="topnav"><span>CRM</span><span>商学院管理</span><span>商学院</span><span>工单</span></nav><span class="appaccount">测试环境　　销售甲 ⌄</span></header><div class="app-shell"><nav class="appnav" id="appnav"></nav><main class="appmain"><div class="breadcrumb" id="crumb"></div><div class="content" id="page"></div></main></div></section><div class="resizer" id="resizer" tabindex="0" role="separator" aria-label="调整页面与 PRD 比例" aria-orientation="vertical" aria-valuemin="280" aria-valuemax="620" aria-valuenow="350" title="拖动或使用左右方向键；双击恢复比例"></div><aside class="prototype-prd"><header class="prd-head"><h2 id="prdTitle">当前页面 · PRD</h2><button class="small" id="prdToggle" aria-expanded="true">收起</button></header><div class="prd-content" id="prd"></div></aside></div></div>
 <div class="modal-mask" id="overlay" hidden></div><div class="toast" id="toast" role="status" hidden></div>
+<script>
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+</script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=v=>Number(v).toFixed(2),tag=(adjust=false)=>`<span class="change-tag ${adjust?'adjusted':''}">${adjust?'本次调整':'本次新增'}</span>`,key=s=>`<strong class="prd-key">${s}</strong>`,btn=(name,act,extra='',cls='')=>`<button class="${cls}" data-act="${act}" ${extra}>${name}</button>`;
@@ -24,7 +2331,8 @@ function initial(){const seed=[
 ];return {version:1,seq:9,orders:seed.map((d,i)=>({id:d[0],created:d[1],customer:d[2],phone:d[3],status:d[4],settled:d[5],total:d[6],paid:d[7],parent:d[8],merchant:i===3?'iPhone旗舰1':'俏机租赁旗舰店',platform:'雕马快租',product:'游戏主机',productId:'1030',sales:'销售甲',qty:1,deposit:14.02,risk:i===0?'待审核':'低风险',reason:i===1?'上一位下单人离职，李**承接后续租赁':'',linkedAt:i===1?'2026-12-01 14:20:00':'',operator:i===1?'销售甲':'',channel:'支付宝',type:'个人订单',term:'12月',source:'自开发-独立开发',receipt:[{id:'PAY-DEMO-'+(i+1),at:(i===1?'2026-12-02':d[1].slice(0,10)),amount:d[7]}]})),history:[{at:'2026-12-01 14:20:00',actor:'销售甲',event:'关联订单',order:'O261201DEMO0002',parent:'O261120DEMO0001',reason:'上一位下单人离职，李**承接后续租赁',result:'当前订单 GMV 不计入；关联订单历史保留'}]}}
 let db;try{db=JSON.parse(localStorage.getItem(STORE))}catch{}if(!db||db.version!==1)db=initial();
 let detailOrderId=null,detailTab='订单信息',detailNoteTab='运营备注',detailReturnScroll=0;
-let role='sales',view='orders',pageNo=1,pageSize=3,activeTab='全部',orderFilter={},productFilter={},selectedProduct='1030',draft={},selectedSource=null,modal=null,focusBeforeModal=null,toastTimer;
+const role='sales';
+let view='orders',pageNo=1,pageSize=3,activeTab='全部',orderFilter={},productFilter={},selectedProduct='1030',draft={},selectedSource=null,modal=null,focusBeforeModal=null,toastTimer;
 const get=id=>db.orders.find(o=>o.id===id),children=id=>db.orders.filter(o=>o.parent===id);
 function legacyRoot(id){let o=get(id),seen=new Set();while(o&&o.parent&&!seen.has(o.id)){seen.add(o.id);o=get(o.parent)}return o?.id||id}
 function groupKey(o){return o.associationGroup||legacyRoot(o.id)}
@@ -51,7 +2359,7 @@ function persist(){try{localStorage.setItem(STORE,JSON.stringify(db))}catch{toas
 function toast(t){clearTimeout(toastTimer);$('#toast').textContent=t;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,3200)}
 const section=(title,body,open=true)=>`<details ${open?'open':''}><summary>${title}</summary>${body}</details>`,fields=arr=>'<dl>'+arr.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')+'</dl>';
 function prdFor(v){
- if(v==='detail'){if(detailTab==='风控报告')return section('现有风控报告',`<p>保留免责声明、隐私提示、综合风险等级、基础信息和产品风控结论。本地展示当前订单已有脱敏信息，报告未接入时显示“暂无风控数据”。关联不复制其他订单报告，不修改本单风险等级或认证结果。</p>`);if(detailTab==='操作日志/备注')return section('现有操作日志/备注',`<p>保留备注内容（最多200字）、附件、添加备注和运营备注/商户备注页签。当前范围下添加备注，去首尾空格后必填；成功后清空输入并按时间倒序追加。财务只读。本地仅保存附件名称，不上传文件。</p><p>关联和取消关联事件归入当前订单的运营记录，可与列表“操作记录”查询同一事件。关闭弹窗或切换页签不建立关联；备注与关联原因分开保存。</p>`);return section('订单详情原有内容',`<p>“查看详情”进入${key('完整订单详情页面')}，保留订单信息、风控报告、操作日志/备注三个页签，以及基本信息、商品信息、订单金额、账单信息、逾期信息、发货及商户退回信息、取消信息。原字段与账单15列表头保留；样例取当前订单数据，缺失值显示“—”，账单无记录显示“暂无数据”。</p><p>基本信息里原有“关联订单”是该客户的下单次数、在途订单、履约完结订单统计，${key('与本次订单关联组分开保留')}；不因新增关系替换它。返回订单列表保留原查询条件、页码和位置。</p>`)+section('新增：订单关联信息',`<p>放在基本信息之后、商品信息之前；只在区域标题标一次“本次新增”。原详情其他区域不整体标新。关联只改变关系及统计识别，不迁移合同、认证、账单、押金、风控或实际收款。</p>${fields([
+ if(v==='detail'){if(detailTab==='风控报告')return section('现有风控报告',`<p>保留免责声明、隐私提示、综合风险等级、基础信息和产品风控结论。本地展示当前订单已有脱敏信息，报告未接入时显示“暂无风控数据”。关联不复制其他订单报告，不修改本单风险等级或认证结果。</p>`);if(detailTab==='操作日志/备注')return section('现有操作日志/备注',`<p>保留备注内容（最多200字）、附件、添加备注和运营备注/商户备注页签。当前范围下添加备注，去首尾空格后必填；成功后清空输入并按时间倒序追加。本地仅保存附件名称，不上传文件。</p><p>关联和取消关联事件归入当前订单的运营记录，可与列表“操作记录”查询同一事件。关闭弹窗或切换页签不建立关联；备注与关联原因分开保存。</p>`);return section('订单详情原有内容',`<p>“查看详情”进入${key('完整订单详情页面')}，保留订单信息、风控报告、操作日志/备注三个页签，以及基本信息、商品信息、订单金额、账单信息、逾期信息、发货及商户退回信息、取消信息。原字段与账单15列表头保留；样例取当前订单数据，缺失值显示“—”，账单无记录显示“暂无数据”。</p><p>基本信息里原有“关联订单”是该客户的下单次数、在途订单、履约完结订单统计，${key('与本次订单关联组分开保留')}；不因新增关系替换它。返回订单列表保留原查询条件、页码和位置。</p>`)+section('新增：订单关联信息',`<p>放在基本信息之后、商品信息之前；只在区域标题标一次“本次新增”。原详情其他区域不整体标新。关联只改变关系及统计识别，不迁移合同、认证、账单、押金、风控或实际收款。</p>${fields([
  ['关联状态','按当前组成员数量判断：多于一笔为已关联，独立为未关联。与审核、履约、付款状态无关。'],['关联订单','同组其他订单笔数，不含当前订单；未关联显示“—”。“查看关联”展示完整组及取消操作记录。'],['主订单','同组创建最早的一笔，时间相同按订单号升序；未关联显示“—”。'],['所选关联订单','本单最近一次有效关联所选择的订单号集合；不是该组的全部订单，无记录显示“—”。'],['关联原因 / 操作人 / 时间','当前订单主动关联事件的原因及操作身份、北京时间；没有主动事件时为“—”，不借用其他成员原因。']
  ])}`)+section('关联与取消',`<p>未关联时显示“关联订单”；已关联仅显示“取消关联”，不再重复发起。候选仅同一商家，不限商品或平台，已完结未结算可选；完整过滤规则随选择弹窗展示。</p><p>成功关联或取消后立即刷新本详情的状态、数量及操作入口。查看关联和操作记录关闭后仍停留本详情；返回列表时同步最新关系，原筛选和分页保留。</p>`)}
 
@@ -59,13 +2367,13 @@ function prdFor(v){
  ['关联状态','已关联＝当前订单属于多笔订单组成的关联组；未关联＝当前订单独立。与订单审核、付款、履约状态无关。'],
  ['关联订单','显示同组其他订单数量，不含当前订单。查看关联显示整组订单；A、B、C同组时，每笔显示2笔关联订单。'],
  ['关联状态筛选','全部、已关联、未关联。点击查询生效，重置为全部；与其他筛选AND组合，一订单一行。']
- ]))+section('关联操作',`<p>点击当前订单“关联订单”，${key('一次可勾选多笔')}。仅未关联订单显示此入口。所选订单已有组时，将其组内全部订单一并纳入，按订单号去重。${key('已关联订单仅显示“取消关联”，不显示“关联订单”')}。第三笔未关联订单C仍可选择已同组的A或B加入该组。</p><p>未关联订单已取消或财务只读时入口不可用；${key('其他业务状态均可发起')}。是否会影响已锁定GMV，在候选判断及保存时校验，不以订单状态代替结算判断。</p>`)+section('主订单与GMV',`<p>${key('合并后全部订单中，创建时间最早的一笔为主订单')}；时间相同按订单号升序确定。不是最先勾选的订单，也不是固定沿用原组主单。</p><p>仅主订单按既有业务规则统计GMV，所有非主订单为0，关联前的未锁定重复GMV在同次保存中排除。总租金、账单和实际回款各归各单；主单取消等扣减仍按原规则处理。</p><p>合并若会把已有锁定GMV的订单改为非主订单，禁止直接保存，显示具体订单号；先处理历史业绩调整，相关流程待确认。多选与已有组只产生一次合并，不重复计算。</p>`)+section('取消关联',`<p>已关联订单操作区新增“取消关联”，进入该组关联操作记录。按一次关联操作整批取消，多选保存的订单一起撤销；不会取消订单或退款。</p><p>先预览取消后的分组、主订单及各单GMV，填写原因并确认。存在依赖该次操作的后续关联时，先取消后续操作；GMV会影响锁定结果时禁止直接取消。取消成功后，独立订单显示未关联并恢复“关联订单”入口；仍在多笔组中的订单仅保留“取消关联”，原信息区仍可查看；原关联及取消事件均保留在操作记录中。</p>`)+section('查看与导出',`<p>查看关联仅保留在订单信息的“订单关联信息”区域，操作列不重复展示；点击展示整组，其中“查看订单”${key('新开网页，按该订单号精确筛选订单列表')}，原页面保留。导出按当前查询的全部分页，一订单一行，附主订单号、所选关联订单号、同组其他订单号、原因及操作信息；金额元2位。</p>`);
+ ]))+section('关联操作',`<p>点击当前订单“关联订单”，${key('一次可勾选多笔')}。仅未关联订单显示此入口。所选订单已有组时，将其组内全部订单一并纳入，按订单号去重。${key('已关联订单仅显示“取消关联”，不显示“关联订单”')}。第三笔未关联订单C仍可选择已同组的A或B加入该组。</p><p>未关联订单已取消时入口不可用；${key('其他业务状态均可发起')}。是否会影响已锁定GMV，在候选判断及保存时校验，不以订单状态代替结算判断。</p>`)+section('主订单与GMV',`<p>${key('合并后全部订单中，创建时间最早的一笔为主订单')}；时间相同按订单号升序确定。不是最先勾选的订单，也不是固定沿用原组主单。</p><p>仅主订单按既有业务规则统计GMV，所有非主订单为0，关联前的未锁定重复GMV在同次保存中排除。总租金、账单和实际回款各归各单；主单取消等扣减仍按原规则处理。</p><p>合并若会把已有锁定GMV的订单改为非主订单，禁止直接保存，显示具体订单号；先处理历史业绩调整，相关流程待确认。多选与已有组只产生一次合并，不重复计算。</p>`)+section('取消关联',`<p>已关联订单操作区新增“取消关联”，进入该组关联操作记录。按一次关联操作整批取消，多选保存的订单一起撤销；不会取消订单或退款。</p><p>先预览取消后的分组、主订单及各单GMV，填写原因并确认。存在依赖该次操作的后续关联时，先取消后续操作；GMV会影响锁定结果时禁止直接取消。取消成功后，独立订单显示未关联并恢复“关联订单”入口；仍在多笔组中的订单仅保留“取消关联”，原信息区仍可查看；原关联及取消事件均保留在操作记录中。</p>`)+section('查看与导出',`<p>查看关联仅保留在订单信息的“订单关联信息”区域，操作列不重复展示；点击展示整组，其中“查看订单”${key('新开网页，按该订单号精确筛选订单列表')}，原页面保留。导出按当前查询的全部分页，一订单一行，附主订单号、所选关联订单号、同组其他订单号、原因及操作信息；金额元2位。</p>`);
  if(v==='products')return section('创建订单入口',`<p>在商品行点击“创建订单”进入该商品表单。关联订单在该表单填写；候选仅限定当前商品所属商家，不限制商品ID或平台；已完结未结算订单也可选择。返回本页保留原查询条件。</p>`);
  if(v==='create')return section('关联订单（选填）',fields([
  ['选择','支持多选已有订单，回显已选笔数；更换时保留原已选集合，可逐笔取消。移除则清空关联选择，其他表单字段不变。'],
  ['候选范围','同商家、可见且未取消的订单，不限制商品或平台。已完结（含交易完成、已完成）且未结算的订单可选，已完结且已结算的订单过滤；其他业务状态按原选择规则校验。可选择创建时间更晚的订单，主单由最终合并组的最早创建时间确定。'],
- ['生成商品码或链接','保存所选订单ID集合及原因，此时不生成订单、不建立关系。未选择时沿用普通下单。'],
- ['实际下单','读取所选订单最新分组，连同新订单合并去重；重新确定主订单并排除非主单GMV，原子保存订单、分组及操作记录。已选单取消、越权或影响锁定业绩时失败，提示重新选择。']
+ ['生成商品码、H5下单码、复制商品链接','三种方式使用同一套关联参数。选了关联订单时，每个凭证都携带关联引用 associationRef，对应生成时的全部订单ID及关联原因。二维码编码的是下单链接，复制的也是完整下单链接。无关联订单时省略 associationRef。'],
+ ['实际下单','根据凭证的关联引用读取生成时所选订单及其最新分组，连同新订单合并去重；重新确定主订单并排除非主单GMV，原子保存订单、分组及操作记录。已选单取消、越权或影响锁定业绩时失败，提示重新选择。']
  ]));
  return section('原有列表字段',fields([
  ['员工','保留部门、姓名、归档状态、入职时间、原始GMV、试用期、升降状态；未提供的数据为“—”。本页销售甲为模拟员工，不复制真实人员数据。'],
@@ -80,7 +2388,7 @@ function prdFor(v){
  ]))+section('本次关联影响',`<p>${key('原表10列、列序及每个明细项保留')}。每个关联组仅主订单沿用原GMV规则，非主订单GMV为0；真实回款仍按各单唯一支付流水统计，不跨单复制。本次不新增继承、退款或扣减事件，不改既有计提政策。</p><p>“查看明细”的GMV页签保留被排除的订单及原因；提成页签展示其真实回款。取消关联后重新计算未锁定分组GMV；锁定历史不直接覆写。</p>`)+section('筛选、页签与导出',`<p>保留所属部门、所属用户、选择日期、数据范围（全部/不可结算/可结算）、入职时间起止；查询后生效，条件AND组合，日期含首尾，重置清空条件并恢复全部页签及2026-12。样例仅一位在职、可结算、非新员工，归档待确认，无入职日期；新用户、离职用户及指定入职区间无匹配时显示“暂无数据”。</p><p>保留全部、新用户、离职用户、本月待结算页签和分页。本地仅一人，页码固定1，可选10/20/50/100/500条；不把真实系统人数复制成模拟记录。</p><p>${key('顶部导出列表汇总，行内导出明细')}。列表导出当前已生效筛选及页签下全部员工，一人一行，含原9组全部业务字段；行内按月份导出支付明细。金额元2位，比例无单位，空值留空；当前样例无记录时仅导出表头。查看明细关闭后保留列表条件。</p>`);
 }
 function setPrd(){const names={orders:'订单列表',products:'商品列表',create:'创建订单',detail:'订单详情',commission:'销售提成列表'};$('#prdTitle').textContent=names[view]+' · PRD';$('#prd').innerHTML='<div class="prd-context">需求说明 / '+names[view]+'</div>'+prdFor(view)}
-function nav(){const isProduct=['products','create'].includes(view);$('#appnav').innerHTML='<div class="faded">荣誉榜</div><div class="group">▱　客户管理　⌄</div><div class="group">▤　订单管理　⌃</div>'+`<button data-view="orders" class="${['orders','detail'].includes(view)?'selected':''}">订单列表 ${tag(true)}</button>`+['逾期订单列表','预授权到期列表','账单列表','应收列表','订单逾期统计','提前完结订单数据统计'].map(t=>`<div class="faded">${t}</div>`).join('')+'<div class="group">♧　核销管理　⌄</div><div class="group">♧　商品管理　⌃</div>'+`<button data-view="products" class="${isProduct?'selected':''}">商品列表 ${tag(true)}</button>`+'<div class="faded">闪租商品列表</div><div class="group">▧　优惠券管理　⌄</div><div class="group">▥　销售业绩统计　⌃</div><div class="faded">个人订单销售业绩统计</div><div class="faded">部门销售订单业绩统计</div>'+`<button data-view="commission" class="${view==='commission'?'selected':''}">销售提成列表 ${tag(true)}</button>`;$('#crumb').innerHTML='☰　 <b>'+({orders:'订单管理　/　',products:'商品管理　/　',create:'商品管理　/　',detail:'订单管理　/　',commission:'销售业绩统计　/　'}[view])+'</b>'+({orders:'订单列表',products:'商品列表',create:'创建订单',detail:'订单详情',commission:'销售提成列表'}[view]);$('#roleCaption').textContent='评审角色：'+(role==='sales'?'销售':'财务')+' · 本地模拟';$$('[data-role]').forEach(b=>b.classList.toggle('active',b.dataset.role===role))}
+function nav(){const isProduct=['products','create'].includes(view);$('#appnav').innerHTML='<div class="faded">荣誉榜</div><div class="group">▱　客户管理　⌄</div><div class="group">▤　订单管理　⌃</div>'+`<button data-view="orders" class="${['orders','detail'].includes(view)?'selected':''}">订单列表 ${tag(true)}</button>`+['逾期订单列表','预授权到期列表','账单列表','应收列表','订单逾期统计','提前完结订单数据统计'].map(t=>`<div class="faded">${t}</div>`).join('')+'<div class="group">♧　核销管理　⌄</div><div class="group">♧　商品管理　⌃</div>'+`<button data-view="products" class="${isProduct?'selected':''}">商品列表 ${tag(true)}</button>`+'<div class="faded">闪租商品列表</div><div class="group">▧　优惠券管理　⌄</div><div class="group">▥　销售业绩统计　⌃</div><div class="faded">个人订单销售业绩统计</div><div class="faded">部门销售订单业绩统计</div>'+`<button data-view="commission" class="${view==='commission'?'selected':''}">销售提成列表 ${tag(true)}</button>`;$('#crumb').innerHTML='☰　 <b>'+({orders:'订单管理　/　',products:'商品管理　/　',create:'商品管理　/　',detail:'订单管理　/　',commission:'销售业绩统计　/　'}[view])+'</b>'+({orders:'订单列表',products:'商品列表',create:'创建订单',detail:'订单详情',commission:'销售提成列表'}[view])}
 function go(v){if(view==='create')captureDraft();view=v;nav();setPrd();({orders:renderOrders,products:renderProducts,create:renderCreate,detail:renderOrderDetail,commission:renderCommission}[view])()}
 const filterDefs=[['订单编号','text'],['渠道订单编号','text'],['商家名称',['全部','俏机租赁旗舰店','iPhone旗舰1']],['客户手机号','text'],['下单人手机号','text'],['下单认证企业名称','text'],['下单人认证名称','text'],['收货人手机号','text'],['收货人地区',['全部','广东省']],['继承人员','text'],['订单推广渠道',['全部','线下推广']],['订单状态',['全部','平台待审核','租用中','已取消','交易完成']],['派单状态',['全部','已派单']],['订单状态（多选）',['全部','租用中','平台待审核']],['订单类型',['全部','个人订单','企业订单']],['逾期类型',['全部','正常','逾期付款']],['付款类型',['全部','自动代扣']],['租期',['全部','12月']],['来源渠道',['全部','自开发-独立开发']],['归属人/录入人',['全部','销售甲']],['创建时间','text'],['订单完结','text'],['广告ID','text'],['公域私域',['全部','私域']],['风险等级',['全部','低风险','待审核']],['取消阶段',['全部','支付前取消']],['品类',['全部','电脑']],['平台类型',['全部','雕马快租','雕马闪租']],['应用类型',['全部','支付宝']],['履约方式',['全部','快递']],['自提状态',['全部','非自提']],['物流单号','text'],['配置','text']];
 function fieldHtml(n,t,val='',added=false){return `<label class="field ${added?'added':''}"><span>${n}${added?' '+tag():''}</span>${Array.isArray(t)?`<select data-filter="${n}">${t.map(x=>`<option ${val===x?'selected':''}>${x}</option>`).join('')}</select>`:`<input data-filter="${n}" value="${esc(val)}" placeholder="${n==='创建时间'?'2026-10-03 至 2026-12-02':n==='订单完结'?'开始日期 至 结束日期':n}">`}</label>`}
@@ -122,7 +2430,7 @@ function modalPrd(type){
  ['可取消','销售角色，关联记录有效，没有更晚的有效关联依赖，且全部受影响订单的锁定GMV不会改变。订单本身的履约、付款或取消状态不单独拦截。'],
  ['不可取消：后续依赖','后面还有涉及该批订单的有效关联，显示具体操作编号；必须从最新操作逐次取消，再回到误关联记录。'],
  ['不可取消：锁定GMV','取消会把某笔锁定订单的GMV从0改为非0，或从非0改为0。显示订单号，先处理历史业绩调整；原型不直接覆写锁定结果。'],
- ['已取消 / 无权限 / 记录变化','已取消记录不重复执行；财务只读。确认前重新核验记录与金额快照，发生变化则保留输入并要求重新打开核对。']
+ ['已取消 / 无权限 / 记录变化','已取消记录不重复执行；确认前重新核验记录与金额快照，发生变化则保留输入并要求重新打开核对。']
  ]))+section('确认与保存影响',`<p>取消原因去首尾空格后1～200字必填，勾选确认。成功后${key('同次保存取消状态、恢复分组、主订单、未锁定GMV和操作记录')}，不出现部分取消。各独立订单或分组分别按原统计规则恢复；真实收款和提成流水不复制、不冲回。</p><p>原关联记录标记已取消，另追加一条取消记录，保存原操作编号、涉及订单、取消原因、操作者、时间和分组结果。关闭或校验失败不改变关系。</p>`);
  if(type==='choose')return section('当前订单的发起条件',`<p>销售角色、当前订单未关联且未取消时可发起；创建订单路径在新单生成前选择。${key('当前订单已关联则不显示关联入口，保存时也拒绝重复发起')}；可取消后重新关联。被选择的候选订单已有组不受本条限制。</p>`)+section('候选直接过滤：不展示',fields([
  ['当前订单本身','从候选中剔除，不占行、不计入总数；创建订单尚未生成时不存在本单。'],
@@ -141,11 +2449,11 @@ function modalPrd(type){
  ['创建路径','确认选择仅回填ID集合；客户实际下单时再次校验并保存。仅生成商品码、取消弹窗均不建立关联。']
  ]));
  if(type==='commission'){const tab=modal?.tab||'GMV明细';return section(tab,tab==='GMV明细'?`<p>一订单一行；主订单按原规则统计，${key('非主订单GMV为0.00')}，账单金额保持原值。主订单由整组创建时间最早确定，非所选顺序确定。</p>`:tab==='提成明细'?`<p>一成功收款流水一行，取当前月真实到账记录；不跨单复制实收，4%仅为示例比例。</p>`:`<p>本样例无该类事件，保留原页签口径，暂无数据。</p>`)+section('字段与导出',`<p>所选关联订单号保存本次勾选的全部ID；主订单号取组内最早创建订单。导出当前页签全部记录，金额元2位，空值为空，非回款行的流水、回款和提成字段留空。锁定历史不直接修改。</p>`)}
- if(type==='generated')return section('下单凭证',`<p>保存所选订单ID集合及原因，尚未建立正式关系。“模拟客户完成下单”重新读取这些订单所在组，与新单合并后按创建时间确定主订单；同一凭证仅生成一笔订单。失败不部分写入。</p>`);
+ if(type==='generated')return section('凭证与关联参数',`<p>${key('商品码、H5下单码和商品链接均携带同一规则生成的关联引用')}。选了关联订单时，链接中的 associationRef 指向生成时保存的订单ID集合及关联原因。未选时只有下单凭证参数，按普通订单处理。生成凭证后改动表单不会改变已生成凭证的选单。</p><p>客户提交时读取凭证并复核所选订单及结算状态，同一凭证仅生成一笔订单。正式环境由服务端保存和校验凭证，原型使用当前浏览器内的模拟数据。公开链接可分享原型，模拟下单凭证需在生成它的浏览器中打开。</p>`);
  if(type==='history')return section('操作记录',`<p>保留备注内容、附件、操作人、操作时间四列；原记录保持。多选成功时追加事件，备注记当前订单、全部所选订单号、原因、合并后主订单；本次合并影响的各笔订单均可查同一事件。</p><p>没有附件显示“—”，时间为北京时间精确到秒，倒序排列。仅选择、生成凭证、关闭弹窗、失败不写入。正式取消关联成功时另写“取消关联”记录，原记录仍保留。无记录显示“暂无数据”。</p>`);
  if(type==='customer-orders')return section('现有客户订单统计',`<p>本地样例按当前订单客户手机号查询；全部包括已取消，在途排除已取消及履约完结，已完结包括已完成、交易完成、已完结。与本次订单关联组无关。查看订单新开网页精确查询；关闭返回本单详情。</p>`);
  if(type==='returns')return section('归还记录',`<p>展示当前订单已有归还记录，不以订单关联关系合并其他订单物流。样例未提供归还事件时显示“暂无数据”；关闭回到本单详情。</p>`);
- if(type==='detail')return section('当前订单',`<p>关联状态和笔数按当前整组计算；主订单由整组最早创建时间确定。“查看关联”保留在订单关联信息区域，展示完整组。未关联时提供“关联订单”，已关联时仅提供“取消关联”；详情操作区不再重复提供查看入口。取消后按最新分组重新判断入口，已取消订单及财务只读不可发起关联。</p>`);
+ if(type==='detail')return section('当前订单',`<p>关联状态和笔数按当前整组计算；主订单由整组最早创建时间确定。“查看关联”保留在订单关联信息区域，展示完整组。未关联时提供“关联订单”，已关联时仅提供“取消关联”；详情操作区不再重复提供查看入口。取消后按最新分组重新判断入口，已取消订单不可发起关联。</p>`);
  if(type==='bill')return section('当前账单',`<p>模拟月单价×数量×12个月，月付12期或一次付清。关联不复制、转移或合并各单账单及真实收款。</p>`);
  return section('关联订单列表',`<p>一笔订单一行，包含当前订单及同组全部订单，按${key('创建时间从早到晚')}排序，时间相同按订单号升序。第一笔标“主订单”；当前查看行另标“当前订单”，两者可以是同一笔。</p>${fields([
  ['创建时间 / 主订单','时间来自各单原始创建记录，不是关联保存时间；最早一笔为主订单，不能手选或按勾选顺序覆盖。'],
@@ -217,8 +2525,159 @@ function detailCustomerOrders(status){const o=get(detailOrderId),rows=db.orders.
 function showReturnRecords(){const o=get(detailOrderId),rows=o.detail?.returns||[];modal={type:'returns'};showModal('归还记录',`<div class="table-scroll"><table><thead><tr><th>归还数量</th><th>归还时间</th><th>物流单号</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td>${esc(r.qty)}</td><td>${esc(r.at||'—')}</td><td>${esc(r.trackingNo||'—')}</td></tr>`).join(''):'<tr><td colspan="3" class="empty">暂无数据</td></tr>'}</tbody></table></div>`,'','returns',false)}
 function historyModal(id){const original=(db.operationLogs||[]).filter(r=>r.order===id).map(r=>({content:r.content||r.remark||'',attachments:r.attachments||[],actor:r.actor,at:r.at}));const linked=db.history.filter(h=>(h.affectedIds||[h.order,...(h.selectedIds||[h.parent])]).includes(id)).map(h=>({content:h.content||`${h.event}：订单 ${h.order}；所选关联订单 ${(h.selectedIds||[h.parent]).join('、')}；原因：${h.reason||'—'}${h.main?'；合并后主订单 '+h.main:''}`,attachments:[],actor:h.actor,at:h.at}));const list=[...original,...linked].sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));modal={type:'history',id};showModal('操作记录',`<div class="table-scroll"><table class="operation-log-table"><colgroup><col style="width:25%"><col style="width:35%"><col style="width:20%"><col style="width:20%"></colgroup><thead><tr><th>备注内容</th><th>附件</th><th>操作人</th><th>操作时间</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.content||'—')}</td><td>${r.attachments.length?r.attachments.map(a=>esc(typeof a==='string'?a:a.name||'附件')).join('<br>'):'—'}</td><td>${esc(r.actor||'—')}</td><td>${esc(r.at||'—')}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">暂无数据</td></tr>'}</tbody></table></div>`,'','history',false);$('#overlay .modal-layout').classList.add('operation-log-layout');$('#overlay .modal-footer').remove()}
 function createValidate(){captureDraft();if(!/^1\d{10}$/.test(draft.phone||''))return '请输入11位有效手机号码';const p=products.find(p=>p.id===selectedProduct);if(!Number.isInteger(+draft.qty)||+draft.qty<1||+draft.qty>p.stock)return '数量须为1至库存数量之间的整数';for(const n of ['deposit','rent','freight'])if(draft[n]===''||!Number.isFinite(+draft[n])||+draft[n]<0||(n==='rent'&&+draft[n]<=0)||!/^\d+(\.\d{1,2})?$/.test(draft[n]))return '押金、租金、运费请输入有效金额，最多2位小数，租金须大于0';if(!draft.start)return '请选择起始租期';return ''}
-function generate(kind){const e=createValidate();if(e){$('#createError').innerHTML='<div class="error">'+e+'</div>';$('#createError').scrollIntoView({block:'center'});return}const ids=selectedSource?(selectedSource.ids||[selectedSource.id]):[],sources=ids.map(get);for(const source of sources){const err=reasonDisabled(source,null,selectedProduct,sources);if(err){$('#createError').innerHTML='<div class="error">'+esc(err)+'，请重新选择</div>';return}}modal={type:'generated',kind,token:'DEMO-CODE-'+String(db.seq).padStart(4,'0'),draft:{...draft},source:selectedSource?{ids:[...ids],reason:selectedSource.reason}:null,product:selectedProduct,consumed:false};showModal(kind+'生成结果',`<div class="notice">下单凭证已生成，正式订单尚未生成</div><dl class="kv"><dt>凭证编号</dt><dd>${modal.token}</dd><dt>凭证类型</dt><dd>${kind}</dd><dt>关联订单</dt><dd>${ids.length?ids.join('、'):'—（普通下单）'}</dd><dt>当前状态</dt><dd id="tokenStatus">待客户下单</dd></dl><p class="muted">客户实际下单时合并所选组，按全部订单创建时间确定主订单。本地结果不调用真实下单。</p><div id="consumeResult"></div>`,btn('模拟客户完成下单','consume','','primary'),'generated',false)}
-function consume(){if(modal.consumed)return toast('该凭证已生成订单');const sources=(modal.source?.ids||[]).map(get);for(const source of sources){const err=reasonDisabled(source,null,modal.product,sources);if(err)return error('下单前校验失败：'+err)}const p=products.find(p=>p.id===modal.product),d=modal.draft,id='O261202DEMO'+String(db.seq).padStart(4,'0'),at='2026-12-02 16:'+String(Math.min(59,db.seq+1)).padStart(2,'0')+':00';const o={id,created:at,customer:'新下单人（模拟）',phone:d.phone.slice(0,3)+'****'+d.phone.slice(-4),status:'平台待审核',settled:false,total:Math.round(+d.rent*100*+d.qty*12)/100,paid:0,parent:null,merchant:'俏机租赁旗舰店',platform:'雕马快租',product:p.name,productId:p.id,sales:'销售甲',qty:+d.qty,deposit:+d.deposit,risk:'待审核',reason:'',linkedAt:'',operator:'',channel:'支付宝',type:d.type,term:'12月',source:'自开发-独立开发',receipt:[]};const locked=mergeLockedReason(o,sources);if(locked)return error(locked);db.seq++;db.orders.unshift(o);if(sources.length)saveGroup(o,sources,modal.source.reason,'创建时关联');persist();modal.consumed=true;modal.created=id;$('#tokenStatus').textContent='已生成订单';$('#consumeResult').innerHTML=`<div class="notice">已生成 ${id}<br>${sources.length?'已合并所选关联订单；主订单 '+root(id)+'；当前订单统计GMV ￥'+money(gmv(o)):'普通下单，统计GMV沿用原规则'}<br>认证、签约、支付仍走当前订单原流程。</div>`;$('#overlay [data-act="consume"]').disabled=true;$('#overlay .modal-footer').insertAdjacentHTML('beforeend',btn('前往订单列表','to-orders','','primary'));selectedSource=null;draft={}}
+function latestCheckoutData() {
+  const stored = JSON.parse(localStorage.getItem(STORE));
+  return stored?.version === db.version ? stored : db;
+}
+function checkoutURL(ticket) {
+  const url = new URL(location.href);
+  url.search = '';
+  url.hash = '';
+  url.searchParams.set('checkout', ticket.id);
+  if (ticket.source) url.searchParams.set('associationRef', ticket.id);
+  return url;
+}
+function resolveCheckout(url) {
+  const id = url.searchParams.get('checkout');
+  if (!id || !/^[a-f0-9]{32}$/.test(id) || !Object.hasOwn(db.checkouts || {}, id)) return null;
+  const ticket = db.checkouts[id];
+  return url.searchParams.get('associationRef') === (ticket.source ? id : null) ? ticket : null;
+}
+function checkoutQr(url) {
+  const code = qrcode(0, 'M');
+  code.addData(url.href);
+  code.make();
+  return code.createSvgTag({cellSize:4, scalable:true, alt:'模拟下单二维码'});
+}
+async function copyCheckoutLink() {
+  const field = $('#checkoutLink');
+  const feedback = $('#checkoutCopyStatus');
+  if (!field) return;
+  try {
+    await navigator.clipboard.writeText(field.value);
+    feedback.textContent = '已复制完整下单链接';
+  } catch {
+    field.focus();
+    field.select();
+    feedback.textContent = '链接已选中，可手动复制';
+  }
+}
+function renderCheckout(url, customerMode = false) {
+  const ticket = resolveCheckout(url);
+  modal = {type:'generated', url, customerMode};
+  if (!ticket) {
+    showModal('下单凭证无效', '<div class="error">关联参数不匹配，或当前浏览器没有该模拟凭证。请从生成凭证的浏览器打开原链接。</div>', '', 'generated', false);
+    return;
+  }
+
+  const product = products.find(p => p.id === ticket.product);
+  const status = ticket.orderId ? '已生成订单' : '待客户下单';
+  const source = ticket.source;
+  const qr = !customerMode && ticket.kind !== '商品链接' ? `<div class="checkout-qr">${checkoutQr(url)}</div>` : '';
+  const share = customerMode ? '' : `${qr}<label class="checkout-link-label" for="checkoutLink">下单链接</label><div class="checkout-link-row"><input id="checkoutLink" type="url" readonly value="${esc(url.href)}">${btn('复制下单链接','copy-checkout')}</div><p id="checkoutCopyStatus" class="muted" role="status"></p><p><a class="link" href="${esc(url.href)}" target="_blank" rel="noopener">打开模拟下单页</a></p>`;
+  const details = `<dl class="kv"><dt>凭证类型</dt><dd>${esc(ticket.kind)}</dd><dt>商品</dt><dd>${esc(product?.name || '—')}</dd>${customerMode?'':`<dt>关联订单</dt><dd>${source?esc(source.ids.join('、')):'—（普通下单）'}</dd><dt>关联参数</dt><dd>${source?'<code>associationRef</code>':'—'}</dd>`}<dt>当前状态</dt><dd id="tokenStatus">${status}</dd></dl>`;
+  const result = ticket.orderId ? `<div class="notice">已生成订单 ${esc(ticket.orderId)}</div>` : '';
+  const action = ticket.orderId ? btn('前往订单列表','to-orders',`data-id="${esc(ticket.orderId)}"`,'primary') : btn('模拟客户完成下单','consume','','primary');
+  showModal(customerMode ? '模拟客户下单' : ticket.kind === '商品链接' ? '商品下单链接' : ticket.kind+'生成结果', details+share+result, action, 'generated', false);
+}
+function generate(kind) {
+  const validation = createValidate();
+  if (validation) {
+    $('#createError').textContent = validation;
+    $('#createError').scrollIntoView({block:'center'});
+    return;
+  }
+
+  try {
+    db = latestCheckoutData();
+    const ids = [...new Set(selectedSource ? (selectedSource.ids || [selectedSource.id]) : [])];
+    const sources = ids.map(get);
+    for (const source of sources) {
+      const invalid = reasonDisabled(source,null,selectedProduct,sources);
+      if (invalid) {
+        $('#createError').textContent = invalid+'，请重新选择';
+        return;
+      }
+    }
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2,'0')).join('');
+    const ticket = {
+      id, kind, product:selectedProduct, draft:{...draft},
+      source:ids.length ? {ids,reason:selectedSource.reason} : null
+    };
+    const url = checkoutURL(ticket);
+    const updated = {...db,checkouts:{...db.checkouts,[id]:ticket}};
+    localStorage.setItem(STORE,JSON.stringify(updated));
+    db = updated;
+    renderCheckout(url);
+    if (kind === '商品链接') void copyCheckoutLink();
+  } catch {
+    $('#createError').textContent = '无法生成下单凭证，请确认本地存储可用后重试';
+  }
+}
+async function consume() {
+  const {url, customerMode} = modal;
+  if (!url) return;
+  const submit = () => {
+    if (modal?.url !== url) return;
+    try {
+      db = latestCheckoutData();
+      const ticket = resolveCheckout(url);
+      if (!ticket) return error('关联参数不匹配或凭证不存在，请重新生成');
+      if (ticket.orderId) {
+        renderCheckout(url,customerMode);
+        return;
+      }
+
+      const sources = (ticket.source?.ids || []).map(get);
+      for (const source of sources) {
+        const invalid = reasonDisabled(source,null,ticket.product,sources);
+        if (invalid) return error('下单前校验失败：'+invalid);
+      }
+
+      const product = products.find(p => p.id === ticket.product);
+      const d = ticket.draft;
+      const id = 'O261202DEMO'+String(db.seq).padStart(4,'0');
+      const order = {
+        id,created:'2026-12-02 16:'+String(Math.min(59,db.seq+1)).padStart(2,'0')+':00',
+        customer:'新下单人（模拟）',phone:d.phone.slice(0,3)+'****'+d.phone.slice(-4),
+        status:'平台待审核',settled:false,total:Math.round(+d.rent*100*+d.qty*12)/100,
+        paid:0,parent:null,merchant:'俏机租赁旗舰店',platform:'雕马快租',product:product.name,
+        productId:product.id,sales:'销售甲',qty:+d.qty,deposit:+d.deposit,risk:'待审核',
+        reason:'',linkedAt:'',operator:'',channel:'支付宝',type:d.type,term:'12月',
+        source:'自开发-独立开发',receipt:[]
+      };
+      const locked = mergeLockedReason(order,sources);
+      if (locked) return error(locked);
+
+      const before = db;
+      db = JSON.parse(JSON.stringify(before));
+      try {
+        db.seq++;
+        db.orders.unshift(order);
+        if (sources.length) saveGroup(order,sources.map(x => get(x.id)),ticket.source.reason,'创建时关联');
+        db.checkouts[ticket.id].orderId = id;
+        localStorage.setItem(STORE,JSON.stringify(db));
+      } catch {
+        db = before;
+        return error('下单结果未保存，请重试');
+      }
+      if (!customerMode) {
+        selectedSource = null;
+        draft = {};
+      }
+      renderCheckout(url,customerMode);
+      toast('已生成模拟订单 '+id);
+    } catch {
+      error('无法读取下单凭证，请重试');
+    }
+  };
+  try {
+    if (navigator.locks) await navigator.locks.request(STORE+'-checkout',submit);
+    else submit();
+  } catch {
+    if (modal?.url === url) error('暂时无法提交，请重试');
+  }
+}
 const commissionTabs=['GMV明细','提成明细','退款明细','返扣明细','其他明细','本立租明细'];
 function openCommission(tab='GMV明细'){modal={type:'commission',tab,month:commissionMonth};showModal('提成明细',`<div class="tabs" id="commissionTabs">${commissionTabs.map(t=>btn(t+(['GMV明细','提成明细'].includes(t)?' '+tag(true):''),'detail-tab',`data-tab="${t}"`,t===tab?'active':'')).join('')}</div><div class="notice">${commissionMonth} · 销售甲 · 模拟明细；4%为演示比例</div><div id="commissionRows"></div>`,btn('导出当前明细','export-current-detail','','primary'),'commission',false);renderCommissionRows()}
 function commissionRows(){if(modal.tab==='GMV明细')return monthOrders(modal.month).map(o=>({o,r:null,gmv:gmv(o),remark:root(o.id)!==o.id?'非主订单，不重复计GMV':'主订单，按原规则统计（样例）'}));if(modal.tab==='提成明细')return receipts(modal.month).map(({o,r})=>({o,r,gmv:0,remark:root(o.id)!==o.id?'非主订单，按真实回款计提':'真实收款（样例）'}));return []}
@@ -227,7 +2686,7 @@ function csvDownload(name,rows){const protect=v=>{let s=String(v??'');if(/^[=+@\
 function exportOrders(){const rows=filtered();csvDownload('CRM订单关联_当前查询_20261202',[['订单编号','所选关联订单号','主订单号','下单人','商家','创建时间','订单状态','总租金(元)','统计GMV(元)','累计实收(元)','关联状态','关联订单号（全部）','关联原因','关联时间','操作人'],...rows.map(o=>[o.id,(o.selectedOrderIds||[o.parent]).filter(Boolean).join(' / '),root(o.id),o.customer,o.merchant,o.created,o.status,money(o.total),money(gmv(o)),money(o.paid),relationRole(o),associatedOrders(o).map(x=>x.id).join(' / '),o.reason,o.linkedAt,o.operator])])}
 function exportDetail(){const rows=commissionRows(),isC=modal.tab==='提成明细';csvDownload('销售提成_'+modal.month+'_'+modal.tab,[['明细类型','明细状态','订单号','所选关联订单号','账单号','支付流水号','账单类型','结算批次','结算日期','结算类型','实际结算GMV(元)','回款金额(元)','示例比例','示例提成(元)','备注'],...rows.map(x=>[modal.tab,'待确认',x.o.id,(x.o.selectedOrderIds||[x.o.parent]).filter(Boolean).join(' / '),'BILL-'+x.o.id.slice(-4),x.r?.id||'','租金','DEMO-'+modal.month,modal.month+'-02',isC?'回款':'GMV',money(x.gmv),x.r?money(x.r.amount):'',isC?'4.00%':'',isC?money(Math.round(x.r.amount*4)/100):'',x.remark])])}
 function legacy(){modal={type:'info'};showModal('既有功能说明','<p>此入口沿用现有系统；本次原型只展示入口位置，业务行为与字段保持现有规则。</p><p>请通过「关联订单」、商品列表的「创建订单」或销售提成「查看明细」评审本次需求。</p>','','info',false)}
-document.addEventListener('click',e=>{const roleButton=e.target.closest('[data-role]');if(roleButton){closeModal();role=roleButton.dataset.role;go(role==='finance'?'commission':'orders');return}const navButton=e.target.closest('[data-view]');if(navButton){go(navButton.dataset.view);return}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,id=b.dataset.id;switch(a){case 'close':closeModal();break;case 'legacy':legacy();break;case 'select-all':$$('.order-table tbody input[type=checkbox]').forEach(x=>x.checked=b.checked);break;case 'query-orders':orderFilter={};$$('#page [data-filter]').forEach(x=>orderFilter[x.dataset.filter]=x.value);pageNo=1;renderOrders();toast('查询完成：'+filtered().length+'条');break;case 'reset-orders':orderFilter={};activeTab='全部';pageNo=1;renderOrders();break;case 'status-tab':activeTab=b.dataset.tab;pageNo=1;renderOrders();break;case 'order-prev':pageNo--;renderOrders();break;case 'order-next':pageNo++;renderOrders();break;case 'order-page':pageNo=+b.dataset.n;renderOrders();break;case 'export-orders':exportOrders();break;case 'filter-help':modal={type:'info'};showModal('筛选说明','<p>原筛选保留，末尾新增「关联状态」，选项为全部、已关联、未关联。查询后生效，条件之间为 AND；原型订单编号支持模糊查询，创建时间支持“YYYY-MM-DD 至 YYYY-MM-DD”。</p>','','info',false);break;case 'link-order':openChoose(id);break;case 'choose-source':openChoose();break;case 'candidate-query':modal.query=$('#candidateQuery').value.trim();modal.pickPage=1;renderCandidates();break;case 'candidate-reset':modal.query='';modal.pickPage=1;$('#candidateQuery').value='';renderCandidates();break;case 'candidate-prev':modal.pickPage--;renderCandidates();break;case 'candidate-next':modal.pickPage++;renderCandidates();break;case 'candidate-toggle-page':toggleCandidatePage(b.checked);break;case 'candidate-remove':modal.selected=modal.selected.filter(x=>x!==id);renderCandidates();break;case 'save-relation':saveRelation();break;case 'relation':relationModal(id);break;case 'manage-unlink':manageUnlink(id);break;case 'unlink-preview':openUnlink(b.dataset.event,id);break;case 'unlink-confirm':confirmUnlink();break;case 'detail':openOrderDetail(id);break;case 'detail-back':go('orders');window.scrollTo(0,detailReturnScroll);break;case 'detail-page-tab':detailTab=b.dataset.tab;renderOrderDetail();setPrd();break;case 'detail-note-tab':detailNoteTab=b.dataset.tab;renderOrderDetail();break;case 'detail-add-note':addDetailNote();break;case 'detail-return-records':showReturnRecords();break;case 'detail-customer-orders':detailCustomerOrders(b.dataset.status);break;case 'history':case 'relation-history':historyModal(id);break;case 'query-products':productFilter={};$$('#page [data-filter]').forEach(x=>productFilter[x.dataset.filter]=x.value.trim());renderProducts();$$('#page [data-filter]').forEach(x=>{if(productFilter[x.dataset.filter])x.value=productFilter[x.dataset.filter]});toast('查询完成');break;case 'reset-products':productFilter={};renderProducts();break;case 'product-tab':case 'product-type':b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));toast('样例商品同时适用于当前分类');break;case 'create':selectedProduct=id;draft={};selectedSource=null;go('create');break;case 'remove-source':captureDraft();selectedSource=null;renderCreate();toast('已移除关联意向');break;case 'back-products':go('products');break;case 'generate':generate(b.dataset.kind);break;case 'consume':consume();break;case 'to-orders':closeModal();orderFilter={};activeTab='全部';pageNo=1;go('orders');break;case 'bill':captureDraft();modal={type:'bill'};showModal('查看账单',`<p>模拟计划：${draft.bill==='一次性付清'?'1期 × 总租金 ￥'+money(+draft.rent*+draft.qty*12):'12期 × 月租金 ￥'+money(+draft.rent*+draft.qty)}</p><p>总租金 ￥${money(+draft.rent*+draft.qty*12)}。首期日期 ${esc(draft.start)}，正式账单仍按现有账单引擎生成。</p><div class="notice">关联不迁移原账单、已付租金或押金。</div>`,'','relation',false);break;case 'commission-query':captureCommissionFilters();if(commissionFilter.joinStart&&commissionFilter.joinEnd&&commissionFilter.joinStart>commissionFilter.joinEnd){toast('入职开始日期不能晚于结束日期');break}renderCommission();break;case 'commission-reset':commissionMonth='2026-12';commissionFilter={};commissionTab='全部';renderCommission();break;case 'commission-status-tab':commissionTab=b.dataset.tab;renderCommission();break;case 'commission-export-summary':exportCommissionSummary();break;case 'commission-detail':openCommission();break;case 'commission-export':openCommission('提成明细');exportDetail();break;case 'detail-tab':modal.tab=b.dataset.tab;$$('#commissionTabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab===modal.tab));renderCommissionRows();$('#overlay .modal-context-prd .prd-content').innerHTML=modalPrd('commission');break;case 'export-current-detail':exportDetail();break;}});
+document.addEventListener('click',e=>{const navButton=e.target.closest('[data-view]');if(navButton){go(navButton.dataset.view);return}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,id=b.dataset.id;switch(a){case 'close':closeModal();break;case 'legacy':legacy();break;case 'select-all':$$('.order-table tbody input[type=checkbox]').forEach(x=>x.checked=b.checked);break;case 'query-orders':orderFilter={};$$('#page [data-filter]').forEach(x=>orderFilter[x.dataset.filter]=x.value);pageNo=1;renderOrders();toast('查询完成：'+filtered().length+'条');break;case 'reset-orders':orderFilter={};activeTab='全部';pageNo=1;renderOrders();break;case 'status-tab':activeTab=b.dataset.tab;pageNo=1;renderOrders();break;case 'order-prev':pageNo--;renderOrders();break;case 'order-next':pageNo++;renderOrders();break;case 'order-page':pageNo=+b.dataset.n;renderOrders();break;case 'export-orders':exportOrders();break;case 'filter-help':modal={type:'info'};showModal('筛选说明','<p>原筛选保留，末尾新增「关联状态」，选项为全部、已关联、未关联。查询后生效，条件之间为 AND；原型订单编号支持模糊查询，创建时间支持“YYYY-MM-DD 至 YYYY-MM-DD”。</p>','','info',false);break;case 'link-order':openChoose(id);break;case 'choose-source':openChoose();break;case 'candidate-query':modal.query=$('#candidateQuery').value.trim();modal.pickPage=1;renderCandidates();break;case 'candidate-reset':modal.query='';modal.pickPage=1;$('#candidateQuery').value='';renderCandidates();break;case 'candidate-prev':modal.pickPage--;renderCandidates();break;case 'candidate-next':modal.pickPage++;renderCandidates();break;case 'candidate-toggle-page':toggleCandidatePage(b.checked);break;case 'candidate-remove':modal.selected=modal.selected.filter(x=>x!==id);renderCandidates();break;case 'save-relation':saveRelation();break;case 'relation':relationModal(id);break;case 'manage-unlink':manageUnlink(id);break;case 'unlink-preview':openUnlink(b.dataset.event,id);break;case 'unlink-confirm':confirmUnlink();break;case 'detail':openOrderDetail(id);break;case 'detail-back':go('orders');window.scrollTo(0,detailReturnScroll);break;case 'detail-page-tab':detailTab=b.dataset.tab;renderOrderDetail();setPrd();break;case 'detail-note-tab':detailNoteTab=b.dataset.tab;renderOrderDetail();break;case 'detail-add-note':addDetailNote();break;case 'detail-return-records':showReturnRecords();break;case 'detail-customer-orders':detailCustomerOrders(b.dataset.status);break;case 'history':case 'relation-history':historyModal(id);break;case 'query-products':productFilter={};$$('#page [data-filter]').forEach(x=>productFilter[x.dataset.filter]=x.value.trim());renderProducts();$$('#page [data-filter]').forEach(x=>{if(productFilter[x.dataset.filter])x.value=productFilter[x.dataset.filter]});toast('查询完成');break;case 'reset-products':productFilter={};renderProducts();break;case 'product-tab':case 'product-type':b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));toast('样例商品同时适用于当前分类');break;case 'create':selectedProduct=id;draft={};selectedSource=null;go('create');break;case 'remove-source':captureDraft();selectedSource=null;renderCreate();toast('已移除关联意向');break;case 'back-products':go('products');break;case 'generate':generate(b.dataset.kind);break;case 'copy-checkout':void copyCheckoutLink();break;case 'consume':void consume();break;case 'to-orders':closeModal();try{history.replaceState(null,'',orderListURL(id))}catch{}orderFilter={'订单编号':id};activeTab='全部';pageNo=1;go('orders');window.scrollTo(0,0);break;case 'bill':captureDraft();modal={type:'bill'};showModal('查看账单',`<p>模拟计划：${draft.bill==='一次性付清'?'1期 × 总租金 ￥'+money(+draft.rent*+draft.qty*12):'12期 × 月租金 ￥'+money(+draft.rent*+draft.qty)}</p><p>总租金 ￥${money(+draft.rent*+draft.qty*12)}。首期日期 ${esc(draft.start)}，正式账单仍按现有账单引擎生成。</p><div class="notice">关联不迁移原账单、已付租金或押金。</div>`,'','relation',false);break;case 'commission-query':captureCommissionFilters();if(commissionFilter.joinStart&&commissionFilter.joinEnd&&commissionFilter.joinStart>commissionFilter.joinEnd){toast('入职开始日期不能晚于结束日期');break}renderCommission();break;case 'commission-reset':commissionMonth='2026-12';commissionFilter={};commissionTab='全部';renderCommission();break;case 'commission-status-tab':commissionTab=b.dataset.tab;renderCommission();break;case 'commission-export-summary':exportCommissionSummary();break;case 'commission-detail':openCommission();break;case 'commission-export':openCommission('提成明细');exportDetail();break;case 'detail-tab':modal.tab=b.dataset.tab;$$('#commissionTabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab===modal.tab));renderCommissionRows();$('#overlay .modal-context-prd .prd-content').innerHTML=modalPrd('commission');break;case 'export-current-detail':exportDetail();break;}});
 document.addEventListener('input',e=>{if(e.target.id==='detailNote')$('#detailNoteCount').textContent=e.target.value.length});
 document.addEventListener('change',e=>{if(e.target.id==='commissionPageSize'){commissionPageSize=+e.target.value;renderCommission();return}if(e.target.id==='pageSize'){pageSize=+e.target.value;pageNo=1;renderOrders()}if(e.target.name==='source'&&modal?.type==='choose'){const id=e.target.value;if(e.target.checked&&!modal.selected.includes(id)){const invalid=reasonDisabled(get(id),get(modal.target),selectedProduct,modal.selected.map(get).filter(Boolean));if(invalid){renderCandidates();toast('该订单当前不可选择，请重新选择');return}modal.selected.push(id)};if(!e.target.checked)modal.selected=modal.selected.filter(x=>x!==id);renderCandidates()}});
 document.addEventListener('keydown',e=>{if(!$('#overlay').hidden){if(e.key==='Escape'){e.preventDefault();closeModal()}if(e.key==='Tab'){const elements=$$('#overlay button:not(:disabled),#overlay input:not(:disabled),#overlay textarea,#overlay select,#overlay summary').filter(x=>x.getClientRects().length);const first=elements[0],last=elements.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}});
@@ -241,4 +2700,11 @@ $('#resetDemo').onclick=()=>{modal={type:'reset'};showModal('重置本地模拟�
 document.addEventListener('click',e=>{if(e.target.closest('[data-act="do-reset"]')){db=initial();ensureMerchantScopeExample();ensureRelationAudit();persist();draft={};selectedSource=null;orderFilter={};pageNo=1;closeModal();go('orders');toast('已恢复初始模拟数据')}});
 function ensureMerchantScopeExample(){const id='O261202CASE0001';if(db.orders.some(o=>o.id===id))return;db.orders.push({id,created:'2026-12-02 11:00:00',customer:'示例客户',phone:'138****0111',status:'已完结',settled:false,total:248,paid:248,parent:null,merchant:'俏机租赁旗舰店',platform:'雕马快租',product:'I5-12400F 32G 500G SSD+1TB HDD RTX2060-6G',productId:'1162',sales:'销售甲',qty:1,deposit:14.02,risk:'低风险',reason:'',linkedAt:'',operator:'',channel:'支付宝',type:'个人订单',term:'1月',source:'自开发-独立开发',receipt:[{id:'PAY-CASE-0001',at:'2026-12-02',amount:248}]})}
 ensureMerchantScopeExample();ensureRelationAudit();persist();const openedOrderId=new URL(location.href).searchParams.get('orderId');if(openedOrderId)orderFilter={'订单编号':openedOrderId};go('orders');
+window.addEventListener('storage', event => {
+  if (event.key === STORE && event.newValue) {
+    try { db = latestCheckoutData(); } catch {}
+  }
+});
+const incomingCheckout = new URL(location.href);
+if(incomingCheckout.searchParams.has('checkout')) renderCheckout(incomingCheckout,true);
 </script></body></html>
