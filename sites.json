@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-03T16:29:48+08:00",
+  "updatedAt": "2026-12-03T16:58:43+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -69,9 +69,9 @@
     {
       "slug": "large-order-partial-return",
       "name": "大订单部分归还与服务费扣退",
-      "summary": "用户连续授权认证签约、逐商品租金核对与下期切换；服务费按总租金预收，旧单真实完结后按收费期数结算并退未履约预收，附6段演示、PRD与变更标识。",
+      "summary": "确认收货进入租用中后预收服务费，完结核定退回；按现有小程序页面连续完成芝麻授权、身份验证及签约，支持商家和CRM扫码发起。",
       "path": "previews/large-order-partial-return/",
-      "updatedAt": "2026-12-03T16:29:48+08:00",
+      "updatedAt": "2026-12-03T16:58:43+08:00",
       "createdAt": "2026-12-02T20:34:21+08:00"
     }
   ]
