@@ -13,9 +13,11 @@
 .checkout-link-row button{flex-shrink:0}
 .adjustment-table{min-width:720px}
 .adjustment-table td{vertical-align:top}
-.adjustment-table td:last-child{min-width:112px}
+.adjustment-table>tbody>tr>td:last-child{min-width:112px}
+.finance-check-row>td{background:#f7f9fb}
+.finance-check-row summary,.finance-validation summary{color:#3975b2;font-weight:600}
 .finance-validation{margin:16px 0}
-.finance-validation h4{font-size:13px;margin:14px 0 7px}
+.finance-check-row h4,.finance-validation h4{font-size:13px;margin:14px 0 7px}
 .finance-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
 .finance-review-fields{display:grid;gap:12px;margin:14px 0}.finance-review-fields label{display:grid;gap:4px}
 .finance-review-fields input,.finance-review-fields textarea{width:100%}.finance-audit td{vertical-align:top}
@@ -2529,7 +2531,7 @@ function persist(){try{localStorage.setItem(STORE,JSON.stringify(db))}catch{toas
 function toast(t){clearTimeout(toastTimer);$('#toast').textContent=t;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,3200)}
 const section=(title,body,open=true)=>`<details ${open?'open':''}><summary>${title}</summary>${body}</details>`,fields=arr=>'<dl>'+arr.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')+'</dl>';
 function prdFor(v){
- if(v==='finance')return section('销售提成与调整订单',`<p>列表沿用运营后台财务管理的筛选、员工提成表和行内操作。从「调整订单」按结果日期选月查询，打开新增、关联确认或查看明细。</p><p>${key('预览和明细共用现有六张表')}，依次为源订单、目标订单、补账账单、调整提成账单、调整GMV账单和调整返扣账单。</p>`)+section('关联订单确认',`<p>入口为运营后台 → 财务管理 → 销售提成列表 → 调整订单。在“新增调整订单”右侧打开 ${key('关联订单确认')}，按结算月核对待处理关联组。</p><p>CRM 保存关联后，财务在此核对系统试算和逐单校验结果。财务可直接确认，也可在「手动更改」修改差额和调整关联订单。勾选加入订单、取消勾选移出订单，系统按创建时间确定唯一原订单并重新试算。两次确认后同步 CRM 关联、更新所选月模拟业绩并留存变更记录。</p>`)+section('业绩更新',`<p>按结算月和原订单保存确认记录。调整金额可为正、负或零。同一组后续确认以最新金额为准，操作记录保留金额、确认人和确认时间。</p><p>已确认后关联变化时标为待复核。在再次确认前，业绩使用上次确认结果。撤销后的组可确认归零，订单恢复普通统计口径。</p>`);
+ if(v==='finance')return section('销售提成与调整订单',`<p>列表沿用运营后台财务管理的筛选、员工提成表和行内操作。从「调整订单」按结果日期选月查询，打开新增、关联确认或查看明细。</p><p>${key('预览和明细共用现有六张表')}，依次为源订单、目标订单、补账账单、调整提成账单、调整GMV账单和调整返扣账单。</p>`)+section('关联订单确认',`<p>在运营后台 → 财务管理 → 销售提成列表，直接打开 ${key('关联调单核对')}。调整订单弹窗的「关联订单确认」也进入同一列表。列表按结算月显示每组试算结果、逐单校验及财务确认状态。</p><p>CRM 保存关联后，财务在此核对系统试算和逐单校验结果。财务可直接确认，也可在「手动更改」修改差额和调整关联订单。勾选加入订单、取消勾选移出订单，系统按创建时间确定唯一原订单并重新试算。两次确认后同步 CRM 关联、更新所选月模拟业绩并留存变更记录。</p>`)+section('业绩更新',`<p>按结算月和原订单保存确认记录。调整金额可为正、负或零。同一组后续确认以最新金额为准，操作记录保留金额、确认人和确认时间。</p><p>已确认后关联变化时标为待复核。在再次确认前，业绩使用上次确认结果。撤销后的组可确认归零，订单恢复普通统计口径。</p>`);
  if(v==='detail'){if(detailTab==='风控报告')return section('现有风控报告',`<p>保留免责声明、隐私提示、综合风险等级、基础信息和产品风控结论。本地展示当前订单已有脱敏信息，报告未接入时显示“暂无风控数据”。关联不复制其他订单报告，不修改本单风险等级或认证结果。</p>`);if(detailTab==='操作日志/备注')return section('现有操作日志/备注',`<p>保留备注内容（最多200字）、附件、添加备注和运营备注/商户备注页签。当前范围下添加备注，去首尾空格后必填；成功后清空输入并按时间倒序追加。本地仅保存附件名称，不上传文件。</p><p>关联和取消关联事件归入当前订单的运营记录，可与列表“操作记录”查询同一事件。关闭弹窗或切换页签不建立关联；备注与关联原因分开保存。</p>`);return section('订单详情原有内容',`<p>“查看详情”进入${key('完整订单详情页面')}，保留订单信息、风控报告、操作日志/备注三个页签，以及基本信息、商品信息、订单金额、账单信息、逾期信息、发货及商户退回信息、取消信息。原字段与账单15列表头保留；样例取当前订单数据，缺失值显示“—”，账单无记录显示“暂无数据”。</p><p>基本信息里原有“关联订单”是该客户的下单次数、在途订单、履约完结订单统计，${key('与本次订单关联组分开保留')}；不因新增关系替换它。返回订单列表保留原查询条件、页码和位置。</p>`)+section('新增：订单关联信息',`<p>放在基本信息之后、商品信息之前；只在区域标题标一次“本次新增”。原详情其他区域不整体标新。关联保存分组和本次原订单。合同、认证、账单、押金、风控和实际收款各归原订单。</p>${fields([
  ['关联状态','按当前组成员数量判断：多于一笔为已关联，独立为未关联。与审核、履约、付款状态无关。'],['关联订单','同组其他订单笔数，不含当前订单；未关联显示“—”。“查看关联”展示完整组及取消操作记录。'],['原订单','当前关联组里创建时间最早的一笔，时间相同按订单号升序，未关联显示“—”。'],['关联原因 / 操作人 / 时间','当前订单主动关联事件的原因及操作身份、北京时间；没有主动事件时为“—”，不借用其他成员原因。']
  ])}`)+section('关联与取消',`<p>发起条件与订单列表一致。未关联且处于待收货或后续支持的履约状态时显示“关联订单”；已关联显示“取消关联”。候选仅同一商家，不限商品或平台，已完结未结算可选；完整过滤规则随选择弹窗展示。</p><p>成功关联或取消后立即刷新本详情的状态、数量及操作入口。查看关联和操作记录关闭后仍停留本详情；返回列表时同步最新关系，原筛选和分页保留。</p>`)}
@@ -2607,7 +2609,7 @@ function commissionSummary(){const performance=monthlyPerformance(commissionMont
  ['提成/收入',[['结算时间',commissionMonth+'-01'],['应结提成','—'],['未扣缺勤收入',money(4000+commission)]]]
  ]}
 function renderCommissionCell(title,items){if(title==='等级/底薪')return `<div class="commission-grade"><b>本月</b><p>等级：${items[0][1]}</p><p>底薪：${items[1][1]}</p></div><div class="commission-grade"><b>下月</b><p>等级：${items[2][1]}</p><p>底薪：${items[3][1]}</p></div>`;return items.map(([name,value])=>`<p class="${['合计','应结提成'].includes(name)?'commission-total':''}">${name}：<span>${esc(value)}</span></p>`).join('')}
-function renderCommission(){const groups=commissionSummary(),visible=commissionVisible(),f=commissionFilter,finance=view==='finance';$('#page').innerHTML=`<div class="filter commission-filter"><div class="filter-grid"><label class="field"><span>所属部门</span><select id="commissionDepartment" aria-label="所属部门"><option>全部</option><option ${f.department==='销售一组'?'selected':''}>销售一组</option></select></label><label class="field"><span>所属用户</span><input id="commissionUser" aria-label="所属用户" placeholder="请输入所属用户" value="${esc(f.user||'')}"></label><label class="field"><span>选择日期</span><input id="month" aria-label="选择日期" type="month" value="${commissionMonth}" max="2026-12"></label><label class="field"><span>数据范围</span><select id="commissionRange" aria-label="数据范围">${['全部','不可结算','可结算'].map(t=>`<option ${f.range===t?'selected':''}>${t}</option>`).join('')}</select></label><label class="field commission-date-field"><span>入职时间</span><div class="commission-date-range"><input id="commissionJoinStart" type="date" aria-label="入职开始日期" value="${esc(f.joinStart||'')}"><span>至</span><input id="commissionJoinEnd" type="date" aria-label="入职结束日期" value="${esc(f.joinEnd||'')}"></div></label></div><div class="filter-actions">${btn(finance?'导出结算单':'导出 '+tag(true),'commission-export-summary')}${btn('重置','commission-reset')}${btn('查询','commission-query','','primary')}</div></div>${finance?`<div class="finance-actions">${btn('调整订单 '+tag(true),'finance-adjustments','','finance-outline')}</div>`: ''}<div class="tabs">${['全部','新用户','离职用户','本月待结算'].map(t=>btn(t,'commission-status-tab',`data-tab="${t}"`,commissionTab===t?'active':'')).join('')}</div><div class="table-scroll commission-table-scroll" tabindex="0" aria-label="销售提成完整列表，可左右滚动"><table class="stats-table"><colgroup>${[230,170,200,190,190,205,190,205,230,170].map(w=>`<col style="width:${w}px">`).join('')}</colgroup><thead><tr>${[...groups.map(x=>x[0]),'操作'].map(n=>'<th>'+n+'</th>').join('')}</tr></thead><tbody>${visible?`<tr>${groups.map(([title,items])=>`<td>${renderCommissionCell(title,items)}</td>`).join('')}<td class="commission-actions">${finance
+function renderCommission(){const groups=commissionSummary(),visible=commissionVisible(),f=commissionFilter,finance=view==='finance';$('#page').innerHTML=`<div class="filter commission-filter"><div class="filter-grid"><label class="field"><span>所属部门</span><select id="commissionDepartment" aria-label="所属部门"><option>全部</option><option ${f.department==='销售一组'?'selected':''}>销售一组</option></select></label><label class="field"><span>所属用户</span><input id="commissionUser" aria-label="所属用户" placeholder="请输入所属用户" value="${esc(f.user||'')}"></label><label class="field"><span>选择日期</span><input id="month" aria-label="选择日期" type="month" value="${commissionMonth}" max="2026-12"></label><label class="field"><span>数据范围</span><select id="commissionRange" aria-label="数据范围">${['全部','不可结算','可结算'].map(t=>`<option ${f.range===t?'selected':''}>${t}</option>`).join('')}</select></label><label class="field commission-date-field"><span>入职时间</span><div class="commission-date-range"><input id="commissionJoinStart" type="date" aria-label="入职开始日期" value="${esc(f.joinStart||'')}"><span>至</span><input id="commissionJoinEnd" type="date" aria-label="入职结束日期" value="${esc(f.joinEnd||'')}"></div></label></div><div class="filter-actions">${btn(finance?'导出结算单':'导出 '+tag(true),'commission-export-summary')}${btn('重置','commission-reset')}${btn('查询','commission-query','','primary')}</div></div>${finance?`<div class="finance-actions">${btn('调整订单 '+tag(true),'finance-adjustments','','finance-outline')}${btn('关联调单核对 '+tag(),'finance-validation-open','','finance-outline')}</div>`: ''}<div class="tabs">${['全部','新用户','离职用户','本月待结算'].map(t=>btn(t,'commission-status-tab',`data-tab="${t}"`,commissionTab===t?'active':'')).join('')}</div><div class="table-scroll commission-table-scroll" tabindex="0" aria-label="销售提成完整列表，可左右滚动"><table class="stats-table"><colgroup>${[230,170,200,190,190,205,190,205,230,170].map(w=>`<col style="width:${w}px">`).join('')}</colgroup><thead><tr>${[...groups.map(x=>x[0]),'操作'].map(n=>'<th>'+n+'</th>').join('')}</tr></thead><tbody>${visible?`<tr>${groups.map(([title,items])=>`<td>${renderCommissionCell(title,items)}</td>`).join('')}<td class="commission-actions">${finance
     ?btn('查看明细','commission-detail','','link')+btn('导出明细','commission-export','','link')+['确认归档','设置用户信息','修改结算信息'].map(label=>btn(label,'legacy','','link')).join('')
     :btn('查看明细 '+tag(true),'commission-detail','','link')+btn('导出明细 '+tag(true),'commission-export','','link')+btn('设置用户信息','legacy','','link')}</td></tr>`:'<tr><td colspan="10" class="empty">暂无数据</td></tr>'}</tbody></table></div><div class="pagebar">共 ${visible?1:0} 条 <select id="commissionPageSize" aria-label="销售提成每页数量">${[10,20,50,100,500].map(n=>`<option value="${n}" ${n===commissionPageSize?'selected':''}>${n}条/页</option>`).join('')}</select>${btn('‹','legacy','disabled','small')}${btn('1','legacy','','active small')}${btn('›','legacy','disabled','small')}<label>前往 <input class="commission-page-jump" type="number" min="1" max="1" value="1" aria-label="销售提成页码"> 页</label></div><div class="notice">财务确认后的调单差额计入 GMV「其他」 ${tag(true)}　各订单实收计对应回款，4%为本地示例提成比例。</div>`}
 function exportCommissionSummary(){const groups=commissionSummary();csvDownload('销售提成列表_'+commissionMonth,[['选择日期',...groups.flatMap(([title,items])=>items.map(([name])=>title+' / '+name))],...(commissionVisible()?[[commissionMonth,...groups.flatMap(([,items])=>items.map(([,value])=>value==='—'?'':value))]]:[])])}
@@ -2625,7 +2627,7 @@ function modalPrd(type){
    ['确认与试算','填写调整原因，先核对变更前后明细，再最终确认。保留手动设定 GMV 差额的能力。调整后如无符合本期条件的新单，确认差额归零。'],
    ['生效与留痕','最终确认同时写入 CRM 关联、所选月份的业绩和操作记录。其他月份既有确认金额继续使用原确认值，变更涉及的业绩需在对应月份复核。']
  ]));
- if(type==='finance-queue'||type==='finance-review')return section('财务复核',`<p>按月查看原单、符合条件的新单、系统试算和已确认金额。打开「核对并确认」或「查看明细」，可展开「查看逐单校验」核对各条件及原因。「手动更改」可修改 GMV 差额或调整关联订单。</p><p>CRM 关系变化后标记“待复核”。每次确认记录操作人、时间、原因及前后差额，财务调整关系时同时记录前后订单。</p>`)+adjustmentPrd();
+ if(type==='finance-queue'||type==='finance-review')return section('财务复核',`<p>按月查看原订单、组内新订单、系统试算和已确认金额。核对列表直接显示校验结果，默认展开首组的「查看逐单校验」。在「核对并确认」可核对明细并计入业绩，「手动更改」可修改 GMV 差额或调整关联订单。</p><p>CRM 关系变化后标记“待复核”。每次确认记录操作人、时间、原因及前后差额，财务调整关系时同时记录前后订单。</p>`)+adjustmentPrd();
  if(type==='unlink')return section('两次确认', fields([
   ['1. 核对明细','显示关联记录、发起订单、当时所选订单及取消后的分组。点击“确认明细，下一步”进入最终确认。'],
   ['2. 最终确认','再次显示记录和分组。点击“确认取消关联”后生效。关闭任一步可退出。']
@@ -3471,23 +3473,33 @@ async function confirmFinanceRelation(){
   }
 }
 
-function openFinanceQueue(month){
+function financeOrderChecks(proposal,expanded=false){
+  return `<details${expanded?' open':''}><summary>查看逐单校验</summary>
+    ${proposal.reviews.map(({order,status,cents,rules})=>`<h4>${esc(order.id)} · ${esc(status)} · 新单应计 GMV ${displayCents(cents)} 元</h4>
+      ${financeTable(['校验项','结果','依据'],rules.map(rule=>[esc(rule.name),esc(rule.state),esc(rule.reason)]))}`).join('')}
+  </details>`;
+}
+
+function openFinanceQueue(month=commissionMonth){
   if(view!=='finance')return;
   modal={type:'finance-queue',month};
   const rows=financeQueueRows(month);
-  showModal('关联订单确认',
+  const firstReview=rows.findIndex(row=>row.proposal);
+  showModal('关联调单核对',
     `<p class="notice">${esc(month)} · 确认后的差额计入销售甲当月模拟业绩。</p>
-    <div class="table-scroll"><table class="adjustment-table"><thead><tr><th>原订单</th><th>本次计入的新单</th>
-      <th>系统差额(元)</th><th>已确认差额(元)</th><th>状态</th><th>操作</th></tr></thead>
-    <tbody>${rows.map(row=>{
+    <div class="table-scroll"><table class="adjustment-table"><thead><tr><th>原订单</th><th>组内新订单</th>
+      <th>系统差额(元)</th><th>已确认差额(元)</th><th>调单结果 / 财务状态</th><th>操作</th></tr></thead>
+    <tbody>${rows.map((row,index)=>{
+      const {proposal,status,suggested,posted}=row;
       const attrs=`data-id="${esc(row.id)}"`;
-      const action=row.status==='待财务确认'||row.status==='待复核'?'核对并确认':'查看明细';
-      const orderIds=row.scope.orderIds;
-      return `<tr><td>${esc(row.id)}</td><td>${orderIds.map(esc).join('<br>')||'—'}</td><td>${signedCents(row.suggested)}</td>
-        <td>${signedCents(row.posted?.amountCents??null)}</td><td>${row.status}</td><td>
-        ${btn(action,'finance-review-confirm',attrs,'link')}${editableFinanceMembers(row).length||row.suggested!==null&&row.scope.orderIds.length?`<br>${btn('手动更改','finance-review-edit',attrs,'link')}`:''}</td></tr>`;
+      const action=status==='待财务确认'||status==='待复核'?'核对并确认':'查看明细';
+      const orders=proposal?.reviews.map(({order,status})=>`<p>${esc(order.id)}<br><small>${esc(status)}</small></p>`).join('')||'—';
+      const validations=proposal?`<tr class="finance-check-row"><td colspan="6">${financeOrderChecks(proposal,index===firstReview)}</td></tr>`:'';
+      return `<tr><td>${esc(row.id)}</td><td>${orders}</td><td>${signedCents(suggested)}</td>
+        <td>${signedCents(posted?.amountCents??null)}</td><td>${proposal?`<strong>${esc(proposal.status)}</strong><br>`:''}${esc(status)}</td><td>
+        ${btn(action,'finance-review-confirm',attrs,'link')}${editableFinanceMembers(row).length||suggested!==null&&row.scope.orderIds.length?`<br>${btn('手动更改','finance-review-edit',attrs,'link')}`:''}</td></tr>${validations}`;
     }).join('')||'<tr><td colspan="6" class="empty">本期暂无关联订单</td></tr>'}</tbody></table></div>`,
-    btn('返回调整订单','finance-return-adjustments')+btn('导出校验明细','finance-export-validation'),'finance-queue');
+    btn('返回调整订单','finance-return-adjustments')+btn('导出校验明细','finance-export-validation'),'finance-queue',null);
 }
 
 function reviewFingerprint(row){
@@ -3509,10 +3521,7 @@ function openFinanceReview(originalId,manual){
   const qualification=proposal?`<section class="finance-validation"><h3>关联调单校验</h3>
     <p>原单已计 GMV ${displayCents(proposal.originalCents)} 元 · 计入试算的新单 GMV ${displayCents(proposal.newCents)} 元</p>
     <p><strong>${esc(proposal.status)}</strong> · ${esc(proposal.reason)}</p>
-    <details><summary>查看逐单校验</summary>
-      ${proposal.reviews.map(({order,status,cents,rules})=>`<h4>${esc(order.id)} · ${esc(status)} · 新单应计 GMV ${displayCents(cents)} 元</h4>
-        ${financeTable(['校验项','结果','依据'],rules.map(rule=>[esc(rule.name),esc(rule.state),esc(rule.reason)]))}`).join('')}
-    </details></section>`:'';
+    ${financeOrderChecks(proposal)}</section>`:'';
   const editRelation=canEditRelation?`<div class="finance-actions">${btn('调整关联订单 '+tag(),'finance-relation-open','','finance-outline')}</div>`:'';
   const input=manual&&(canConfirm||canEditRelation)?`<div class="finance-review-fields">
     ${canConfirm?`<label>确认 GMV 差额（元）<input id="financeAmount" inputmode="decimal" value="${esc(displayCents(posted?.amountCents??suggested))}"></label>`:''}
@@ -3603,6 +3612,7 @@ function legacy(){modal={type:'info'};showModal('既有功能说明','<p>此入�
 document.addEventListener('click',e=>{const navButton=e.target.closest('[data-view]');if(navButton){go(navButton.dataset.view);return}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,id=b.dataset.id;switch(a){case 'close':closeModal();break;case 'legacy':legacy();break;case 'select-all':$$('.order-table tbody input[type=checkbox]').forEach(x=>x.checked=b.checked);break;case 'query-orders':orderFilter={};$$('#page [data-filter]').forEach(x=>orderFilter[x.dataset.filter]=x.value);pageNo=1;renderOrders();toast('查询完成：'+filtered().length+'条');break;case 'reset-orders':orderFilter={};activeTab='全部';pageNo=1;renderOrders();break;case 'status-tab':activeTab=b.dataset.tab;pageNo=1;renderOrders();break;case 'order-prev':pageNo--;renderOrders();break;case 'order-next':pageNo++;renderOrders();break;case 'order-page':pageNo=+b.dataset.n;renderOrders();break;case 'export-orders':exportOrders();break;case 'filter-help':modal={type:'info'};showModal('筛选说明','<p>原筛选保留，末尾新增「关联状态」，选项为全部、已关联、未关联。查询后生效，条件之间为 AND；原型订单编号支持模糊查询，创建时间支持“YYYY-MM-DD 至 YYYY-MM-DD”。</p>','','info',false);break;case 'link-order':openChoose(id);break;case 'candidate-query':modal.query=$('#candidateQuery').value.trim();modal.pickPage=1;renderCandidates();break;case 'candidate-reset':modal.query='';modal.pickPage=1;$('#candidateQuery').value='';renderCandidates();break;case 'candidate-prev':modal.pickPage--;renderCandidates();break;case 'candidate-next':modal.pickPage++;renderCandidates();break;case 'candidate-remove':modal.selected=null;renderCandidates();break;case 'save-relation':saveRelation();break;case 'relation':relationModal(id);break;case 'manage-unlink':manageUnlink(id);break;case 'unlink-preview':openUnlink(b.dataset.event,id);break;case 'unlink-next':confirmUnlink(1);break;case 'unlink-confirm':confirmUnlink(2);break;case 'detail':openOrderDetail(id);break;case 'detail-back':go('orders');window.scrollTo(0,detailReturnScroll);break;case 'detail-page-tab':detailTab=b.dataset.tab;renderOrderDetail();setPrd();break;case 'detail-note-tab':detailNoteTab=b.dataset.tab;renderOrderDetail();break;case 'detail-add-note':addDetailNote();break;case 'detail-return-records':showReturnRecords();break;case 'detail-customer-orders':detailCustomerOrders(b.dataset.status);break;case 'history':case 'relation-history':historyModal(id);break;case 'query-products':productFilter={};$$('#page [data-filter]').forEach(x=>productFilter[x.dataset.filter]=x.value.trim());renderProducts();$$('#page [data-filter]').forEach(x=>{if(productFilter[x.dataset.filter])x.value=productFilter[x.dataset.filter]});toast('查询完成');break;case 'reset-products':productFilter={};renderProducts();break;case 'product-tab':case 'product-type':b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));toast('样例商品同时适用于当前分类');break;case 'create':selectedProduct=id;draft={};go('create');break;case 'back-products':go('products');break;case 'generate':generate(b.dataset.kind);break;case 'copy-checkout':void copyCheckoutLink();break;case 'consume':void consume();break;case 'to-orders':closeModal();try{history.replaceState(null,'',orderListURL(id))}catch{}orderFilter={'订单编号':id};activeTab='全部';pageNo=1;go('orders');window.scrollTo(0,0);break;case 'bill':captureDraft();modal={type:'bill'};showModal('查看账单',`<p>模拟计划：${draft.bill==='一次性付清'?'1期 × 总租金 ￥'+money(+draft.rent*+draft.qty*12):'12期 × 月租金 ￥'+money(+draft.rent*+draft.qty)}</p><p>总租金 ￥${money(+draft.rent*+draft.qty*12)}。首期日期 ${esc(draft.start)}，正式账单仍按现有账单引擎生成。</p>`,'','info',false);break;case 'finance-adjustments':openFinanceAdjustments();break;
  case 'finance-adjustments-query':openFinanceAdjustments($('#financeAdjustMonth').value||commissionMonth);break;
  case 'finance-adjustments-reset':openFinanceAdjustments(commissionMonth);break;
+ case 'finance-validation-open':openFinanceQueue();break;
  case 'finance-review-list':openFinanceQueue(modal.month);break;
  case 'finance-export-validation':exportFinanceValidation();break;
  case 'finance-return-adjustments':openFinanceAdjustments(modal.month);break;

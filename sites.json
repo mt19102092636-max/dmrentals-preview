@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-08T15:36:15+08:00",
+  "updatedAt": "2026-12-08T15:46:21+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -61,9 +61,9 @@
     {
       "slug": "crm-order-association",
       "name": "CRM订单关联与财务确认",
-      "summary": "在线评审 CRM 订单关联与两次确认取消关联。运营后台财务统一核对关联调单、调整关联订单并确认业绩。",
+      "summary": "在线评审 CRM 订单关联与两次确认取消关联。运营后台财务从销售提成列表直接打开关联调单核对，查看逐单校验并确认业绩。",
       "path": "previews/crm-order-association/",
-      "updatedAt": "2026-12-08T15:36:15+08:00",
+      "updatedAt": "2026-12-08T15:46:21+08:00",
       "createdAt": "2026-12-02T18:50:26+08:00"
     },
     {
