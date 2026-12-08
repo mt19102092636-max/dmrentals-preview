@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-08T10:46:48+08:00",
+  "updatedAt": "2026-12-08T10:52:02+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -61,9 +61,9 @@
     {
       "slug": "crm-order-association",
       "name": "CRM订单关联与调单差额",
-      "summary": "支持多笔原订单关联、逐笔调单校验，并按一次调单汇总原单已计与新单应计的 GMV 差额。",
+      "summary": "支持多笔原订单关联，选单时可查看订单创建时间，逐笔校验并按一次调单汇总 GMV 差额。",
       "path": "previews/crm-order-association/",
-      "updatedAt": "2026-12-08T10:46:48+08:00",
+      "updatedAt": "2026-12-08T10:52:02+08:00",
       "createdAt": "2026-12-02T18:50:26+08:00"
     },
     {
