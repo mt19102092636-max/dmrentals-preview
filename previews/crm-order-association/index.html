@@ -2493,7 +2493,7 @@ function prdFor(v){
  ['关联状态','已关联＝当前订单属于多笔订单组成的关联组；未关联＝当前订单独立。与订单审核、付款、履约状态无关。'],
  ['关联订单','显示同组其他订单数量，不含当前订单。查看关联显示整组订单；A、B、C同组时，每笔显示2笔关联订单。'],
  ['关联状态筛选','全部、已关联、未关联。点击查询生效，重置为全部；与其他筛选AND组合，一订单一行。']
- ]))+section('关联操作',`<p>点击当前订单“关联订单”，${key('每次单选一笔原订单或一个关联组')}。仅未关联且满足发起状态的订单显示此入口。选择已有组后，当前订单加入该组。${key('已关联订单仅显示“取消关联”，不显示“关联订单”')}。可用任一组内订单号搜索该组。</p><p>按当前订单的履约状态判断。${key(associationStageLabel)}。待付款、待审核、待发货及已取消等状态隐藏入口，提交时复核当前状态。结算时可在销售提成列表的「关联调单校验」查看旧调单条件。</p>`)+section('原订单与调单',`<p>${key('关联组中创建时间最早的一笔为唯一原订单')}。时间相同按订单号升序。关联组可以有多笔订单。销售提成结算时按该原订单和符合条件的新订单试算差额。</p>`)+section('取消关联',`<p>从已关联订单的操作区进入关联记录，选中任一有效记录取消。${key('先确认明细，再确认执行')}。两步均可关闭。</p><p>确认后按剩余有效关系重新分组及试算调单差额，原记录和撤销记录都可查询。</p>`)+section('查看与导出',`<p>查看关联仅保留在订单信息的“订单关联信息”区域，操作列不重复展示；点击展示整组，其中“查看订单”${key('新开网页，按该订单号精确筛选订单列表')}，原页面保留。导出按当前查询的全部分页，一订单一行，附组内原订单号、同组其他订单号、原因及操作信息；金额元2位。</p>`);
+ ]))+section('关联操作',`<p>点击当前订单“关联订单”，${key('每次单选一笔原订单或一个关联组')}。未关联订单须满足发起状态、为线下推广且有推荐人，才能发起。选择已有组后，当前订单加入该组。${key('已关联订单仅显示“取消关联”，不显示“关联订单”')}。可用任一组内订单号搜索该组。</p><p>按当前订单的履约状态判断。${key(associationStageLabel)}。待付款、待审核、待发货及已取消等状态隐藏入口，提交时复核履约状态、推广渠道和推荐人。结算时可在销售提成列表的「关联调单校验」查看旧调单条件。</p>`)+section('原订单与调单',`<p>${key('关联组中创建时间最早的一笔为唯一原订单')}。时间相同按订单号升序。关联组可以有多笔订单。关联时校验原订单与当前订单均为线下推广，推荐人一致。销售提成结算时按该原订单和符合条件的新订单试算差额。</p>`)+section('取消关联',`<p>从已关联订单的操作区进入关联记录，选中任一有效记录取消。${key('先确认明细，再确认执行')}。两步均可关闭。</p><p>确认后按剩余有效关系重新分组及试算调单差额，原记录和撤销记录都可查询。</p>`)+section('查看与导出',`<p>查看关联仅保留在订单信息的“订单关联信息”区域，操作列不重复展示；点击展示整组，其中“查看订单”${key('新开网页，按该订单号精确筛选订单列表')}，原页面保留。导出按当前查询的全部分页，一订单一行，附组内原订单号、同组其他订单号、原因及操作信息；金额元2位。</p>`);
  if(v==='products')return section('创建订单入口','<p>在商品行点击“创建订单”填写下单信息。返回商品列表保留原查询条件。</p>');
  if(v==='create')return section('创建订单','<p>填写下单信息后，可生成商品码、H5下单码或复制商品下单链接。客户完成下单后生成独立订单，后续可在订单列表查看履约状态并发起关联。</p>');
  return section('原有列表字段',fields([
@@ -2511,14 +2511,14 @@ function prdFor(v){
 function setPrd(){const names={orders:'订单列表',products:'商品列表',create:'创建订单',detail:'订单详情',commission:'销售提成列表'};$('#prdTitle').textContent=names[view]+' · PRD';$('#prd').innerHTML='<div class="prd-context">需求说明 / '+names[view]+'</div>'+prdFor(view)}
 function nav(){const isProduct=['products','create'].includes(view);$('#appnav').innerHTML='<div class="faded">荣誉榜</div><div class="group">▱　客户管理　⌄</div><div class="group">▤　订单管理　⌃</div>'+`<button data-view="orders" class="${['orders','detail'].includes(view)?'selected':''}">订单列表 ${tag(true)}</button>`+['逾期订单列表','预授权到期列表','账单列表','应收列表','订单逾期统计','提前完结订单数据统计'].map(t=>`<div class="faded">${t}</div>`).join('')+'<div class="group">♧　核销管理　⌄</div><div class="group">♧　商品管理　⌃</div>'+`<button data-view="products" class="${isProduct?'selected':''}">商品列表</button>`+'<div class="faded">闪租商品列表</div><div class="group">▧　优惠券管理　⌄</div><div class="group">▥　销售业绩统计　⌃</div><div class="faded">个人订单销售业绩统计</div><div class="faded">部门销售订单业绩统计</div>'+`<button data-view="commission" class="${view==='commission'?'selected':''}">销售提成列表 ${tag(true)}</button>`;$('#crumb').innerHTML='☰　 <b>'+({orders:'订单管理　/　',products:'商品管理　/　',create:'商品管理　/　',detail:'订单管理　/　',commission:'销售业绩统计　/　'}[view])+'</b>'+({orders:'订单列表',products:'商品列表',create:'创建订单',detail:'订单详情',commission:'销售提成列表'}[view])}
 function go(v){if(view==='create')captureDraft();view=v;nav();setPrd();({orders:renderOrders,products:renderProducts,create:renderCreate,detail:renderOrderDetail,commission:renderCommission}[view])()}
-const filterDefs=[['订单编号','text'],['渠道订单编号','text'],['商家名称',['全部','俏机租赁旗舰店','iPhone旗舰1']],['客户手机号','text'],['下单人手机号','text'],['下单认证企业名称','text'],['下单人认证名称','text'],['收货人手机号','text'],['收货人地区',['全部','广东省']],['继承人员','text'],['订单推广渠道',['全部','线下推广']],['订单状态',['全部','平台待审核','待收货','租用中','已取消','交易完成']],['派单状态',['全部','已派单']],['订单状态（多选）',['全部','租用中','平台待审核']],['订单类型',['全部','个人订单','企业订单']],['逾期类型',['全部','正常','逾期付款']],['付款类型',['全部','自动代扣']],['租期',['全部','12月']],['来源渠道',['全部','自开发-独立开发']],['归属人/录入人',['全部','销售甲']],['创建时间','text'],['订单完结','text'],['广告ID','text'],['公域私域',['全部','私域']],['风险等级',['全部','低风险','待审核']],['取消阶段',['全部','支付前取消']],['品类',['全部','电脑']],['平台类型',['全部','雕马快租','雕马闪租']],['应用类型',['全部','支付宝']],['履约方式',['全部','快递']],['自提状态',['全部','非自提']],['物流单号','text'],['配置','text']];
+const filterDefs=[['订单编号','text'],['渠道订单编号','text'],['商家名称',['全部','俏机租赁旗舰店','iPhone旗舰1']],['客户手机号','text'],['下单人手机号','text'],['下单认证企业名称','text'],['下单人认证名称','text'],['收货人手机号','text'],['收货人地区',['全部','广东省']],['继承人员','text'],['订单推广渠道',['全部','线下推广','线上推广']],['订单状态',['全部','平台待审核','待收货','租用中','已取消','交易完成']],['派单状态',['全部','已派单']],['订单状态（多选）',['全部','租用中','平台待审核']],['订单类型',['全部','个人订单','企业订单']],['逾期类型',['全部','正常','逾期付款']],['付款类型',['全部','自动代扣']],['租期',['全部','12月']],['来源渠道',['全部','自开发-独立开发']],['归属人/录入人',['全部','销售甲']],['创建时间','text'],['订单完结','text'],['广告ID','text'],['公域私域',['全部','私域']],['风险等级',['全部','低风险','待审核']],['取消阶段',['全部','支付前取消']],['品类',['全部','电脑']],['平台类型',['全部','雕马快租','雕马闪租']],['应用类型',['全部','支付宝']],['履约方式',['全部','快递']],['自提状态',['全部','非自提']],['物流单号','text'],['配置','text']];
 function fieldHtml(n,t,val='',added=false){return `<label class="field ${added?'added':''}"><span>${n}${added?' '+tag():''}</span>${Array.isArray(t)?`<select data-filter="${n}">${t.map(x=>`<option ${val===x?'selected':''}>${x}</option>`).join('')}</select>`:`<input data-filter="${n}" value="${esc(val)}" placeholder="${n==='创建时间'?'2026-10-03 至 2026-12-02':n==='订单完结'?'开始日期 至 结束日期':n}">`}</label>`}
-function matchesFilters(o){let pass=true;for(const [n,v0] of Object.entries(orderFilter)){const v=v0.trim();if(!v||v==='全部')continue;const values={'订单编号':o.id,'渠道订单编号':o.channel,'商家名称':o.merchant,'客户手机号':o.phone,'下单人手机号':o.phone,'下单人认证名称':o.customer,'收货人手机号':o.phone,'收货人地区':'广东省','继承人员':'无归属','订单推广渠道':'线下推广','订单状态':o.status,'派单状态':'已派单','订单状态（多选）':o.status,'订单类型':o.type,'逾期类型':'正常','付款类型':'自动代扣','租期':o.term,'来源渠道':o.source,'归属人/录入人':o.sales,'广告ID':'','公域私域':'私域','风险等级':o.risk,'取消阶段':o.status==='已取消'?'支付前取消':'','品类':'电脑','平台类型':o.platform,'应用类型':o.channel,'履约方式':'快递','自提状态':'非自提','物流单号':'','配置':'i7-12700F/16G','下单认证企业名称':'','订单完结':o.status==='交易完成'?o.created.slice(0,10):''};if(n==='关联状态'){if(v!=='全部'&&relationRole(o)!==v)pass=false;continue}if(n==='订单编号'&&openedOrderId===v){if(o.id!==v)pass=false;continue}if(n==='创建时间'){const parts=v.split(/\s*至\s*/);if(parts.length===2){if(o.created.slice(0,10)<parts[0]||o.created.slice(0,10)>parts[1])pass=false}else if(!o.created.includes(v))pass=false;continue}if(!String(values[n]??'').includes(v))pass=false}return pass&&(activeTab==='全部'||o.status===activeTab)}
+function matchesFilters(o){let pass=true;for(const [n,v0] of Object.entries(orderFilter)){const v=v0.trim();if(!v||v==='全部')continue;const values={'订单编号':o.id,'渠道订单编号':o.channel,'商家名称':o.merchant,'客户手机号':o.phone,'下单人手机号':o.phone,'下单人认证名称':o.customer,'收货人手机号':o.phone,'收货人地区':'广东省','继承人员':'无归属','订单推广渠道':promotionChannel(o),'订单状态':o.status,'派单状态':'已派单','订单状态（多选）':o.status,'订单类型':o.type,'逾期类型':'正常','付款类型':'自动代扣','租期':o.term,'来源渠道':o.source,'归属人/录入人':o.sales,'广告ID':'','公域私域':'私域','风险等级':o.risk,'取消阶段':o.status==='已取消'?'支付前取消':'','品类':'电脑','平台类型':o.platform,'应用类型':o.channel,'履约方式':'快递','自提状态':'非自提','物流单号':'','配置':'i7-12700F/16G','下单认证企业名称':'','订单完结':o.status==='交易完成'?o.created.slice(0,10):''};if(n==='关联状态'){if(v!=='全部'&&relationRole(o)!==v)pass=false;continue}if(n==='订单编号'&&openedOrderId===v){if(o.id!==v)pass=false;continue}if(n==='创建时间'){const parts=v.split(/\s*至\s*/);if(parts.length===2){if(o.created.slice(0,10)<parts[0]||o.created.slice(0,10)>parts[1])pass=false}else if(!o.created.includes(v))pass=false;continue}if(!String(values[n]??'').includes(v))pass=false}return pass&&(activeTab==='全部'||o.status===activeTab)}
 function filtered(){return db.orders.filter(matchesFilters).sort((a,b)=>b.created.localeCompare(a.created))}
 function relationRole(o){return groupMembers(o).length>1?'已关联':'未关联'}
 function associatedOrders(o){return groupMembers(o).filter(x=>x.id!==o.id)}
 function relationSummary(o,mark=false){const related=associatedOrders(o);return `<div class="relation-box"><div class="relation-heading">订单关联信息 ${mark?tag():''}</div><p><span class="relation-label">关联状态：</span><span class="green">${relationRole(o)}</span></p><p><span class="relation-label">关联订单：</span>${related.length?related.length+'笔':'—'}</p>${related.length?btn('查看关联','relation',`data-id="${o.id}"`,'link'):''}</div>`}
-function renderOrders(){const list=filtered(),pages=Math.max(1,Math.ceil(list.length/pageSize));pageNo=Math.min(pageNo,pages);$('#page').innerHTML=`<div class="filter"><div class="filter-grid">${filterDefs.map(([n,t])=>fieldHtml(n,t,orderFilter[n]||'')).join('')}${fieldHtml('关联状态',['全部','已关联','未关联'],orderFilter['关联状态']||'全部',true)}</div><div class="filter-actions">${btn('订单转移','legacy')}${btn('同步组织架构','legacy')}${btn('查询','query-orders','','primary')}${btn('重置','reset-orders')}${btn('导出 '+tag(true),'export-orders')}${btn('筛选管理','filter-help')}</div></div><div class="tabs">${['全部','已取消','待付款','平台待审核','商家待审核','待发货','待收货','租用中','归还中','交易完成','商家超时确认','超时发货','逾期归还','逾期付款','待补充资料','完结中'].map(t=>btn(t+(t==='全部'?'':`<span class="badge">${db.orders.filter(o=>o.status===t).length}</span>`),'status-tab',`data-tab="${t}"`,activeTab===t?'active':'')).join('')}</div><div class="list-layout"><aside class="org"><input placeholder="组织名称" aria-label="组织名称"><p>⌄ 全部</p><p>⌄ 本立租集团</p><p>　└ 销售甲</p></aside><div><div class="table-scroll"><table class="order-table"><thead><tr><th><input type="checkbox" aria-label="选择当前页全部订单" data-act="select-all"></th><th>订单信息</th><th>商品信息</th><th>押金/租金信息</th><th>用户信息</th><th>账单信息</th><th>操作</th></tr></thead><tbody>${list.slice((pageNo-1)*pageSize,pageNo*pageSize).map((o,index)=>`<tr><td><input type="checkbox" aria-label="选择订单 ${o.id}"></td><td class="oid"><p>创建时间：${o.created}</p><p>订单编号：${o.id}</p><p>渠道订单编号：${o.channel}</p><p>平台类型：${o.platform}</p><p>所属人：${o.sales}</p><p>继承人：无归属（比例0.00）</p><p>所属主播：无归属</p><p>收款方式：自动代扣</p><p>支付方式：芝麻免押</p><p>推广渠道：线下推广</p><p>客户来源：${o.source}</p><p>公域私域：私域</p><p>订单状态：<b>${o.status}</b></p><p>订单类型：${o.type}</p><p>租期：${o.term}</p>${relationSummary(o,index===0)}</td><td style="min-width:220px"><p>店铺：${o.merchant}</p><p>商品名称：${o.product}</p><p>规格：午夜色 / 详情看配置</p><p>ID：${o.productId}</p><p>订单商品数：${o.qty}件</p><p>配置：i7-12700F/16G</p></td><td style="min-width:175px"><b>押金信息</b><p>商品押金：￥${money(o.deposit)}</p><p>减免金额：￥0.00</p><p>芝麻冻结：￥0.00</p><b>租金信息</b><p>已付租金：￥${money(o.paid)}</p><p>运费：￥0.00</p><p>总租金：￥${money(o.total)}</p><b>服务费</b><p>平台服务费：21.00%</p><p>商家结算：79.00%</p></td><td style="min-width:165px"><b>收货信息</b><p>收货人：${o.customer}</p><p>手机号：${o.phone}</p><p>地区：广东省广州市</p><b>个人实名信息</b><p>姓名：${o.customer}</p><p>风控等级：${o.risk}</p></td><td style="min-width:160px"><p>账单金额：￥${money(o.total)}</p><p>账单期数：12</p><p>退款金额：￥0.00</p><p>已付金额：￥${money(o.paid)}</p><p>应付租金：￥${money(o.total-o.paid)}</p></td><td class="operations">${btn('查看详情 '+tag(true),'detail',`data-id="${o.id}"`,'link')}${['查看认证信息','认证信息（新）','修改支付方式','修改收款方式','查看风控报告','查看租赁协议','同步客户信息','查看物流信息','订单继承'].map(n=>btn(n,'legacy','','link')).join('')}${linkOrderButton(o)}${btn('操作记录 '+tag(true),'history',`data-id="${o.id}"`,'link')}${btn('备注','legacy','','link')}</td></tr><tr><td colspan="7"><b>客户备注</b> —　　<b>平台风控</b> ${o.risk==='待审核'?'暂无数据～':'【低风险】沿用原风控报告'}　　<b>平台/商户备注</b> 模拟数据</td></tr>`).join('')||'<tr><td colspan="7" class="empty">暂无匹配订单，请调整条件或重置</td></tr>'}</tbody></table></div><div class="pagebar">共 ${list.length} 条 <select id="pageSize" aria-label="每页数量">${[3,5,10].map(n=>`<option value="${n}" ${n===pageSize?'selected':''}>${n}条/页</option>`).join('')}</select>${btn('‹','order-prev',pageNo===1?'disabled':'')}${Array.from({length:pages},(_,i)=>btn(i+1,'order-page',`data-n="${i+1}"`,pageNo===i+1?'active small':'small')).join('')}${btn('›','order-next',pageNo===pages?'disabled':'')}</div></div></div>`}
+function renderOrders(){const list=filtered(),pages=Math.max(1,Math.ceil(list.length/pageSize));pageNo=Math.min(pageNo,pages);$('#page').innerHTML=`<div class="filter"><div class="filter-grid">${filterDefs.map(([n,t])=>fieldHtml(n,t,orderFilter[n]||'')).join('')}${fieldHtml('关联状态',['全部','已关联','未关联'],orderFilter['关联状态']||'全部',true)}</div><div class="filter-actions">${btn('订单转移','legacy')}${btn('同步组织架构','legacy')}${btn('查询','query-orders','','primary')}${btn('重置','reset-orders')}${btn('导出 '+tag(true),'export-orders')}${btn('筛选管理','filter-help')}</div></div><div class="tabs">${['全部','已取消','待付款','平台待审核','商家待审核','待发货','待收货','租用中','归还中','交易完成','商家超时确认','超时发货','逾期归还','逾期付款','待补充资料','完结中'].map(t=>btn(t+(t==='全部'?'':`<span class="badge">${db.orders.filter(o=>o.status===t).length}</span>`),'status-tab',`data-tab="${t}"`,activeTab===t?'active':'')).join('')}</div><div class="list-layout"><aside class="org"><input placeholder="组织名称" aria-label="组织名称"><p>⌄ 全部</p><p>⌄ 本立租集团</p><p>　└ 销售甲</p></aside><div><div class="table-scroll"><table class="order-table"><thead><tr><th><input type="checkbox" aria-label="选择当前页全部订单" data-act="select-all"></th><th>订单信息</th><th>商品信息</th><th>押金/租金信息</th><th>用户信息</th><th>账单信息</th><th>操作</th></tr></thead><tbody>${list.slice((pageNo-1)*pageSize,pageNo*pageSize).map((o,index)=>`<tr><td><input type="checkbox" aria-label="选择订单 ${o.id}"></td><td class="oid"><p>创建时间：${o.created}</p><p>订单编号：${o.id}</p><p>渠道订单编号：${o.channel}</p><p>平台类型：${o.platform}</p><p>所属人：${o.sales}</p><p>继承人：无归属（比例0.00）</p><p>所属主播：无归属</p><p>收款方式：自动代扣</p><p>支付方式：芝麻免押</p><p>推广渠道：${esc(promotionChannel(o)||'—')}</p><p>客户来源：${o.source}</p><p>公域私域：私域</p><p>订单状态：<b>${o.status}</b></p><p>订单类型：${o.type}</p><p>租期：${o.term}</p>${relationSummary(o,index===0)}</td><td style="min-width:220px"><p>店铺：${o.merchant}</p><p>商品名称：${o.product}</p><p>规格：午夜色 / 详情看配置</p><p>ID：${o.productId}</p><p>订单商品数：${o.qty}件</p><p>配置：i7-12700F/16G</p></td><td style="min-width:175px"><b>押金信息</b><p>商品押金：￥${money(o.deposit)}</p><p>减免金额：￥0.00</p><p>芝麻冻结：￥0.00</p><b>租金信息</b><p>已付租金：￥${money(o.paid)}</p><p>运费：￥0.00</p><p>总租金：￥${money(o.total)}</p><b>服务费</b><p>平台服务费：21.00%</p><p>商家结算：79.00%</p></td><td style="min-width:165px"><b>收货信息</b><p>收货人：${o.customer}</p><p>手机号：${o.phone}</p><p>地区：广东省广州市</p><b>个人实名信息</b><p>姓名：${o.customer}</p><p>风控等级：${o.risk}</p></td><td style="min-width:160px"><p>账单金额：￥${money(o.total)}</p><p>账单期数：12</p><p>退款金额：￥0.00</p><p>已付金额：￥${money(o.paid)}</p><p>应付租金：￥${money(o.total-o.paid)}</p></td><td class="operations">${btn('查看详情 '+tag(true),'detail',`data-id="${o.id}"`,'link')}${['查看认证信息','认证信息（新）','修改支付方式','修改收款方式','查看风控报告','查看租赁协议','同步客户信息','查看物流信息','订单继承'].map(n=>btn(n,'legacy','','link')).join('')}${linkOrderButton(o)}${btn('操作记录 '+tag(true),'history',`data-id="${o.id}"`,'link')}${btn('备注','legacy','','link')}</td></tr><tr><td colspan="7"><b>客户备注</b> —　　<b>平台风控</b> ${o.risk==='待审核'?'暂无数据～':'【低风险】沿用原风控报告'}　　<b>平台/商户备注</b> 模拟数据</td></tr>`).join('')||'<tr><td colspan="7" class="empty">暂无匹配订单，请调整条件或重置</td></tr>'}</tbody></table></div><div class="pagebar">共 ${list.length} 条 <select id="pageSize" aria-label="每页数量">${[3,5,10].map(n=>`<option value="${n}" ${n===pageSize?'selected':''}>${n}条/页</option>`).join('')}</select>${btn('‹','order-prev',pageNo===1?'disabled':'')}${Array.from({length:pages},(_,i)=>btn(i+1,'order-page',`data-n="${i+1}"`,pageNo===i+1?'active small':'small')).join('')}${btn('›','order-next',pageNo===pages?'disabled':'')}</div></div></div>`}
 const products=[{id:'1030',name:'游戏主机',rent:426.42,stock:997,spec:'i7-12700F/16G/240G SSD+1T/RTX3060-12G/27英寸'},{id:'1162',name:'I5-12400F 32G 500G SSD+1TB HDD RTX2060-6G',rent:248,stock:992,spec:'I5-12400F/32G/500G SSD+1TB HDD/RTX2060-6G'}];
 function art(){return `<svg viewBox="0 0 320 230" role="img" aria-label="台式电脑商品示意图"><defs><linearGradient id="screen" x2="1" y2="1"><stop stop-color="#194763"/><stop offset="1" stop-color="#030d22"/></linearGradient><linearGradient id="pc"><stop stop-color="#4c5056"/><stop offset="1" stop-color="#101216"/></linearGradient></defs><path d="M221 40 283 52 282 200 219 190Z" fill="url(#pc)"/><path d="M205 51 221 40 219 190 203 200Z" fill="#32373c"/><path d="M221 40 283 52 265 65 205 51Z" fill="#666b72"/><rect x="237" y="74" width="22" height="3" fill="#919ba9"/><circle cx="249" cy="110" r="13" fill="#151821" stroke="#69a9c6" stroke-width="3"/><circle cx="249" cy="151" r="13" fill="#151821" stroke="#798ab1" stroke-width="3"/><rect x="31" y="83" width="171" height="109" rx="4" fill="#262a30"/><rect x="37" y="89" width="159" height="96" fill="url(#screen)"/><path d="m37 169 39-45 35 22 20-39 65 64" stroke="#74a2a9" fill="#344d5d"/><path d="M110 192v17m-30 8 33-8 35 8" stroke="#363a40" stroke-width="7" fill="none"/></svg>`}
 function renderProducts(){const list=products.filter(p=>Object.entries(productFilter).every(([n,v])=>{if(!v||v==='全部')return true;const values={'商品名称':p.name,'商品ID':p.id,'品类':'电脑','上架状态':'上架','上架渠道':'支付宝小程序 微信小程序','审核状态':'审核通过','商家名称':'俏机租赁旗舰店','创建时间':'2026-11-20','商品场景标签':'普通办公','商品销售标签':'销售标签','配置':p.spec};return String(values[n]||'').toLowerCase().includes(v.toLowerCase())}));$('#page').innerHTML=`<div class="filter"><div class="filter-grid">${fieldHtml('商品名称','text',productFilter['商品名称']||'')}${fieldHtml('商品ID','text',productFilter['商品ID']||'')}${fieldHtml('品类',['全部','电脑'],productFilter['品类'])}${fieldHtml('上架状态',['全部','上架'],productFilter['上架状态'])}${fieldHtml('上架渠道',['全部','支付宝小程序','微信小程序'],productFilter['上架渠道'])}${fieldHtml('审核状态',['全部','审核通过'],productFilter['审核状态'])}${fieldHtml('商家名称','text',productFilter['商家名称'])}${fieldHtml('创建时间','text',productFilter['创建时间'])}${fieldHtml('商品场景标签',['全部','普通办公'],productFilter['商品场景标签'])}${fieldHtml('商品销售标签',['全部','销售标签'],productFilter['商品销售标签'])}${fieldHtml('配置','text',productFilter['配置']||'')}</div><div class="filter-actions">${btn('查询','query-products','','primary')}${btn('重置','reset-products')}</div></div><div class="tabs"><button class="active" data-act="product-tab">商品精选</button><button data-act="product-tab">全部商品</button></div><div class="tabs"><button class="active" data-act="product-type">全部商品</button><button data-act="product-type">企业商品</button><button data-act="product-type">个人商品</button></div><div class="table-scroll"><table style="min-width:1180px"><thead><tr>${['商品名称','店铺','商品场景标签','商品销售标签','租金单价','商品押金','可销售库存','上架状态','操作'].map(n=>'<th>'+n+'</th>').join('')}</tr></thead><tbody>${list.map(p=>`<tr><td style="min-width:190px;width:230px"><div style="width:100px;height:90px">${art()}</div>${p.name}<p>ID：${p.id}</p><span class="green">个人商品　企业商品</span><p style="color:#f56c6c">商品精选</p></td><td>俏机租赁旗舰店<p>营业时间：周一至周五 09:00–18:00</p></td><td>普通办公、表格文字处理</td><td>销售标签</td><td>日租金：￥14.02<p>月租金：￥${money(p.rent)}</p></td><td>￥14.02</td><td>${p.stock}</td><td>上架<p>支付宝小程序</p><p>微信小程序</p></td><td>${btn('预览','legacy','','link')}<br>${btn('商家风控规则','legacy','','link')}<br>${btn('创建订单','create',`data-id="${p.id}" ${role==='finance'?'disabled':''}`,'link')}</td></tr>`).join('')||'<tr><td colspan="9" class="empty">暂无匹配商品</td></tr>'}</tbody></table></div><div class="pagebar">共 ${list.length} 条　10条/页　 <button class="small">1</button></div>`}
@@ -2551,8 +2551,9 @@ function modalPrd(type){
   ['1. 核对明细','显示关联记录、发起订单、当时所选订单及取消后的分组。点击“确认明细，下一步”进入最终确认。'],
   ['2. 最终确认','再次显示记录和分组。点击“确认取消关联”后生效。关闭任一步可退出。']
  ]))+section('确认后的结果',`<p>${key('任一有效关联记录均可取消')}。仅撤销本次记录，其他有效关联继续保留。按剩余记录重新分组，组内创建最早的一笔为原订单，独立订单恢复未关联。</p><p>撤销记录保留操作人、时间、原关联编号和分组结果。关联组按新分组重新试算，订单、账单和回款记录各归原订单。</p>`);
- if(type==='choose')return section('当前订单的发起条件',`<p>销售从未关联订单发起。${key(associationStageLabel)}。已关联订单可查看和取消关联，恢复独立且满足履约状态后可重新发起。</p>`)+section('候选直接过滤：不展示',fields([
+ if(type==='choose')return section('当前订单的发起条件',`<p>销售从未关联订单发起。当前订单须为线下推广且有推荐人。${key(associationStageLabel)}。已关联订单可查看和取消关联，恢复独立且满足履约状态后可重新发起。</p>`)+section('候选直接过滤：不展示',fields([
  ['当前订单本身','从候选中剔除，不计入总数。'],
+ ['推广渠道 / 推荐人',''+key('原订单与当前订单均须为线下推广，且为同一推荐人')+'。推荐人按ID匹配。候选组以原订单核对，渠道或推荐人缺失及不匹配的候选过滤。'],
  ['原订单状态 / 结算','只显示已完结、交易完成或已完成，且未完成订单结算的原订单。已有组按该组最早一笔的状态判断。提成结算与订单结算各取各自记录。'],
  ['商家范围 / 权限','只限定当前商家，越权及不同商家订单不展示；'+key('同一商家不限商品、规格或平台')+'。商品名称在表中展示供核对，不作为过滤条件。搜索、重置和总数均在过滤后计算。']
  ]))+section('可选范围与过滤规则',fields([
@@ -2561,10 +2562,10 @@ function modalPrd(type){
  ['列表展示','只展示当前可以勾选的订单，不展示不可选行、不保留置灰行，也不再展示“是否可选 / 原因”列。所有过滤均在搜索和分页前执行，总数只计算过滤后订单。'],
  ['候选关联组','每组显示一行原订单，可展开查看组内成员。按任何组内订单号或脱敏下单人搜索均定位到同一组。'],
  ['无匹配','显示“暂无符合条件的原订单或关联组”，总数0。重置清空搜索。'],
- ['保存时失效','保存前重新校验发起订单状态与候选资格。原订单或分组变化、完结状态或订单结算条件失效时，整次保存失败并提示原因；不部分写入。保留输入，支持更换所选订单后重试。']
+ ['保存时失效','保存前重新校验发起订单状态与候选资格。原订单、分组、推广渠道、推荐人或结算条件失效时，整次保存失败并提示原因；不部分写入。保留输入，支持更换所选订单后重试。']
  ]))+section('单选与原订单',`<p>${key('每次单选一笔原订单或一个关联组')}。翻页或搜索保留当前选择，改选另一笔时替换原选择。</p><p>保存前预览唯一原订单和加入后的笔数。提交后才建立关系。</p>`)+section('填写与确认',fields([
  ['关联原因','去首尾空格后1～200字，必填。'],
- ['确认','单选一个候选，填写原因并确认同一业务。首期支付、发货及旧调单条件在销售提成结算时核对。保存成功时写入分组、当时所选订单和操作记录。']
+ ['确认','单选一个候选，填写原因并确认同一业务。首期支付、发货等调单条件在销售提成结算时核对。保存成功时写入分组、当时所选订单和操作记录。']
  ]));
  if(type==='commission'&&modal?.tab==='关联调单校验')return adjustmentPrd();
  if(type==='commission'){const tab=modal?.tab||'GMV明细';return section(tab,tab==='GMV明细'?`<p>普通GMV每笔订单一行，${key('本月参与试算的关联组只展示一行差额')}。差额行列出计入试算的新订单和唯一原订单，账单相关字段留空。</p>`:tab==='提成明细'?`<p>一成功收款流水一行，取当前月真实到账记录；不跨单复制实收，4%仅为示例比例。</p>`:`<p>本样例无该类事件，保留原页签口径，暂无数据。</p>`)+section('字段与导出',`<p>原订单号取组内创建最早的一笔订单号。导出当前页签全部记录，金额元2位，空值为空，非回款行的流水、回款和提成字段留空。锁定历史不直接修改。</p>`)}
@@ -2587,6 +2588,13 @@ function closeModal(){$('#overlay').hidden=true;$('#overlay').innerHTML='';docum
 function error(t){$('#modalError').className='error';$('#modalError').textContent=t}
 const isCompletedOrder=o=>['已完结','交易完成','已完成'].includes(o.status);
 const isOrderSettled=order=>order.orderSettled ?? Boolean(order.settled);
+const promotionChannel=order=>order.detail?.promotionChannel||'';
+const referrerId=order=>order.adjustment?.referrerId||'';
+const referrerLabel=order=>order.adjustment?.referrer||'';
+function sameReferrer(original,current){
+  const first=referrerId(original),second=referrerId(current);
+  return first&&second?first===second:null;
+}
 const associationStages=['待收货','租用中','归还中','逾期归还','逾期付款','完结中','交易完成','已完结','已完成'];
 const associationStageLabel='从待收货起可发起，支持'+associationStages.join('、');
 function currentBlockReason(target){
@@ -2594,6 +2602,9 @@ function currentBlockReason(target){
   if(!target)return '当前订单不存在';
   if(groupMembers(target).length>1)return '当前订单已关联，仅支持取消关联';
   if(!associationStages.includes(target.status))return '当前订单状态为'+target.status+'，从待收货起可发起关联';
+  if(!promotionChannel(target))return '当前订单缺少推广渠道';
+  if(promotionChannel(target)!=='线下推广')return '当前订单须为线下推广';
+  if(!referrerId(target))return '当前订单缺少推荐人';
   return '';
 }
 function linkOrderButton(o,mark=true){
@@ -2610,12 +2621,17 @@ function reasonDisabled(source,target){
   const original=originalOrder(source)||source;
   if(original.id!==source.id)return '该关联组的原订单已变更，请重新选择';
   if(original.merchant!==target.merchant)return '商家不一致';
+  if(!promotionChannel(original))return '原订单缺少推广渠道';
+  if(promotionChannel(original)!=='线下推广')return '原订单须为线下推广';
+  const referrerMatches=sameReferrer(original,target);
+  if(referrerMatches===null)return '原订单缺少推荐人';
+  if(!referrerMatches)return '原订单与当前订单的推荐人不一致';
   if(!isCompletedOrder(original))return '原订单须已完结';
   if(isOrderSettled(original))return '原订单已完成订单结算';
   if(!original.created||!target.created||compareOrders(original,target)>=0)return '原订单须早于当前订单';
   return '';
 }
-function openChoose(id){const target=get(id),blocked=currentBlockReason(target);if(blocked){toast(blocked);return}modal={type:'choose',target:id,selected:null,query:'',pickPage:1};showModal('关联订单',`<div class="notice">每次选择一个已完结的原订单或其关联组。确认后，当前订单加入所选组。</div><dl class="kv"><dt>当前订单</dt><dd>${target.id}</dd><dt>商家 / 商品</dt><dd>${esc(target.merchant)} / ${esc(target.product)}（ID：${esc(target.productId)}）</dd></dl><div class="searchbar"><input id="candidateQuery" type="search" aria-label="搜索关联订单" placeholder="输入原订单或组内订单号 / 脱敏下单人姓名">${btn('查询','candidate-query','','primary')}${btn('重置','candidate-reset')}</div><div id="candidates"></div><h3>关联原因 <span class="required">*</span></h3><textarea id="relationReason" aria-label="关联原因" maxlength="200" rows="3" style="width:100%" placeholder="例如：更换下单人，同一笔租赁业务"></textarea><label class="checkline"><input id="relationAck" type="checkbox">我确认所选原订单或关联组与当前订单属于同一笔租赁业务。</label>`,btn('确认关联','save-relation','','primary'),'choose');renderCandidates()}
+function openChoose(id){const target=get(id),blocked=currentBlockReason(target);if(blocked){toast(blocked);return}modal={type:'choose',target:id,selected:null,query:'',pickPage:1};showModal('关联订单',`<div class="notice">原订单与当前订单均须为线下推广，且推荐人一致。单选一笔已完结的原订单或一个关联组。</div><dl class="kv"><dt>当前订单</dt><dd>${target.id}</dd><dt>商家 / 商品</dt><dd>${esc(target.merchant)} / ${esc(target.product)}（ID：${esc(target.productId)}）</dd><dt>推广渠道</dt><dd>${esc(promotionChannel(target)||'—')}</dd><dt>推荐人</dt><dd>${esc(referrerLabel(target)||'—')}</dd></dl><div class="searchbar"><input id="candidateQuery" type="search" aria-label="搜索关联订单" placeholder="输入原订单或组内订单号 / 脱敏下单人姓名">${btn('查询','candidate-query','','primary')}${btn('重置','candidate-reset')}</div><div id="candidates"></div><h3>关联原因 <span class="required">*</span></h3><textarea id="relationReason" aria-label="关联原因" maxlength="200" rows="3" style="width:100%" placeholder="例如：更换下单人，同一笔租赁业务"></textarea><label class="checkline"><input id="relationAck" type="checkbox">我确认所选原订单或关联组与当前订单属于同一笔租赁业务。</label>`,btn('确认关联','save-relation','','primary'),'choose');renderCandidates()}
 function availableCandidates(){
   const target=get(modal.target);
   return db.orders.filter(order=>!reasonDisabled(order,target)&&(!modal.query||
@@ -2636,7 +2652,7 @@ function renderCandidates(){
       const members=groupMembers(o);
       return `<tr class="${o.id===modal.selected?'chosen':''}">
       <td><input type="radio" name="source" aria-label="选择 ${esc(o.id)}" value="${esc(o.id)}" ${o.id===modal.selected?'checked':''}></td>
-      <td><b>${esc(o.id)}</b><p>${esc(o.customer)} · ${esc(o.phone)}</p></td>
+      <td><b>${esc(o.id)}</b><p>${esc(o.customer)} · ${esc(o.phone)}</p><p class="muted">${esc(promotionChannel(o))} · 推荐人 ${esc(referrerLabel(o)||'—')}</p></td>
       <td>${members.length===1?'单笔订单':`<details><summary>${members.length} 笔订单</summary><ul>${members.sort(compareOrders).map(member=>`<li>${esc(member.id)} · ${esc(member.status)}</li>`).join('')}</ul></details>`}</td>
       <td>${esc(o.merchant)}<p>${esc(o.product)}</p></td><td>${esc(o.status)}</td>
       <td>${isOrderSettled(o)?'已结算':'未结算'}</td><td>${money(o.total)}</td><td class="candidate-created">${esc(o.created||'—')}</td><td class="candidate-created">${esc(completionTime(o)||'—')}</td>
@@ -2675,7 +2691,7 @@ function renderDetailAssociation(o){const related=associatedOrders(o),linked=rel
  ])+`<div class="detail-association-actions">${linked?btn('查看关联','relation',`data-id="${o.id}"`,'link'):''}${linkOrderButton(o,false)}</div>`,'detail-association')}
 function renderOrderInfo(o){const d=o.detail||{},catalog=products.find(p=>p.id===o.productId),raw=v=>esc(v??'—'),fee=(label,value)=>`${label}：${value}`,customerOrders=db.orders.filter(x=>x.phone===o.phone),completed=isCompletedOrder(o),numberLink=(count,status='')=>btn(count,'detail-customer-orders',`data-status="${status}"`,'link');
 const basic=detailPairs([
- ['订单编号',o.id],['订单类型',raw(o.type)],['订单状态',raw(o.status)],['创建时间',o.created],['推广渠道',raw(d.promotionChannel||'线下推广')],
+ ['订单编号',o.id],['订单类型',raw(o.type)],['订单状态',raw(o.status)],['创建时间',o.created],['推广渠道',raw(promotionChannel(o)||'—')],
  ['推广人',raw(o.sales)],['推广人手机号',raw(d.promoterPhone)],['继承人',raw(d.inheritor||'无归属')],['继承人手机号',raw(d.inheritorPhone)],['平台审核时间',raw(d.platformReviewAt)],
  ['商家审核时间',raw(d.merchantReviewAt)],['首期支付时间',raw(d.firstPaymentAt)],['姓名',raw(o.customer)],['手机号',raw(o.phone)],['身份证号',raw(d.identityNumber)],
  ['邮箱地址',raw(d.email)],['逾期状态',raw(d.overdueStatus||'正常')],['租赁件数',`${o.qty} | 已归还${d.returnedQty??0}件 ${btn('查看归还记录','detail-return-records','','link')}`],['店铺',raw(o.merchant)],['发货方式',raw(d.shippingMethod)],
@@ -2846,10 +2862,10 @@ function evaluateAdjustment(source, successor, month) {
   const completedAt = completionTime(source);
   const payment = successor.adjustment?.firstPayment;
   const shippedAt = successor.adjustment?.shippedAt;
-  const sourceChannel = source.detail?.promotionChannel;
-  const successorChannel = successor.detail?.promotionChannel;
-  const sourceReferrer = source.adjustment?.referrer;
-  const successorReferrer = successor.adjustment?.referrer;
+  const sourceChannel = promotionChannel(source);
+  const successorChannel = promotionChannel(successor);
+  const sourceReferrer = referrerLabel(source);
+  const successorReferrer = referrerLabel(successor);
   const commissionSettled = source.adjustment?.commissionSettled;
   const sourceBills = source.detail?.bills;
   const samePeriod = inPeriod(source.created) && isCompletedOrder(source) && inPeriod(completedAt);
@@ -2860,7 +2876,7 @@ function evaluateAdjustment(source, successor, month) {
     sourceChannel && successorChannel ? sourceChannel==='线下推广' && successorChannel==='线下推广' : null,
     '原单 '+(sourceChannel || '缺少渠道')+' / 新单 '+(successorChannel || '缺少渠道'));
   evaluate('原单和新单是同一推荐人',
-    sourceReferrer && successorReferrer ? sourceReferrer===successorReferrer : null,
+    sameReferrer(source,successor),
     '原单 '+(sourceReferrer || '缺少推荐人')+' / 新单 '+(successorReferrer || '缺少推荐人'));
   evaluate('原单在本期完结',
     isCompletedOrder(source) ? (completedAt ? inPeriod(completedAt) : null) : false,
@@ -3003,7 +3019,7 @@ $('#resizer').onpointerdown=e=>{e.preventDefault();const s=e.clientX,w=$('.proto
 $('#resizer').onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home'].includes(e.key)){e.preventDefault();widthSet(e.key==='Home'?350:+$('#resizer').getAttribute('aria-valuenow')+(e.key==='ArrowLeft'?20:-20))}};
 $('#ratioReset').onclick=$('#resizer').ondblclick=()=>widthSet(350);
 $('#resetDemo').onclick=()=>{modal={type:'reset'};showModal('重置本地模拟数据','<p>恢复16笔初始模拟订单和5条关联记录。本机浏览器中本原型新增的模拟订单、关系和历史将被清空。</p>',btn('确认重置','do-reset','','primary'),'info',false)};
-document.addEventListener('click',e=>{if(e.target.closest('[data-act="do-reset"]')){db=initial();ensureMerchantScopeExample();ensureAdjustmentExample();ensureAwaitingReceiptExample();ensureOriginalOrderExample();ensureGroupAdjustmentExample();ensureRelationAudit();persist();draft={};orderFilter={};pageNo=1;closeModal();go('orders');toast('已恢复初始模拟数据')}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="do-reset"]')){db=initial();ensureMerchantScopeExample();ensureAdjustmentExample();ensureAwaitingReceiptExample();ensureOriginalOrderExample();ensureGroupAdjustmentExample();ensureAssociationExampleFields();ensureRelationAudit();persist();draft={};orderFilter={};pageNo=1;closeModal();go('orders');toast('已恢复初始模拟数据')}});
 function ensureAwaitingReceiptExample() {
   const id='O261202CASE0002';
   if (get(id)) return;
@@ -3100,7 +3116,29 @@ function ensureGroupAdjustmentExample(){
     affectedIds,at:linkedAt,actor:'销售甲',reason:order.reason});
 }
 
-ensureMerchantScopeExample();ensureAdjustmentExample();ensureAwaitingReceiptExample();ensureOriginalOrderExample();ensureGroupAdjustmentExample();ensureRelationAudit();persist();const openedOrderId=new URL(location.href).searchParams.get('orderId');if(openedOrderId)orderFilter={'订单编号':openedOrderId};go('orders');
+function ensureAssociationExampleFields(){
+  const samples=[
+    {id:'REF-DEMO-A',name:'示例推荐人甲',orders:['O261128ADJ0001','O261201ADJ0002']},
+    {id:'REF-DEMO-B',name:'示例推荐人乙',orders:[
+      'O261202CASE0001','O261202CASE0002','O261125ADJ0003','O261126ADJ0004','O261202ADJ0005','O261202ADJ0006',
+      'O261120DEMO0001','O261201DEMO0002','O261202DEMO0003','O261116DEMO0006','O261202DEMO0007'
+    ]},
+    {id:'REF-DEMO-C',name:'示例推荐人丙',orders:['O261118DEMO0004','O261117DEMO0005','O261115DEMO0008']}
+  ];
+  for(const {id,name,orders} of samples){
+    for(const orderId of orders){
+      const order=get(orderId);
+      if(!order)continue;
+      order.detail??={};
+      order.detail.promotionChannel??=orderId==='O261115DEMO0008'?'线上推广':'线下推广';
+      order.adjustment??={};
+      order.adjustment.referrer??=name;
+      if(order.adjustment.referrer===name)order.adjustment.referrerId??=id;
+    }
+  }
+}
+
+ensureMerchantScopeExample();ensureAdjustmentExample();ensureAwaitingReceiptExample();ensureOriginalOrderExample();ensureGroupAdjustmentExample();ensureAssociationExampleFields();ensureRelationAudit();persist();const openedOrderId=new URL(location.href).searchParams.get('orderId');if(openedOrderId)orderFilter={'订单编号':openedOrderId};go('orders');
 window.addEventListener('storage', event => {
   if (event.key === STORE && event.newValue) {
     try { db = latestCheckoutData(); } catch {}
