@@ -60,9 +60,11 @@
 [data-modal="finance-manual-pick"] .searchbar{margin-bottom:16px}
 [data-modal="finance-manual-pick"] input[type="checkbox"],[data-modal="finance-manual-pick"] input[type="radio"]{accent-color:var(--green)}
 @media(max-width:620px){.finance-shell{grid-template-columns:1fr}.finance-shell .appnav{display:none}.finance-table{min-width:580px}.finance-table th,.finance-table td{padding:8px}}
-[data-modal="unlink"]{grid-template-columns:minmax(0,1fr);max-width:420px}
+[data-modal="unlink"]{grid-template-columns:minmax(0,1fr);max-width:500px}
 [data-modal="unlink"] .modal-context-prd{display:none}
 [data-modal="unlink"] .modal-body p{margin:0}
+[data-modal="unlink"] .unlink-order{overflow-wrap:anywhere}
+[data-modal="unlink"] .modal-body .unlink-impact{margin-top:10px;color:#606266}
 </style></head><body>
 <header class="review-top"><div class="review-logo">梅</div><div><h1>CRM · 订单之间支持关联</h1><p>增量需求评审原型 / V1.0 · 2026.12.02</p></div><div class="top-actions"><span class="pill">原页面基础上新增</span><button class="small" id="resetDemo">重置模拟数据</button><button class="small" id="ratioReset">恢复比例</button></div></header>
 <div class="workspace"><div class="layout" id="layout"><section class="board"><div class="review-caption"><span id="demoPerspective">销售视角 · 模拟数据</span><span>风控、认证、签约沿用既有基座</span></div><header class="appbar"><div class="appbrand"><span class="horse">♘</span><span id="demoBrand">雕马CRM管理系统</span></div><nav class="topnav" id="demoNavigation"><span>CRM</span><span>商学院管理</span><span>商学院</span><span>工单</span></nav><span class="appaccount" id="demoAccount">测试环境　　销售甲 ⌄</span></header><div class="app-shell"><nav class="appnav" id="appnav"></nav><main class="appmain"><div class="breadcrumb" id="crumb"></div><div class="content" id="page"></div></main></div></section><div class="resizer" id="resizer" tabindex="0" role="separator" aria-label="调整页面与 PRD 比例" aria-orientation="vertical" aria-valuemin="280" aria-valuemax="620" aria-valuenow="350" title="拖动或使用左右方向键；双击恢复比例"></div><aside class="prototype-prd"><header class="prd-head"><h2 id="prdTitle">当前页面 · PRD</h2><button class="small" id="prdToggle" aria-expanded="true">收起</button></header><div class="prd-content" id="prd"></div></aside></div></div>
@@ -2439,8 +2441,13 @@ function unlinkPlan(id){
   const events=db.history.filter(event=>isAssociationEvent(event)&&!event.cancelled&&
     (event.order===id||eventSourceIds(event).includes(id)));
   const baseLinks=(db.baseRelations||[]).filter(pair=>pair.includes(id));
+  const directlyLinkedIds=new Set([
+    ...baseLinks.flat(),
+    ...events.flatMap(event=>event.order===id?eventSourceIds(event):[event.order])
+  ]);
+  const relatedMembers=members.filter(member=>member.id!==id&&directlyLinkedIds.has(member.id));
   const fingerprint=JSON.stringify([members.map(member=>member.id),events.map(event=>[event.id,eventSourceIds(event)]),baseLinks]);
-  return {members,events,fingerprint};
+  return {members,events,relatedMembers,fingerprint};
 }
 function refreshOrderRelation(order,data){
   const last=data.history.filter(event=>isAssociationEvent(event)&&!event.cancelled&&event.order===order.id)
@@ -2481,7 +2488,16 @@ function openUnlink(id){
   const plan=unlinkPlan(id);
   if(!plan)return toast('该订单当前未关联');
   modal={type:'unlink',id,fingerprint:plan.fingerprint};
-  showModal('取消关联','<p>是否确认取消关联？</p>',btn('确认','unlink-confirm','','primary'),'unlink',null);
+  const orderNumber=value=>`<strong class="unlink-order">【${esc(value)}】</strong>`;
+  const linkedOrders=plan.relatedMembers.length?plan.relatedMembers:plan.members.filter(member=>member.id!==id);
+  const counterpartNumbers=linkedOrders.map(member=>orderNumber(member.id)).join('、');
+  const result=plan.members.length===2
+    ?'取消后，两笔订单均恢复为「未关联」，系统停止按该组试算调单差额。'
+    :`取消后，订单${orderNumber(id)}恢复为「未关联」，其余订单按剩余关联重新分组，系统重新试算调单差额。`;
+  showModal('取消关联',
+    `<p>是否确认取消订单${orderNumber(id)}与订单${counterpartNumbers}之间的关联？</p>
+    <p class="unlink-impact">${result}如影响已确认业绩，由财务复核后更新。</p>`,
+    btn('确认','unlink-confirm','','primary'),'unlink',null);
 }
 
 function confirmUnlink(){
@@ -2532,7 +2548,7 @@ function prdFor(v){
  ['关联状态','已关联＝当前订单属于多笔订单组成的关联组；未关联＝当前订单独立。与订单审核、付款、履约状态无关。'],
  ['关联订单','显示同组其他订单数量，不含当前订单。查看关联显示整组订单；A、B、C同组时，每笔显示2笔关联订单。'],
  ['关联状态筛选','全部、已关联、未关联。点击查询生效，重置为全部；与其他筛选AND组合，一订单一行。']
- ]))+section('关联操作',`<p>点击当前订单“关联订单”，${key('每次单选一笔原订单或一个关联组')}。未关联订单须满足发起状态、为线下推广且有推荐人，才能发起。选择已有组后，当前订单加入该组。${key('已关联订单仅显示“取消关联”，不显示“关联订单”')}。可用任一组内订单号搜索该组。</p><p>按当前订单的履约状态判断。${key(associationStageLabel)}。待付款、待审核、待发货及已取消等状态隐藏入口，提交时复核履约状态、推广渠道和推荐人。结算时由运营后台财务在「关联订单确认」核对调单条件。</p>`)+section('原订单与调单',`<p>${key('关联组中创建时间最早的一笔为唯一原订单')}。时间相同按订单号升序。关联组可以有多笔订单。关联时校验原订单与当前订单均为线下推广，推荐人一致。销售提成结算时按该原订单和符合条件的新订单试算差额。</p>`)+section('取消关联',`<p>从已关联订单的操作列点击「取消关联」。${key('弹窗仅提示是否确认取消关联')}，点击「确认」后解除当前订单的关联，点击「取消」或关闭弹窗时保留当前关系。</p><p>系统按剩余有效关系重新分组，组内创建最早的一笔为原订单，并重新试算调单差额。</p>`)+section('查看与导出',`<p>查看关联仅保留在订单信息的“订单关联信息”区域，操作列不重复展示；点击展示整组，其中“查看订单”${key('新开网页，按该订单号精确筛选订单列表')}，原页面保留。导出按当前查询的全部分页，一订单一行，附组内原订单号、同组其他订单号、原因及操作信息；金额元2位。</p>`);
+ ]))+section('关联操作',`<p>点击当前订单“关联订单”，${key('每次单选一笔原订单或一个关联组')}。未关联订单须满足发起状态、为线下推广且有推荐人，才能发起。选择已有组后，当前订单加入该组。${key('已关联订单仅显示“取消关联”，不显示“关联订单”')}。可用任一组内订单号搜索该组。</p><p>按当前订单的履约状态判断。${key(associationStageLabel)}。待付款、待审核、待发货及已取消等状态隐藏入口，提交时复核履约状态、推广渠道和推荐人。结算时由运营后台财务在「关联订单确认」核对调单条件。</p>`)+section('原订单与调单',`<p>${key('关联组中创建时间最早的一笔为唯一原订单')}。时间相同按订单号升序。关联组可以有多笔订单。关联时校验原订单与当前订单均为线下推广，推荐人一致。销售提成结算时按该原订单和符合条件的新订单试算差额。</p>`)+section('取消关联',`<p>从已关联订单的操作列点击「取消关联」。${key('弹窗列出当前订单及将解除关联的订单号，并说明取消后的状态和调单影响')}，点击「确认」后解除当前订单的关联，点击「取消」或关闭弹窗时保留当前关系。</p><p>系统按剩余有效关系重新分组，组内创建最早的一笔为原订单，并重新试算调单差额。</p>`)+section('查看与导出',`<p>查看关联仅保留在订单信息的“订单关联信息”区域，操作列不重复展示；点击展示整组，其中“查看订单”${key('新开网页，按该订单号精确筛选订单列表')}，原页面保留。导出按当前查询的全部分页，一订单一行，附组内原订单号、同组其他订单号、原因及操作信息；金额元2位。</p>`);
  if(v==='products')return section('创建订单入口','<p>在商品行点击“创建订单”填写下单信息。返回商品列表保留原查询条件。</p>');
  if(v==='create')return section('创建订单','<p>填写下单信息后，可生成商品码、H5下单码或复制商品下单链接。客户完成下单后生成独立订单，后续可在订单列表查看履约状态并发起关联。</p>');
  return section('原有列表字段',fields([
