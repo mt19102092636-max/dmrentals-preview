@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CRM 订单关联 · 交互原型与 PRD</title><style>
-:root{--green:#58c65f;--blue:#409eff;--ink:#303133;--line:#dfe4eb;--prd:350px}*{box-sizing:border-box}body{margin:0;background:#eef2f4;color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}button,input,select,textarea{font:inherit}button,a,summary{cursor:pointer}button{padding:8px 15px;border:1px solid #dcdfe6;background:#fff;border-radius:4px;color:#606266;white-space:nowrap}button:hover{color:#399b45;border-color:#8ad594}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,a:focus-visible,summary:focus-visible,[role=separator]:focus-visible{outline:3px solid #409eff;outline-offset:2px}.primary{background:var(--green);color:#fff;border-color:var(--green)}.primary:hover{background:#46b74d;color:#fff}.link{border:0;background:none;color:#568fff;padding:2px 0;text-align:left}.small{font-size:12px;padding:4px 9px}.muted,small{color:#909399;font-size:12px}.green{color:#49b752}.review-top{height:70px;background:#fff;display:flex;align-items:center;padding:0 22px;gap:14px;border-bottom:1px solid #dce3e5}.review-logo{background:#176858;color:#fff;padding:7px 10px;border-radius:8px;font-weight:800}.review-top h1{font-size:18px;margin:0}.review-top p{font-size:12px;color:#788480;margin:0}.review-top .top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}.pill{background:#ecf6f0;border:1px solid #d1e7d7;color:#417954;border-radius:12px;padding:2px 9px;font-size:11px}.workspace{padding:14px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 10px var(--prd);gap:5px;min-width:0;align-items:start}.board{min-width:0;border:1px solid #dce3e6;background:white;border-radius:7px;overflow:hidden}.resizer{height:calc(100vh - 105px);position:sticky;top:14px;cursor:col-resize;touch-action:none;display:grid;place-items:center}.resizer:after{content:'';height:54px;width:4px;border-radius:5px;background:#becac4}.prototype-prd{background:white;border:1px solid #dce3e6;border-radius:8px;position:sticky;top:14px;max-height:calc(100vh - 100px);overflow:auto;min-width:0}.prd-head{position:sticky;top:0;background:#f4f9f6;border-bottom:1px solid #dce6df;padding:13px 14px;display:flex;align-items:center;justify-content:space-between;z-index:2}.prd-head h2{font-size:14px;margin:0}.prd-content{padding:0 16px 18px;font-size:13px;line-height:1.8}.prd-content h3{font-size:14px;color:#246d4b;margin:16px 0 6px}.prd-content p{margin:7px 0}.prd-content dl{margin:7px 0}.prd-content dt{font-weight:650;margin-top:9px}.prd-content dd{margin:2px 0 7px;color:#606b65}.prd-content details{border-bottom:1px solid #e5ece7;padding:11px 0}.prd-content summary{font-weight:650;color:#346f50}.prd-key{color:#c62828;font-weight:700}.prd-context{font-size:11px;letter-spacing:1px;color:#789383;margin:13px 0 3px}.collapsed{grid-template-columns:minmax(0,1fr) 42px}.collapsed .resizer,.collapsed .prd-content,.collapsed .prd-head h2{display:none}.collapsed .prototype-prd{min-height:150px}.collapsed .prd-head{padding:9px 4px;justify-content:center}.collapsed .prd-head button{writing-mode:vertical-rl}.appbar{height:62px;background:#191919;color:#eee;display:flex;align-items:center;gap:25px;padding:0 17px;white-space:nowrap;overflow:hidden}.appbrand{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:700}.horse{color:#50dc30;border-radius:5px;background:#303030;padding:4px 8px;font-size:21px}.topnav{height:100%;display:flex;align-items:center;gap:20px;font-size:13px}.topnav span:first-child{background:#454545;padding:19px 20px;border-radius:6px;position:relative}.topnav span:first-child:after{content:'';position:absolute;background:var(--blue);height:3px;width:22px;bottom:4px;left:23px}.appaccount{font-size:12px;margin-left:auto;color:#ccc}.app-shell{display:grid;grid-template-columns:155px minmax(0,1fr);min-height:820px}.appnav{border-right:1px solid #e3e6eb;background:#fff;overflow:hidden}.appnav .group{padding:15px 13px;font-size:14px}.appnav button{display:block;border:0;border-radius:0;padding:13px 14px 13px 25px;width:100%;text-align:left;font-size:13px}.appnav button[data-view="orders"],.appnav button[data-view="products"],.appnav button[data-view="commission"]{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.appnav button .change-tag{margin-left:0;font-size:9px;padding:1px 4px}.appnav button.selected{background:#ecf5ff;color:var(--blue);border-right:2px solid var(--blue)}.appnav .faded{color:#606266;font-size:12px;padding:12px 25px;white-space:nowrap}.appmain{min-width:0;background:#f1f3f6}.breadcrumb{padding:14px 15px;background:#fff;border-bottom:1px solid #e5e8ec;font-size:13px;color:#909dad}.breadcrumb b{font-weight:400;color:#303133}.content{margin:12px;background:#fff;padding:16px;min-width:0}.filter{background:#f5f7fb;border:1px solid #e3e8f0;border-radius:4px;padding:20px 16px}.filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px}.field{display:flex;align-items:center;gap:9px;min-width:0;font-size:12px;color:#606266}.field>span{width:106px;text-align:right;flex-shrink:0;font-weight:600}.field input,.field select{width:100%;min-width:0;height:35px;padding:5px 9px;border:1px solid #dcdfe6;border-radius:4px;color:#606266;background:#fff}.field input::placeholder{color:#b9bec8}.field.added{grid-column:span 3;border-top:1px dashed #d9dfe5;padding-top:16px}.field.added select{max-width:200px}.filter-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:19px}.tabs{display:flex;gap:18px;overflow:auto;border-bottom:2px solid #e4e7ed;margin:20px 0 15px;white-space:nowrap}.tabs button{border:0;border-radius:0;padding:10px 0;background:none;font-size:13px}.tabs button.active{border-bottom:2px solid var(--green);color:#4ebb55}.badge{background:#f56c6c;color:white;font-size:10px;border-radius:10px;padding:0 5px;margin-left:3px}.list-layout{display:grid;grid-template-columns:115px minmax(0,1fr);gap:12px}.org{font-size:12px;border-right:1px solid #eee;padding:8px 5px;color:#686d75}.org input{width:100%;border:1px solid #ddd;padding:5px;font-size:11px;margin-bottom:9px}.table-scroll{overflow:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:12px;text-align:left}th,td{border:1px solid #dfe5ec;padding:12px 10px;vertical-align:top}th{background:#fff;font-weight:650;white-space:nowrap}td{color:#606266;line-height:1.9}tbody tr:nth-child(odd){background:#f6f8fa}td p{margin:0 0 3px}.order-table{min-width:1510px}.order-table .operations{min-width:155px;position:sticky;right:0;background:#fff;box-shadow:-4px 0 8px #00000008}.order-table .operations button{display:block;font-size:12px;margin-bottom:4px}.order-table th:last-child{position:sticky;right:0;z-index:1}.order-table .oid{min-width:275px}.order-table .change-tag{font-size:9px}.relation-box{border-top:1px dashed #d9e0e8;padding-top:8px;margin-top:9px}.relation-heading{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:600;color:#606266;margin-bottom:5px}.relation-heading .change-tag{font-size:10px}.relation-box .relation-label{color:#909399}.notice{padding:11px 13px;background:#f1f8f2;border:1px solid #d3e9d5;border-radius:4px;color:#4e7c53;font-size:12px;margin:12px 0}.notice.warn{background:#fdf7e9;border-color:#eedbaa;color:#8b713d}.pagebar{display:flex;justify-content:flex-end;gap:7px;align-items:center;margin-top:16px;font-size:12px;flex-wrap:wrap}.pagebar button.active{background:var(--green);color:white;border-color:var(--green)}.change-tag{display:inline-flex;align-items:center;vertical-align:middle;padding:2px 7px;border:1px solid #efaa9c;border-radius:4px;background:#fff0eb;color:#b42318;font-size:10px;font-weight:700;line-height:1.5;white-space:nowrap}.change-tag.adjusted{border-color:#e4c576;background:#fff7df;color:#865b00}button .change-tag,h2 .change-tag{margin-left:6px}.review-caption{padding:10px 17px;background:#f8fbf9;color:#809186;border-bottom:1px solid #dce8df;font-size:11px;display:flex;justify-content:space-between;gap:10px}.section-title{font-size:15px;margin:8px 0 18px}.form-layout{display:grid;grid-template-columns:35% minmax(0,1fr);gap:25px;padding:16px 8px}.product-art{min-height:270px;display:flex;align-items:center;justify-content:center;background:#fafbfc;border:1px solid #f1f2f5;border-radius:4px}.product-art svg{width:90%;max-width:280px}.product-info h2{font-size:17px;margin:0 0 6px}.spec{background:#f6f7fa;padding:14px;margin:18px 0}.spec p{display:flex;gap:18px;align-items:center;font-size:12px;color:#909399;margin:12px 0}.spec b{border:1px solid #79bc72;color:#64705f;padding:5px 8px;font-weight:400;background:#fff}.create-field{display:grid;grid-template-columns:108px minmax(0,1fr);gap:12px;align-items:start;margin:17px 0;color:#7c8088;font-size:12px}.create-field>span{padding-top:8px}.create-field input:not([type=radio]):not([type=checkbox]),.create-field select,.create-field textarea{border:1px solid #dcdfe6;padding:8px;width:100%;min-width:0;border-radius:4px;background:#fff;color:#606266}.create-field textarea{height:70px;resize:vertical}.required{color:#e75c5c}.create-actions{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0}.empty{padding:35px;text-align:center;color:#909399}.stats-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}.stats-row article{border:1px solid #e2e8ed;background:#fbfcfd;padding:12px}.stats-row b{display:block;font-size:23px;color:#303b35;margin-top:4px}.stats-table{min-width:1040px}.relation-event-section{margin-top:24px;border-top:1px solid #e4e8ec;padding-top:8px}.relation-event-table{min-width:950px}.relation-event-table td{overflow-wrap:anywhere}.related-order-table{min-width:1210px}.related-order-table th:last-child,.related-order-table td:last-child{position:sticky;right:0;background:#fff;box-shadow:-2px 0 5px #00000008}.related-order-table .current-order td:last-child{background:#edf7ef}.related-order-table td{vertical-align:middle;white-space:nowrap}.related-order-table .amount{text-align:right;font-variant-numeric:tabular-nums}.related-order-table .current-order td{background:#edf7ef}.current-order-label{display:inline-block;margin-left:7px;padding:1px 5px;font-size:10px;background:#def0e2;color:#357744;border:1px solid #c0ddc6;border-radius:3px;white-space:nowrap}.modal-mask{position:fixed;inset:0;z-index:100;background:#101a2290;overflow:auto;padding:5vh 24px}.modal-layout{max-width:1450px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}.modal-card,.modal-context-prd{background:#fff;border-radius:6px;min-width:0;box-shadow:0 10px 40px #0002}.modal-context-prd{max-height:88vh;overflow:auto}.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #e7eaee}.modal-head h2{font-size:17px;margin:0}.close{border:0;font-size:22px;background:none;padding:0 5px;color:#93989e}.modal-body{padding:19px 22px;max-height:65vh;overflow:auto}.modal-footer{display:flex;gap:10px;justify-content:flex-end;padding:14px 22px;border-top:1px solid #e7eaee;flex-wrap:wrap}.modal-body h3{font-size:14px;margin:16px 0 8px}.modal-body input[type=search],.modal-body textarea,.modal-body select{border:1px solid #dcdfe6;padding:8px;border-radius:4px;max-width:100%}.searchbar{display:flex;gap:8px;margin-bottom:14px}.searchbar input{flex:1;min-width:0}.candidate-table{min-width:730px}.candidate-table td{padding:10px}.candidate-table th:first-child{width:42px}.candidate-table .candidate-created{white-space:nowrap}.candidate-table input{accent-color:#55ba5a}.candidate-table tr.chosen{background:#edf8ef}.error{color:#c62828;background:#fff0ee;padding:10px;border-radius:3px;font-size:12px;margin:12px 0}.kv{display:grid;grid-template-columns:130px minmax(0,1fr);font-size:12px;gap:9px;padding:13px;background:#f7f9fb;margin-bottom:12px;overflow-wrap:anywhere}.kv dt{color:#909399}.kv dd{margin:0}.flow{display:flex;gap:10px;align-items:stretch;margin:16px 0}.flow>div{padding:14px;border:1px solid #dce8de;background:#f6fbf7;flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px}.flow b{display:block;margin-bottom:6px}.flow>span{align-self:center;color:#8eb798}.checkline{display:flex;align-items:start;gap:8px;font-size:12px;padding:10px 0}.checkline input{margin-top:4px}.operation-log-table{min-width:700px;table-layout:fixed}.operation-log-table td{overflow-wrap:anywhere}.operation-log-table th{background:#fff}.operation-log-table tbody tr{background:#fff}.operation-log-table .empty{height:84px;vertical-align:middle}.operation-log-layout .modal-body{padding:32px 24px 36px}.operation-log-layout .modal-head{border-bottom:0}.operation-log-layout .modal-card{padding-bottom:0}.history-item{padding:12px 0;border-bottom:1px solid #e5e8eb;font-size:12px}.toast{position:fixed;z-index:300;top:24px;left:50%;transform:translateX(-50%);background:#f1faef;border:1px solid #bce1b2;border-radius:4px;color:#4e9243;padding:12px 22px;box-shadow:0 3px 18px #0001;max-width:90vw;font-size:13px}[hidden]{display:none!important}
+:root{--green:#58c65f;--blue:#409eff;--ink:#303133;--line:#dfe4eb;--prd:350px}*{box-sizing:border-box}body{margin:0;background:#eef2f4;color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}button,input,select,textarea{font:inherit}button,a,summary{cursor:pointer}button{padding:8px 15px;border:1px solid #dcdfe6;background:#fff;border-radius:4px;color:#606266;white-space:nowrap}button:hover{color:#399b45;border-color:#8ad594}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,a:focus-visible,summary:focus-visible,[role=separator]:focus-visible{outline:3px solid #409eff;outline-offset:2px}.primary{background:var(--green);color:#fff;border-color:var(--green)}.primary:hover{background:#46b74d;color:#fff}.link{border:0;background:none;color:#568fff;padding:2px 0;text-align:left}.small{font-size:12px;padding:4px 9px}.muted,small{color:#909399;font-size:12px}.green{color:#49b752}.review-top{height:70px;background:#fff;display:flex;align-items:center;padding:0 22px;gap:14px;border-bottom:1px solid #dce3e5}.review-logo{background:#176858;color:#fff;padding:7px 10px;border-radius:8px;font-weight:800}.review-top h1{font-size:18px;margin:0}.review-top p{font-size:12px;color:#788480;margin:0}.review-top .top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}.pill{background:#ecf6f0;border:1px solid #d1e7d7;color:#417954;border-radius:12px;padding:2px 9px;font-size:11px}.workspace{padding:14px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 10px var(--prd);gap:5px;min-width:0;align-items:start}.board{min-width:0;border:1px solid #dce3e6;background:white;border-radius:7px;overflow:hidden}.resizer{height:calc(100vh - 105px);position:sticky;top:14px;cursor:col-resize;touch-action:none;display:grid;place-items:center}.resizer:after{content:'';height:54px;width:4px;border-radius:5px;background:#becac4}.prototype-prd{background:white;border:1px solid #dce3e6;border-radius:8px;position:sticky;top:14px;max-height:calc(100vh - 100px);overflow:auto;min-width:0}.prd-head{position:sticky;top:0;background:#f4f9f6;border-bottom:1px solid #dce6df;padding:13px 14px;display:flex;align-items:center;justify-content:space-between;z-index:2}.prd-head h2{font-size:14px;margin:0}.prd-content{padding:0 16px 18px;font-size:13px;line-height:1.8}.prd-content h3{font-size:14px;color:#246d4b;margin:16px 0 6px}.prd-content p{margin:7px 0}.prd-content dl{margin:7px 0}.prd-content dt{font-weight:650;margin-top:9px}.prd-content dd{margin:2px 0 7px;color:#606b65}.prd-content details{border-bottom:1px solid #e5ece7;padding:11px 0}.prd-content summary{font-weight:650;color:#346f50}.prd-key{color:#c62828;font-weight:700}.prd-context{font-size:11px;letter-spacing:1px;color:#789383;margin:13px 0 3px}.collapsed{grid-template-columns:minmax(0,1fr) 42px}.collapsed .resizer,.collapsed .prd-content,.collapsed .prd-head h2{display:none}.collapsed .prototype-prd{min-height:150px}.collapsed .prd-head{padding:9px 4px;justify-content:center}.collapsed .prd-head button{writing-mode:vertical-rl}.appbar{height:62px;background:#191919;color:#eee;display:flex;align-items:center;gap:25px;padding:0 17px;white-space:nowrap;overflow:hidden}.appbrand{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:700}.horse{color:#50dc30;border-radius:5px;background:#303030;padding:4px 8px;font-size:21px}.topnav{height:100%;display:flex;align-items:center;gap:20px;font-size:13px}.topnav span:first-child{background:#454545;padding:19px 20px;border-radius:6px;position:relative}.topnav span:first-child:after{content:'';position:absolute;background:var(--blue);height:3px;width:22px;bottom:4px;left:23px}.appaccount{font-size:12px;margin-left:auto;color:#ccc}.app-shell{display:grid;grid-template-columns:155px minmax(0,1fr);min-height:820px}.appnav{border-right:1px solid #e3e6eb;background:#fff;overflow:hidden}.appnav .group{padding:15px 13px;font-size:14px}.appnav button{display:block;border:0;border-radius:0;padding:13px 14px 13px 25px;width:100%;text-align:left;font-size:13px}.appnav button[data-view="orders"],.appnav button[data-view="products"],.appnav button[data-view="commission"]{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.appnav button .change-tag{margin-left:0;font-size:9px;padding:1px 4px}.appnav button.selected{background:#ecf5ff;color:var(--blue);border-right:2px solid var(--blue)}.appnav .faded{color:#606266;font-size:12px;padding:12px 25px;white-space:nowrap}.appmain{min-width:0;background:#f1f3f6}.breadcrumb{padding:14px 15px;background:#fff;border-bottom:1px solid #e5e8ec;font-size:13px;color:#909dad}.breadcrumb b{font-weight:400;color:#303133}.content{margin:12px;background:#fff;padding:16px;min-width:0}.filter{background:#f5f7fb;border:1px solid #e3e8f0;border-radius:4px;padding:20px 16px}.filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px}.field{display:flex;align-items:center;gap:9px;min-width:0;font-size:12px;color:#606266}.field>span{width:106px;text-align:right;flex-shrink:0;font-weight:600}.field input,.field select{width:100%;min-width:0;height:35px;padding:5px 9px;border:1px solid #dcdfe6;border-radius:4px;color:#606266;background:#fff}.field input::placeholder{color:#b9bec8}.field.added{grid-column:span 3;border-top:1px dashed #d9dfe5;padding-top:16px}.field.added select{max-width:200px}.filter-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:19px}.tabs{display:flex;gap:18px;overflow:auto;border-bottom:2px solid #e4e7ed;margin:20px 0 15px;white-space:nowrap}.tabs button{border:0;border-radius:0;padding:10px 0;background:none;font-size:13px}.tabs button.active{border-bottom:2px solid var(--green);color:#4ebb55}.badge{background:#f56c6c;color:white;font-size:10px;border-radius:10px;padding:0 5px;margin-left:3px}.list-layout{display:grid;grid-template-columns:115px minmax(0,1fr);gap:12px}.org{font-size:12px;border-right:1px solid #eee;padding:8px 5px;color:#686d75}.org input{width:100%;border:1px solid #ddd;padding:5px;font-size:11px;margin-bottom:9px}.table-scroll{overflow:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:12px;text-align:left}th,td{border:1px solid #dfe5ec;padding:12px 10px;vertical-align:top}th{background:#fff;font-weight:650;white-space:nowrap}td{color:#606266;line-height:1.9}tbody tr:nth-child(odd){background:#f6f8fa}td p{margin:0 0 3px}.order-table{min-width:1510px}.order-table .operations{min-width:155px;position:sticky;right:0;background:#fff;box-shadow:-4px 0 8px #00000008}.order-table .operations button{display:block;font-size:12px;margin-bottom:4px}.order-table th:last-child{position:sticky;right:0;z-index:1}.order-table .oid{min-width:275px}.order-table .change-tag{font-size:9px}.relation-box{border-top:1px dashed #d9e0e8;padding-top:8px;margin-top:9px}.relation-heading{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:600;color:#606266;margin-bottom:5px}.relation-heading .change-tag{font-size:10px}.relation-box .relation-label{color:#909399}.notice{padding:11px 13px;background:#f1f8f2;border:1px solid #d3e9d5;border-radius:4px;color:#4e7c53;font-size:12px;margin:12px 0}.notice.warn{background:#fdf7e9;border-color:#eedbaa;color:#8b713d}.pagebar{display:flex;justify-content:flex-end;gap:7px;align-items:center;margin-top:16px;font-size:12px;flex-wrap:wrap}.pagebar button.active{background:var(--green);color:white;border-color:var(--green)}.change-tag{display:inline-flex;align-items:center;vertical-align:middle;padding:2px 7px;border:1px solid #efaa9c;border-radius:4px;background:#fff0eb;color:#b42318;font-size:10px;font-weight:700;line-height:1.5;white-space:nowrap}.change-tag.adjusted{border-color:#e4c576;background:#fff7df;color:#865b00}button .change-tag,h2 .change-tag{margin-left:6px}.review-caption{padding:10px 17px;background:#f8fbf9;color:#809186;border-bottom:1px solid #dce8df;font-size:11px;display:flex;justify-content:space-between;gap:10px}.section-title{font-size:15px;margin:8px 0 18px}.form-layout{display:grid;grid-template-columns:35% minmax(0,1fr);gap:25px;padding:16px 8px}.product-art{min-height:270px;display:flex;align-items:center;justify-content:center;background:#fafbfc;border:1px solid #f1f2f5;border-radius:4px}.product-art svg{width:90%;max-width:280px}.product-info h2{font-size:17px;margin:0 0 6px}.spec{background:#f6f7fa;padding:14px;margin:18px 0}.spec p{display:flex;gap:18px;align-items:center;font-size:12px;color:#909399;margin:12px 0}.spec b{border:1px solid #79bc72;color:#64705f;padding:5px 8px;font-weight:400;background:#fff}.create-field{display:grid;grid-template-columns:108px minmax(0,1fr);gap:12px;align-items:start;margin:17px 0;color:#7c8088;font-size:12px}.create-field>span{padding-top:8px}.create-field input:not([type=radio]):not([type=checkbox]),.create-field select,.create-field textarea{border:1px solid #dcdfe6;padding:8px;width:100%;min-width:0;border-radius:4px;background:#fff;color:#606266}.create-field textarea{height:70px;resize:vertical}.required{color:#e75c5c}.create-actions{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0}.empty{padding:35px;text-align:center;color:#909399}.stats-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}.stats-row article{border:1px solid #e2e8ed;background:#fbfcfd;padding:12px}.stats-row b{display:block;font-size:23px;color:#303b35;margin-top:4px}.stats-table{min-width:1040px}.relation-event-section{margin-top:24px;border-top:1px solid #e4e8ec;padding-top:8px}.relation-event-table{min-width:950px}.relation-event-table td{overflow-wrap:anywhere}.related-order-table{min-width:1210px}.related-order-table th:last-child,.related-order-table td:last-child{position:sticky;right:0;background:#fff;box-shadow:-2px 0 5px #00000008}.related-order-table .current-order td:last-child{background:#edf7ef}.related-order-table td{vertical-align:middle;white-space:nowrap}.related-order-table .amount{text-align:right;font-variant-numeric:tabular-nums}.related-order-table .current-order td{background:#edf7ef}.current-order-label{display:inline-block;margin-left:7px;padding:1px 5px;font-size:10px;background:#def0e2;color:#357744;border:1px solid #c0ddc6;border-radius:3px;white-space:nowrap}.modal-mask{position:fixed;inset:0;z-index:100;background:#101a2290;overflow:auto;padding:5vh 24px}.modal-layout{max-width:1450px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}.modal-card,.modal-context-prd{background:#fff;border-radius:6px;min-width:0;box-shadow:0 10px 40px #0002}.modal-context-prd{max-height:88vh;overflow:auto}.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #e7eaee}.modal-head h2{font-size:17px;margin:0}.close{border:0;font-size:22px;background:none;padding:0 5px;color:#93989e}.modal-body{padding:19px 22px;max-height:65vh;overflow:auto}.modal-footer{display:flex;gap:10px;justify-content:flex-end;padding:14px 22px;border-top:1px solid #e7eaee;flex-wrap:wrap}.modal-body h3{font-size:14px;margin:16px 0 8px}.modal-body input[type=search],.modal-body textarea,.modal-body select{border:1px solid #dcdfe6;padding:8px;border-radius:4px;max-width:100%}.searchbar{display:flex;gap:8px;margin-bottom:14px}.searchbar input{flex:1;min-width:0}.candidate-table{min-width:940px}.candidate-table details{white-space:nowrap}.candidate-table details ul{padding-left:16px;margin:5px 0 0}.candidate-table td{padding:10px}.candidate-table th:first-child{width:42px}.candidate-table .candidate-created{white-space:nowrap}.candidate-table input{accent-color:#55ba5a}.candidate-table tr.chosen{background:#edf8ef}.error{color:#c62828;background:#fff0ee;padding:10px;border-radius:3px;font-size:12px;margin:12px 0}.kv{display:grid;grid-template-columns:130px minmax(0,1fr);font-size:12px;gap:9px;padding:13px;background:#f7f9fb;margin-bottom:12px;overflow-wrap:anywhere}.kv dt{color:#909399}.kv dd{margin:0}.flow{display:flex;gap:10px;align-items:stretch;margin:16px 0}.flow>div{padding:14px;border:1px solid #dce8de;background:#f6fbf7;flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px}.flow b{display:block;margin-bottom:6px}.flow>span{align-self:center;color:#8eb798}.checkline{display:flex;align-items:start;gap:8px;font-size:12px;padding:10px 0}.checkline input{margin-top:4px}.operation-log-table{min-width:700px;table-layout:fixed}.operation-log-table td{overflow-wrap:anywhere}.operation-log-table th{background:#fff}.operation-log-table tbody tr{background:#fff}.operation-log-table .empty{height:84px;vertical-align:middle}.operation-log-layout .modal-body{padding:32px 24px 36px}.operation-log-layout .modal-head{border-bottom:0}.operation-log-layout .modal-card{padding-bottom:0}.history-item{padding:12px 0;border-bottom:1px solid #e5e8eb;font-size:12px}.toast{position:fixed;z-index:300;top:24px;left:50%;transform:translateX(-50%);background:#f1faef;border:1px solid #bce1b2;border-radius:4px;color:#4e9243;padding:12px 22px;box-shadow:0 3px 18px #0001;max-width:90vw;font-size:13px}[hidden]{display:none!important}
 @media(min-width:1750px){:root{--prd:390px}.app-shell{grid-template-columns:180px minmax(0,1fr)}.filter-grid{gap:20px}.field{font-size:13px}.field>span{width:120px}}
 @media(max-width:1250px){.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.field.added{grid-column:span 2}.app-shell{grid-template-columns:125px minmax(0,1fr)}.appnav button{padding-left:16px}.appnav .group{font-size:12px}.appnav .faded{padding-left:16px}.topnav{gap:10px}.appbrand{font-size:14px}.appbar{gap:15px}.list-layout{grid-template-columns:1fr}.org{display:none}.form-layout{grid-template-columns:1fr}.product-art{min-height:160px}.product-art svg{max-height:150px}.product-info{min-width:0}}
 @media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}.resizer{display:none}.prototype-prd{position:static;max-height:none}.collapsed{grid-template-columns:1fr}.collapsed .prototype-prd{min-height:0}.collapsed .prd-head button{writing-mode:horizontal-tb}.collapsed .prd-head{justify-content:flex-end}.modal-layout{grid-template-columns:1fr}.modal-context-prd{max-height:none}.modal-body{max-height:none}.modal-mask{padding:18px 12px}.modal-head,.modal-footer{position:sticky;background:#fff;z-index:2}.modal-head{top:-18px}.modal-footer{bottom:-18px}}
@@ -2361,13 +2361,44 @@ const isAssociationEvent=h=>['关联订单','创建时关联'].includes(h.event)
 const eventSourceIds=h=>(h.selectedIds||[h.parent]).filter(Boolean);
 const eventAffectedIds=h=>h.affectedIds||[h.order,...eventSourceIds(h)];
 function ensureRelationAudit(){db.relationSeq=Number(db.relationSeq)||0;for(const h of [...db.history].reverse()){if(!h.auditSeq)h.auditSeq=++db.relationSeq;else db.relationSeq=Math.max(db.relationSeq,h.auditSeq);if(!h.id)h.id='REL-'+String(h.auditSeq).padStart(6,'0')}if(!db.baseRelations){const covered=new Set(db.history.filter(isAssociationEvent).map(h=>h.order));db.baseRelations=db.orders.filter(o=>o.parent&&!covered.has(o.id)).map(o=>[o.id,o.parent])}}
-function cancellationPlan(event){const ids=db.orders.map(o=>o.id),uf=new Map(ids.map(id=>[id,id]));const find=id=>{let key=id;while(uf.get(key)!==key)key=uf.get(key);let current=id;while(uf.get(current)!==key){const next=uf.get(current);uf.set(current,key);current=next}return key};const join=(a,b)=>{if(uf.has(a)&&uf.has(b))uf.set(find(b),find(a))};(db.baseRelations||[]).forEach(([a,b])=>join(a,b));for(const h of db.history){if(isAssociationEvent(h)&&!h.cancelled&&h.id!==event.id)eventSourceIds(h).forEach(id=>join(h.order,id))}const parts=new Map();for(const o of db.orders){const key=find(o.id);if(!parts.has(key))parts.set(key,[]);parts.get(key).push(o)}const groupsByOrder=new Map();for(const members of parts.values()){members.sort(compareOrders);members.forEach(o=>groupsByOrder.set(o.id,members[0].id))}const affected=new Map();for(const id of [event.order,...eventSourceIds(event)]){const o=get(id);if(o)groupMembers(o).forEach(x=>affected.set(x.id,x))}const affectedOrders=[...affected.values()].sort(compareOrders);const groups=new Map();for(const order of affectedOrders){const group=groupsByOrder.get(order.id);if(!groups.has(group))groups.set(group,[]);groups.get(group).push(order)}return {groupsByOrder,affectedOrders,groups:[...groups.values()]}}
+function relationComponents(events){
+  const parents=new Map(db.orders.map(order=>[order.id,order.id]));
+  const find=id=>{
+    let root=id;
+    while(parents.get(root)!==root)root=parents.get(root);
+    while(id!==root){
+      const next=parents.get(id);
+      parents.set(id,root);
+      id=next;
+    }
+    return root;
+  };
+  const join=(a,b)=>{
+    if(parents.has(a)&&parents.has(b))parents.set(find(b),find(a));
+  };
+  for(const [a,b] of db.baseRelations||[])join(a,b);
+  for(const event of events)for(const id of eventSourceIds(event))join(event.order,id);
+  const components=new Map();
+  for(const order of db.orders){
+    const root=find(order.id);
+    if(!components.has(root))components.set(root,[]);
+    components.get(root).push(order);
+  }
+  return [...components.values()].map(members=>members.sort(compareOrders));
+}
+function cancellationPlan(event){
+  const remaining=db.history.filter(h=>isAssociationEvent(h)&&!h.cancelled&&h.id!==event.id);
+  const groupsByOrder=new Map();
+  for(const members of relationComponents(remaining)){
+    for(const order of members)groupsByOrder.set(order.id,members[0].id);
+  }
+  const affected=new Map();for(const id of [event.order,...eventSourceIds(event)]){const o=get(id);if(o)groupMembers(o).forEach(x=>affected.set(x.id,x))}const affectedOrders=[...affected.values()].sort(compareOrders);const groups=new Map();for(const order of affectedOrders){const group=groupsByOrder.get(order.id);if(!groups.has(group))groups.set(group,[]);groups.get(group).push(order)}return {groupsByOrder,affectedOrders,groups:[...groups.values()]}}
 function cancellationBlockReason(h){if(role!=='sales')return '财务角色仅查看';if(!h||!isAssociationEvent(h))return '关联记录不存在';if(h.cancelled)return '该次关联已取消';const scope=new Set(eventAffectedIds(h));const later=db.history.filter(x=>isAssociationEvent(x)&&!x.cancelled&&x.auditSeq>h.auditSeq&&eventAffectedIds(x).some(id=>scope.has(id))).sort((a,b)=>b.auditSeq-a.auditSeq)[0];if(later)return '存在后续关联记录 '+later.id+'，请先取消该次操作';return ''}
 function unlinkFingerprint(h){const plan=cancellationPlan(h);return JSON.stringify({event:h.id,cancelled:!!h.cancelled,records:db.history.filter(x=>isAssociationEvent(x)&&!x.cancelled).map(x=>[x.id,x.auditSeq]),orders:plan.affectedOrders.map(o=>[o.id,groupKey(o),o.created])})}
 function cancelRelationOperation(h,reason){if(h.cancelled)return {alreadyCancelled:true};const blocked=cancellationBlockReason(h);if(blocked)throw new Error(blocked);const plan=cancellationPlan(h),at=now();h.cancelled=true;h.cancelledAt=at;h.cancelledBy='销售甲';h.cancelReason=reason;for(const o of db.orders)o.associationGroup='GROUP-'+plan.groupsByOrder.get(o.id);for(const o of plan.affectedOrders){const last=db.history.filter(x=>isAssociationEvent(x)&&!x.cancelled&&x.order===o.id).sort((a,b)=>b.auditSeq-a.auditSeq)[0],base=(db.baseRelations||[]).find(pair=>pair[0]===o.id);Object.assign(o,{parent:last?eventSourceIds(last)[0]:base?.[1]||null,selectedOrderIds:last?eventSourceIds(last):[],reason:last?.reason||'',linkedAt:last?.at||'',operator:last?.actor||''})}db.history.unshift({id:'REL-'+String(++db.relationSeq).padStart(6,'0'),auditSeq:db.relationSeq,event:'取消关联',order:h.order,selectedIds:eventSourceIds(h),affectedIds:plan.affectedOrders.map(o=>o.id),cancelledEventId:h.id,reason,at,actor:'销售甲',content:'取消关联：撤销记录 '+h.id+'；涉及订单 '+plan.affectedOrders.map(o=>o.id).join('、')+'；取消原因：'+reason+'；取消后涉及 '+plan.groups.length+' 组'});return plan}
 function relationEventSection(id){const members=new Set(groupMembers(get(id)).map(o=>o.id)),events=db.history.filter(h=>isAssociationEvent(h)&&eventAffectedIds(h).some(x=>members.has(x))).sort((a,b)=>b.auditSeq-a.auditSeq);return `<section class="relation-event-section"><h3>关联操作记录</h3><p class="muted">按一次关联记录撤销。先取消有依赖的后续操作。</p><div class="table-scroll"><table class="relation-event-table"><thead><tr><th>操作编号 / 时间</th><th>发起订单 / 当时所选订单</th><th>关联原因</th><th>状态</th><th>操作</th></tr></thead><tbody>${events.map(h=>{const why=cancellationBlockReason(h);return `<tr><td>${h.id}<p>${h.at||'—'} · ${esc(h.actor||'—')}</p></td><td>${h.order}<p>所选：${eventSourceIds(h).join('、')}</p></td><td>${esc(h.reason||'—')}</td><td>${h.cancelled?'已取消':'有效'}</td><td>${h.cancelled?'<span class="muted">已取消</span>':btn('取消本次关联','unlink-preview',`data-event="${h.id}" data-id="${id}" ${why?'disabled title="'+esc(why)+'"':''}`,'link')}<small style="display:block;max-width:220px;white-space:normal">${h.cancelled?'取消于 '+(h.cancelledAt||'—'):esc(why)}</small></td></tr>`}).join('')||'<tr><td colspan="5" class="empty">暂无可取消的关联记录</td></tr>'}</tbody></table></div></section>`}
 function manageUnlink(id){relationModal(id);$('.relation-event-section')?.scrollIntoView({block:'center'})}
-function openUnlink(eventId,id){const h=db.history.find(h=>h.id===eventId),blocked=cancellationBlockReason(h);if(blocked){toast(blocked);return}const plan=cancellationPlan(h);modal={type:'unlink',eventId,origin:id,fingerprint:unlinkFingerprint(h)};showModal('取消关联',`<dl class="kv"><dt>原关联操作</dt><dd>${h.id} / ${h.at||'—'}</dd><dt>发起订单</dt><dd>${h.order}</dd><dt>当时所选订单</dt><dd>${eventSourceIds(h).join('、')}</dd><dt>取消范围</dt><dd>整批撤销该次关系，不取消订单本身，不删除原操作记录。</dd></dl><h3>取消后的分组</h3>${plan.groups.map((members,i)=>`<div class="notice"><b>第${i+1}组</b><br>${members.map(o=>o.id).join('、')}${members.length===1?'（恢复未关联）':'<br>原订单 '+esc(members[0].id)}</div>`).join('')}<p class="muted">取消后，该次调单退出当月模拟汇总。</p><h3>取消原因 <span class="required">*</span></h3><textarea id="unlinkReason" aria-label="取消原因" maxlength="200" rows="3" style="width:100%" placeholder="例如：误选了其他租赁业务的订单"></textarea><label class="checkline"><input id="unlinkAck" type="checkbox">我已核对取消后的分组。</label>`,btn('确认取消关联','unlink-confirm','','primary'),'unlink')}
+function openUnlink(eventId,id){const h=db.history.find(h=>h.id===eventId),blocked=cancellationBlockReason(h);if(blocked){toast(blocked);return}const plan=cancellationPlan(h);modal={type:'unlink',eventId,origin:id,fingerprint:unlinkFingerprint(h)};showModal('取消关联',`<dl class="kv"><dt>原关联操作</dt><dd>${h.id} / ${h.at||'—'}</dd><dt>发起订单</dt><dd>${h.order}</dd><dt>当时所选订单</dt><dd>${eventSourceIds(h).join('、')}</dd><dt>取消范围</dt><dd>整批撤销该次关系，不取消订单本身，不删除原操作记录。</dd></dl><h3>取消后的分组</h3>${plan.groups.map((members,i)=>`<div class="notice"><b>第${i+1}组</b><br>${members.map(o=>o.id).join('、')}${members.length===1?'（恢复未关联）':'<br>原订单 '+esc(members[0].id)}</div>`).join('')}<p class="muted">取消后，按剩余关联关系重新试算。</p><h3>取消原因 <span class="required">*</span></h3><textarea id="unlinkReason" aria-label="取消原因" maxlength="200" rows="3" style="width:100%" placeholder="例如：误选了其他租赁业务的订单"></textarea><label class="checkline"><input id="unlinkAck" type="checkbox">我已核对取消后的分组。</label>`,btn('确认取消关联','unlink-confirm','','primary'),'unlink')}
 function confirmUnlink(){const h=db.history.find(h=>h.id===modal.eventId),id=modal.origin,reason=$('#unlinkReason').value.trim();if(!reason||reason.length>200)return error('请填写1～200字取消原因');if(!$('#unlinkAck').checked)return error('请核对并勾选取消后的分组');const blocked=cancellationBlockReason(h);if(blocked)return error(blocked);if(unlinkFingerprint(h)!==modal.fingerprint)return error('关联记录或分组已变化，请重新打开核对后再取消');cancelRelationOperation(h,reason);persist();closeModal();if(view==='orders')renderOrders();else if(view==='detail')renderOrderDetail();else if(view==='commission')renderCommission();relationModal(id);toast('已取消该次关联，订单分组已更新')}
 function saveGroup(target,source,reason){
   const blocked=reasonDisabled(source,target);
@@ -2393,7 +2424,7 @@ function prdFor(v){
  ['关联状态','已关联＝当前订单属于多笔订单组成的关联组；未关联＝当前订单独立。与订单审核、付款、履约状态无关。'],
  ['关联订单','显示同组其他订单数量，不含当前订单。查看关联显示整组订单；A、B、C同组时，每笔显示2笔关联订单。'],
  ['关联状态筛选','全部、已关联、未关联。点击查询生效，重置为全部；与其他筛选AND组合，一订单一行。']
- ]))+section('关联操作',`<p>点击当前订单“关联订单”，${key('每次只能选择一笔关联订单')}。仅未关联且满足发起状态的订单显示此入口。所选订单已有组时，将其组内全部订单一并纳入，按订单号去重。${key('已关联订单仅显示“取消关联”，不显示“关联订单”')}。第三笔未关联订单C仍可选择已同组的A或B加入该组。</p><p>按当前订单的履约状态判断。${key(associationStageLabel)}。待付款、待审核、待发货及已取消等状态隐藏入口，提交时复核当前状态。结算时可在销售提成列表的「关联调单校验」查看旧调单条件。</p>`)+section('原订单与调单',`<p>${key('关联组中创建时间最早的一笔为唯一原订单')}。时间相同按订单号升序。关联组可以有多笔订单。销售提成结算时使用该原订单核对调单差额。</p>`)+section('取消关联',`<p>已关联订单操作区新增“取消关联”，进入该组关联操作记录。按一次关联操作取消；不会取消订单或退款。</p><p>先预览取消后的分组，填写原因并确认。更晚的有效关联涉及相同订单时，先取消后续操作。取消后该批次退出当月模拟调单汇总。取消成功后，独立订单显示未关联，满足发起状态时恢复“关联订单”入口；仍在多笔组中的订单仅保留“取消关联”，原信息区仍可查看；原关联及取消事件均保留在操作记录中。</p>`)+section('查看与导出',`<p>查看关联仅保留在订单信息的“订单关联信息”区域，操作列不重复展示；点击展示整组，其中“查看订单”${key('新开网页，按该订单号精确筛选订单列表')}，原页面保留。导出按当前查询的全部分页，一订单一行，附组内原订单号、同组其他订单号、原因及操作信息；金额元2位。</p>`);
+ ]))+section('关联操作',`<p>点击当前订单“关联订单”，${key('每次单选一笔原订单或一个关联组')}。仅未关联且满足发起状态的订单显示此入口。选择已有组后，当前订单加入该组。${key('已关联订单仅显示“取消关联”，不显示“关联订单”')}。可用任一组内订单号搜索该组。</p><p>按当前订单的履约状态判断。${key(associationStageLabel)}。待付款、待审核、待发货及已取消等状态隐藏入口，提交时复核当前状态。结算时可在销售提成列表的「关联调单校验」查看旧调单条件。</p>`)+section('原订单与调单',`<p>${key('关联组中创建时间最早的一笔为唯一原订单')}。时间相同按订单号升序。关联组可以有多笔订单。销售提成结算时按该原订单和符合条件的新订单试算差额。</p>`)+section('取消关联',`<p>已关联订单操作区新增“取消关联”，进入该组关联操作记录。按一次关联操作取消；不会取消订单或退款。</p><p>先预览取消后的分组，填写原因并确认。更晚的有效关联涉及相同订单时，先取消后续操作。取消后按剩余关联关系重新试算。取消成功后，独立订单显示未关联，满足发起状态时恢复“关联订单”入口；仍在多笔组中的订单仅保留“取消关联”，原信息区仍可查看；原关联及取消事件均保留在操作记录中。</p>`)+section('查看与导出',`<p>查看关联仅保留在订单信息的“订单关联信息”区域，操作列不重复展示；点击展示整组，其中“查看订单”${key('新开网页，按该订单号精确筛选订单列表')}，原页面保留。导出按当前查询的全部分页，一订单一行，附组内原订单号、同组其他订单号、原因及操作信息；金额元2位。</p>`);
  if(v==='products')return section('创建订单入口','<p>在商品行点击“创建订单”填写下单信息。返回商品列表保留原查询条件。</p>');
  if(v==='create')return section('创建订单','<p>填写下单信息后，可生成商品码、H5下单码或复制商品下单链接。客户完成下单后生成独立订单，后续可在订单列表查看履约状态并发起关联。</p>');
  return section('原有列表字段',fields([
@@ -2406,7 +2437,7 @@ function prdFor(v){
  ['扣减提成','保留退款、部分退租、提前完结、支付逾期、订单取消、合计；样例未构造扣减事件，均0.00。取消关联不等于取消订单，不在此列自动增加扣减。'],
  ['继承','保留租金、退款租金、结算比例、逾期折扣、提成、退款提成、应结提成。订单关联与系统已有“订单继承”是不同操作；本地未构造继承事件，金额0.00，示例比例0.04、折扣1。'],
  ['提成/收入','保留结算时间、应结提成、未扣缺勤收入。本地结算时间展示所选月1日；尚未归档的应结提成为“—”，未扣缺勤收入仅演示底薪加示例提成，不作正式结算结果。']
- ]))+section('本次关联影响',`<p>${key('原表10列和列序保留')}。GMV明细展示普通订单及通过校验的调单差额，差额每次关联一行。真实回款按各单唯一支付流水统计。</p>`)+section('关联调单校验',`<p>选择结算月份并查询，在销售提成行打开「关联调单校验」。${key('每次关联显示一行，列出本次原订单、新订单、两笔订单的GMV和当月差额')}；展开可查看原单与新单的校验明细。原型展示模拟业绩，正式提成归属、调整账单和入账流程待确认。</p>`)+section('筛选、页签与导出',`<p>保留所属部门、所属用户、选择日期、数据范围（全部/不可结算/可结算）、入职时间起止；查询后生效，条件AND组合，日期含首尾，重置清空条件并恢复全部页签及2026-12。样例仅一位在职、可结算、非新员工，归档待确认，无入职日期；新用户、离职用户及指定入职区间无匹配时显示“暂无数据”。</p><p>保留全部、新用户、离职用户、本月待结算页签和分页。本地仅一人，页码固定1，可选10/20/50/100/500条；不把真实系统人数复制成模拟记录。</p><p>${key('顶部导出列表汇总，行内导出明细')}。列表导出当前已生效筛选及页签下全部员工，一人一行，含原9组全部业务字段；行内按月份导出支付明细。金额元2位，比例无单位，空值留空；当前样例无记录时仅导出表头。查看明细关闭后保留列表条件。</p>`);
+ ]))+section('本次关联影响',`<p>${key('原表10列和列序保留')}。GMV明细展示普通订单和按组试算的调单差额，每组一行。真实回款按各单唯一支付流水统计。</p>`)+section('关联调单校验',`<p>选择结算月份并查询，在销售提成行打开「关联调单校验」。${key('每组一行，展示原订单、组内新订单、计入试算的新单GMV合计和当月差额')}；展开可查看每笔新单与原单的校验。原型展示模拟业绩，正式提成归属、调整账单和入账流程待确认。</p>`)+section('筛选、页签与导出',`<p>保留所属部门、所属用户、选择日期、数据范围（全部/不可结算/可结算）、入职时间起止；查询后生效，条件AND组合，日期含首尾，重置清空条件并恢复全部页签及2026-12。样例仅一位在职、可结算、非新员工，归档待确认，无入职日期；新用户、离职用户及指定入职区间无匹配时显示“暂无数据”。</p><p>保留全部、新用户、离职用户、本月待结算页签和分页。本地仅一人，页码固定1，可选10/20/50/100/500条；不把真实系统人数复制成模拟记录。</p><p>${key('顶部导出列表汇总，行内导出明细')}。列表导出当前已生效筛选及页签下全部员工，一人一行，含原9组全部业务字段；行内按月份导出支付明细。金额元2位，比例无单位，空值留空；当前样例无记录时仅导出表头。查看明细关闭后保留列表条件。</p>`);
 }
 function setPrd(){const names={orders:'订单列表',products:'商品列表',create:'创建订单',detail:'订单详情',commission:'销售提成列表'};$('#prdTitle').textContent=names[view]+' · PRD';$('#prd').innerHTML='<div class="prd-context">需求说明 / '+names[view]+'</div>'+prdFor(view)}
 function nav(){const isProduct=['products','create'].includes(view);$('#appnav').innerHTML='<div class="faded">荣誉榜</div><div class="group">▱　客户管理　⌄</div><div class="group">▤　订单管理　⌃</div>'+`<button data-view="orders" class="${['orders','detail'].includes(view)?'selected':''}">订单列表 ${tag(true)}</button>`+['逾期订单列表','预授权到期列表','账单列表','应收列表','订单逾期统计','提前完结订单数据统计'].map(t=>`<div class="faded">${t}</div>`).join('')+'<div class="group">♧　核销管理　⌄</div><div class="group">♧　商品管理　⌃</div>'+`<button data-view="products" class="${isProduct?'selected':''}">商品列表</button>`+'<div class="faded">闪租商品列表</div><div class="group">▧　优惠券管理　⌄</div><div class="group">▥　销售业绩统计　⌃</div><div class="faded">个人订单销售业绩统计</div><div class="faded">部门销售订单业绩统计</div>'+`<button data-view="commission" class="${view==='commission'?'selected':''}">销售提成列表 ${tag(true)}</button>`;$('#crumb').innerHTML='☰　 <b>'+({orders:'订单管理　/　',products:'商品管理　/　',create:'商品管理　/　',detail:'订单管理　/　',commission:'销售业绩统计　/　'}[view])+'</b>'+({orders:'订单列表',products:'商品列表',create:'创建订单',detail:'订单详情',commission:'销售提成列表'}[view])}
@@ -2451,24 +2482,24 @@ function modalPrd(type){
  ['可取消','销售角色，关联记录有效，没有更晚的有效关联依赖。订单本身的履约、付款或取消状态不单独拦截。'],
  ['不可取消：后续依赖','后面还有涉及该批订单的有效关联，显示具体操作编号；必须从最新操作逐次取消，再回到误关联记录。'],
  ['已取消 / 无权限 / 记录变化','已取消记录不重复执行；确认前重新核验记录与分组，发生变化则保留输入并要求重新打开核对。']
- ]))+section('确认与保存影响',`<p>取消原因去首尾空格后1～200字必填，勾选确认。成功后${key('同次保存取消状态、恢复分组并追加操作记录')}，不出现部分取消。取消后该批次退出模拟调单汇总，各订单的已有结算记录仍可查询。</p><p>原关联记录标记已取消，另追加一条取消记录，保存原操作编号、涉及订单、取消原因、操作者、时间和分组结果。关闭或校验失败不改变关系。</p>`);
+ ]))+section('确认与保存影响',`<p>取消原因去首尾空格后1～200字必填，勾选确认。成功后${key('同次保存取消状态、恢复分组并追加操作记录')}，不出现部分取消。取消后按剩余关联关系重新试算，各订单的已有结算记录仍可查询。</p><p>原关联记录标记已取消，另追加一条取消记录，保存原操作编号、涉及订单、取消原因、操作者、时间和分组结果。关闭或校验失败不改变关系。</p>`);
  if(type==='choose')return section('当前订单的发起条件',`<p>销售从未关联订单发起。${key(associationStageLabel)}。已关联订单可查看和取消关联，恢复独立且满足履约状态后可重新发起。</p>`)+section('候选直接过滤：不展示',fields([
  ['当前订单本身','从候选中剔除，不计入总数。'],
- ['订单状态 / 结算','已取消订单直接过滤。已完结、交易完成、已完成只要未结算即可进入候选；已完结且订单已结算过滤。候选订单沿用独立规则，待付款、待审核、待发货、待收货等状态仍可作为候选。结算状态来自结算记录，不用已收款金额或完结状态推断。'],
+ ['原订单状态 / 结算','只显示已完结、交易完成或已完成，且未完成订单结算的原订单。已有组按该组最早一笔的状态判断。提成结算与订单结算各取各自记录。'],
  ['商家范围 / 权限','只限定当前商家，越权及不同商家订单不展示；'+key('同一商家不限商品、规格或平台')+'。商品名称在表中展示供核对，不作为过滤条件。搜索、重置和总数均在过滤后计算。']
  ]))+section('可选范围与过滤规则',fields([
  ['表格字段','商家、商品名称取各订单自身信息；商品仅供核对。订单状态展示当前履约状态；订单结算状态、提成结算状态和账单付款状态分别读取各自记录。历史样例缺少订单结算字段时沿用原模拟标记。总租金为该单原金额，元2位。'],
- ['订单创建时间','取候选订单的创建时间，按北京时间显示至秒，缺失显示“—”。'],
+ ['创建和完结时间','取原订单的创建、完结时间，按北京时间显示至秒。缺失显示“—”。原订单在创建顺序上须早于当前订单，时间相同按订单号升序。'],
  ['列表展示','只展示当前可以勾选的订单，不展示不可选行、不保留置灰行，也不再展示“是否可选 / 原因”列。所有过滤均在搜索和分页前执行，总数只计算过滤后订单。'],
- ['当前组','与当前订单同组的订单直接过滤；候选在其他关联组中仍可选择，加入时纳入其整组订单，不限定同商品或同平台。'],
- ['无匹配','没有符合全部条件的订单时显示“暂无可关联订单”，总数0；重置只清空搜索，不解除同商家、状态和订单结算限制。'],
- ['保存时失效','保存前重新校验发起订单状态与候选资格。已选订单被取消、越权、商家变化、完结后已结算、或并发加入当前组时，整次保存失败并提示原因；不部分写入。保留输入，支持更换所选订单后重试。']
- ]))+section('单选与原订单',`<p>${key('每次只能选一笔关联订单')}。翻页或搜索保留当前选择，改选另一笔时替换原选择。</p><p>选中已有组成员时加入整组。保存前预览组内最早创建的订单，包括当前订单。创建时间相同按订单号升序。</p>`)+section('填写与确认',fields([
+ ['候选关联组','每组显示一行原订单，可展开查看组内成员。按任何组内订单号或脱敏下单人搜索均定位到同一组。'],
+ ['无匹配','显示“暂无符合条件的原订单或关联组”，总数0。重置清空搜索。'],
+ ['保存时失效','保存前重新校验发起订单状态与候选资格。原订单或分组变化、完结状态或订单结算条件失效时，整次保存失败并提示原因；不部分写入。保留输入，支持更换所选订单后重试。']
+ ]))+section('单选与原订单',`<p>${key('每次单选一笔原订单或一个关联组')}。翻页或搜索保留当前选择，改选另一笔时替换原选择。</p><p>保存前预览唯一原订单和加入后的笔数。提交后才建立关系。</p>`)+section('填写与确认',fields([
  ['关联原因','去首尾空格后1～200字，必填。'],
- ['确认','选择一笔订单，填写原因并确认同一业务。首期支付、发货及旧调单条件在销售提成结算时核对。保存成功时写入分组、当时所选订单和操作记录。']
+ ['确认','单选一个候选，填写原因并确认同一业务。首期支付、发货及旧调单条件在销售提成结算时核对。保存成功时写入分组、当时所选订单和操作记录。']
  ]));
  if(type==='commission'&&modal?.tab==='关联调单校验')return adjustmentPrd();
- if(type==='commission'){const tab=modal?.tab||'GMV明细';return section(tab,tab==='GMV明细'?`<p>普通GMV每笔订单一行，${key('本月通过调单的关联记录只展示一行差额')}。差额行关联新订单和组内原订单，账单相关字段留空。</p>`:tab==='提成明细'?`<p>一成功收款流水一行，取当前月真实到账记录；不跨单复制实收，4%仅为示例比例。</p>`:`<p>本样例无该类事件，保留原页签口径，暂无数据。</p>`)+section('字段与导出',`<p>原订单号取组内创建最早的一笔订单号。导出当前页签全部记录，金额元2位，空值为空，非回款行的流水、回款和提成字段留空。锁定历史不直接修改。</p>`)}
+ if(type==='commission'){const tab=modal?.tab||'GMV明细';return section(tab,tab==='GMV明细'?`<p>普通GMV每笔订单一行，${key('本月参与试算的关联组只展示一行差额')}。差额行列出计入试算的新订单和唯一原订单，账单相关字段留空。</p>`:tab==='提成明细'?`<p>一成功收款流水一行，取当前月真实到账记录；不跨单复制实收，4%仅为示例比例。</p>`:`<p>本样例无该类事件，保留原页签口径，暂无数据。</p>`)+section('字段与导出',`<p>原订单号取组内创建最早的一笔订单号。导出当前页签全部记录，金额元2位，空值为空，非回款行的流水、回款和提成字段留空。锁定历史不直接修改。</p>`)}
  if(type==='generated')return section('下单凭证','<p>二维码和商品链接打开同一个下单流程。客户提交后生成独立订单，同一凭证只生成一笔。原型的模拟凭证保存在生成它的浏览器中。</p>');
  if(type==='history')return section('操作记录',`<p>保留备注内容、附件、操作人、操作时间四列；原记录保持。关联成功时追加事件，备注记录发起订单、当时所选订单和原因；本次合并影响的各笔订单均可查同一事件。</p><p>没有附件显示“—”，时间为北京时间精确到秒，倒序排列。仅选择、生成凭证、关闭弹窗、失败不写入。正式取消关联成功时另写“取消关联”记录，原记录仍保留。无记录显示“暂无数据”。</p>`);
  if(type==='customer-orders')return section('现有客户订单统计',`<p>本地样例按当前订单客户手机号查询；全部包括已取消，在途排除已取消及履约完结，已完结包括已完成、交易完成、已完结。与本次订单关联组无关。查看订单新开网页精确查询；关闭返回本单详情。</p>`);
@@ -2507,14 +2538,24 @@ function reasonDisabled(source,target){
   if(blocked)return blocked;
   if(!source)return '关联订单不存在或无权限';
   if(target.id===source.id)return '不能选择当前订单本身';
-  if(source.status==='已取消')return '关联订单已取消';
-  if(isCompletedOrder(source)&&isOrderSettled(source))return '已完结订单已结算';
   if(groupKey(target)===groupKey(source))return '已在当前关联组，无需重复关联';
-  if(source.merchant!==target.merchant)return '商家不一致';
+  const original=originalOrder(source)||source;
+  if(original.id!==source.id)return '该关联组的原订单已变更，请重新选择';
+  if(original.merchant!==target.merchant)return '商家不一致';
+  if(!isCompletedOrder(original))return '原订单须已完结';
+  if(isOrderSettled(original))return '原订单已完成订单结算';
+  if(!original.created||!target.created||compareOrders(original,target)>=0)return '原订单须早于当前订单';
   return '';
 }
-function openChoose(id){const target=get(id),blocked=currentBlockReason(target);if(blocked){toast(blocked);return}modal={type:'choose',target:id,selected:null,query:'',pickPage:1};showModal('关联订单',`<div class="notice">同一商家不限商品；已完结且未结算的订单也可选择。每次选一笔关联订单，系统按组内最早创建时间确定原订单。</div><dl class="kv"><dt>当前订单</dt><dd>${target.id}</dd><dt>商家 / 商品</dt><dd>${esc(target.merchant)} / ${esc(target.product)}（ID：${esc(target.productId)}）</dd></dl><div class="searchbar"><input id="candidateQuery" type="search" aria-label="搜索关联订单" placeholder="输入关联订单号 / 脱敏下单人姓名">${btn('查询','candidate-query','','primary')}${btn('重置','candidate-reset')}</div><div id="candidates"></div><h3>关联原因 <span class="required">*</span></h3><textarea id="relationReason" aria-label="关联原因" maxlength="200" rows="3" style="width:100%" placeholder="例如：更换下单人，同一笔租赁业务"></textarea><label class="checkline"><input id="relationAck" type="checkbox">我确认所选订单与当前订单属于同一笔租赁业务。</label>`,btn('确认关联','save-relation','','primary'),'choose');renderCandidates()}
-function availableCandidates(){const target=get(modal.target);return db.orders.filter(o=>!reasonDisabled(o,target)&&(!modal.query||[o.id,o.customer].some(v=>v.includes(modal.query))))}
+function openChoose(id){const target=get(id),blocked=currentBlockReason(target);if(blocked){toast(blocked);return}modal={type:'choose',target:id,selected:null,query:'',pickPage:1};showModal('关联订单',`<div class="notice">每次选择一个已完结的原订单或其关联组。确认后，当前订单加入所选组。</div><dl class="kv"><dt>当前订单</dt><dd>${target.id}</dd><dt>商家 / 商品</dt><dd>${esc(target.merchant)} / ${esc(target.product)}（ID：${esc(target.productId)}）</dd></dl><div class="searchbar"><input id="candidateQuery" type="search" aria-label="搜索关联订单" placeholder="输入原订单或组内订单号 / 脱敏下单人姓名">${btn('查询','candidate-query','','primary')}${btn('重置','candidate-reset')}</div><div id="candidates"></div><h3>关联原因 <span class="required">*</span></h3><textarea id="relationReason" aria-label="关联原因" maxlength="200" rows="3" style="width:100%" placeholder="例如：更换下单人，同一笔租赁业务"></textarea><label class="checkline"><input id="relationAck" type="checkbox">我确认所选原订单或关联组与当前订单属于同一笔租赁业务。</label>`,btn('确认关联','save-relation','','primary'),'choose');renderCandidates()}
+function availableCandidates(){
+  const target=get(modal.target);
+  return db.orders.filter(order=>!reasonDisabled(order,target)&&(!modal.query||
+    groupMembers(order).some(member=>[member.id,member.customer].some(value=>String(value||'').includes(modal.query)))));
+}
+function completionTime(order){
+  return order.adjustment?.completedAt||order.detail?.completedAt||'';
+}
 function renderCandidates(){
   const target=get(modal.target),selected=get(modal.selected);
   const list=availableCandidates(),pages=Math.max(1,Math.ceil(list.length/4));
@@ -2522,22 +2563,26 @@ function renderCandidates(){
   const current=list.slice((modal.pickPage-1)*4,modal.pickPage*4);
   const original=selected&&!reasonDisabled(selected,target)?mergeMembers(target,selected)[0]:null;
   $('#candidates').innerHTML=`<div class="table-scroll"><table class="candidate-table">
-    <thead><tr><th>选择</th><th>订单号 / 下单人</th><th>商家 / 商品</th><th>订单状态</th><th>订单结算状态</th><th>总租金(元)</th><th>订单创建时间</th></tr></thead>
-    <tbody>${current.map(o=>`<tr class="${o.id===modal.selected?'chosen':''}">
+    <thead><tr><th>选择</th><th>原订单号 / 下单人</th><th>关联组</th><th>商家 / 商品</th><th>订单状态</th><th>订单结算状态</th><th>总租金(元)</th><th>订单创建时间</th><th>订单完结时间</th></tr></thead>
+    <tbody>${current.map(o=>{
+      const members=groupMembers(o);
+      return `<tr class="${o.id===modal.selected?'chosen':''}">
       <td><input type="radio" name="source" aria-label="选择 ${esc(o.id)}" value="${esc(o.id)}" ${o.id===modal.selected?'checked':''}></td>
-      <td><b>${esc(o.id)}</b><p>${esc(o.customer)} · ${esc(o.phone)}</p></td><td>${esc(o.merchant)}<p>${esc(o.product)}</p></td><td>${esc(o.status)}</td>
-      <td>${isOrderSettled(o)?'已结算':'未结算'}</td><td>${money(o.total)}</td><td class="candidate-created">${esc(o.created||'—')}</td>
-    </tr>`).join('')||'<tr><td colspan="7" class="empty">暂无可关联订单</td></tr>'}</tbody>
+      <td><b>${esc(o.id)}</b><p>${esc(o.customer)} · ${esc(o.phone)}</p></td>
+      <td>${members.length===1?'单笔订单':`<details><summary>${members.length} 笔订单</summary><ul>${members.sort(compareOrders).map(member=>`<li>${esc(member.id)} · ${esc(member.status)}</li>`).join('')}</ul></details>`}</td>
+      <td>${esc(o.merchant)}<p>${esc(o.product)}</p></td><td>${esc(o.status)}</td>
+      <td>${isOrderSettled(o)?'已结算':'未结算'}</td><td>${money(o.total)}</td><td class="candidate-created">${esc(o.created||'—')}</td><td class="candidate-created">${esc(completionTime(o)||'—')}</td>
+    </tr>`}).join('')||'<tr><td colspan="9" class="empty">暂无符合条件的原订单或关联组</td></tr>'}</tbody>
     </table></div><div class="pagebar">共 ${list.length} 条
     ${btn('‹','candidate-prev',modal.pickPage===1?'disabled':'','small')} ${modal.pickPage} / ${pages} ${btn('›','candidate-next',modal.pickPage===pages?'disabled':'','small')}</div>
     ${modal.selected?`<div class="candidate-selected"><span>已选订单</span>${btn(esc(modal.selected)+' ×','candidate-remove','aria-label="清除所选订单"','small')}</div>`:''}
-    ${original?`<p class="muted">保存后原订单为 <strong>${esc(original.id)}</strong>（${esc(original.created||'—')}）。</p>`:''}`;
+    ${original?`<p class="muted">加入后共 ${mergeMembers(target,selected).length} 笔。原订单为 <strong>${esc(original.id)}</strong>（${esc(original.created||'—')}）。</p>`:''}`;
 }
 function saveRelation(){
   const target=get(modal.target),source=get(modal.selected),reason=$('#relationReason').value.trim();
   const blocked=currentBlockReason(target);
   if(blocked)return error(blocked);
-  if(!modal.selected)return error('请选择一笔关联订单');
+  if(!modal.selected)return error('请选择原订单或关联组');
   const invalid=reasonDisabled(source,target);
   if(invalid)return error('无法保存：'+invalid+'。请重新选择订单');
   if(!reason||reason.length>200)return error('请填写1～200字的关联原因');
@@ -2730,7 +2775,7 @@ const commissionTabs=['GMV明细','提成明细','退款明细','返扣明细','
 
 function evaluateAdjustment(source, successor, month) {
   const inPeriod = date => typeof date === 'string' && date.slice(0,7) === month;
-  const completedAt = source.adjustment?.completedAt;
+  const completedAt = completionTime(source);
   const payment = successor.adjustment?.firstPayment;
   const shippedAt = successor.adjustment?.shippedAt;
   const sourceChannel = source.detail?.promotionChannel;
@@ -2771,61 +2816,48 @@ function evaluateAdjustment(source, successor, month) {
   return {status, rules};
 }
 
-function adjustmentRows(month) {
-  const usedOrders=new Map();
+function adjustmentRows(month){
+  const events=db.history.filter(event=>isAssociationEvent(event)&&!event.cancelled&&event.at?.slice(0,7)<=month);
   const rows=[];
-  const events=db.history.filter(event=>isAssociationEvent(event)&&!event.cancelled&&event.at?.slice(0,7)<=month)
-    .sort((a,b)=>a.auditSeq-b.auditSeq);
-  for(const event of events){
-    const initiator=get(event.order);
-    if(!initiator)continue;
-    const original=originalOrder(initiator);
-    if(!original)continue;
-    const successor=original.id===initiator.id
-      ? eventSourceIds(event).map(get).filter(order=>order&&groupKey(order)===groupKey(initiator)).sort(compareOrders)[0]
-      : initiator;
-    if(!successor)continue;
+  for(const members of relationComponents(events)){
+    if(members.length<2)continue;
+    const [original,...newOrders]=members;
     const counted=original.adjustment?.countedGMV;
     const originalCents=Number.isFinite(counted)?toCents(counted):null;
-    const review=evaluateAdjustment(original,successor,month);
-    const successorCents=toCents(eligibleGmv(successor));
-    let status='已计入模拟业绩', reason='', deltaCents=null;
-
-    if(review.status==='无需调单'){
+    const reviews=newOrders.map(order=>{
+      const review=evaluateAdjustment(original,order,month);
+      const locked=review.status==='符合前置条件'&&order.settled;
+      return {order,rules:review.rules,status:locked?'GMV已锁定':review.status,cents:toCents(eligibleGmv(order))};
+    });
+    const eligible=reviews.filter(item=>item.status==='符合前置条件');
+    const newCents=eligible.length?eligible.reduce((sum,item)=>sum+item.cents,0):null;
+    const canCalculate=originalCents!==null&&newCents!==null;
+    let status,reason='';
+    if(canCalculate){
+      status='已试算';
+      reason='计入 '+eligible.length+' 笔新单，共 '+reviews.length+' 笔组内新单。';
+    }else if(reviews.every(item=>item.status==='无需调单')){
       status='无需调单';
       reason='原订单在本期下单且本期完结。';
-    }else if(review.status==='暂不符合'){
-      status='暂不符合';
-      reason='原单或新单未满足调单条件，可展开查看。';
-    }else if(originalCents===null||review.status==='待补充资料'){
+    }else if(eligible.length||reviews.some(item=>item.status==='待补充资料')){
       status='待补充资料';
-      reason='请补齐原订单的历史已计GMV或前置校验资料。';
-    }else if(successor.settled){
-      status='新单GMV已锁定';
-      reason='请核对已结算的新订单及对应业绩处理记录。';
+      reason='须具备原单历史已计GMV与新单校验资料。';
     }else{
-      const usedBy=usedOrders.get(successor.id)||usedOrders.get(original.id);
-      if(usedBy){
-        status='订单重复使用';
-        reason='订单已计入本月调单 '+usedBy+'，请核对关联范围。';
-      }else{
-        deltaCents=successorCents-originalCents;
-        usedOrders.set(successor.id,event.id);
-        usedOrders.set(original.id,event.id);
-      }
+      status='暂无可调新单';
+      reason='展开查看每笔新单的校验结果。';
     }
-    rows.push({event,successor,original,review,originalCents,successorCents,deltaCents,status,reason});
+    rows.push({original,reviews,eligible,originalCents,newCents,
+      deltaCents:canCalculate?newCents-originalCents:null,status,reason});
   }
-  return rows.reverse();
+  return rows.sort((a,b)=>Number(b.deltaCents!==null)-Number(a.deltaCents!==null)||compareOrders(b.original,a.original));
 }
 
-function monthlyPerformance(month) {
+function monthlyPerformance(month){
   const batches=adjustmentRows(month).filter(row=>row.deltaCents!==null);
-  const adjusted=new Set(batches.map(row=>row.successor.id));
+  const adjusted=new Set(batches.flatMap(row=>row.eligible.map(item=>item.order.id)));
   const orders=monthOrders(month).filter(order=>!adjusted.has(order.id));
   return {
-    orders,
-    batches,
+    orders,batches,
     orderCents:orders.reduce((sum,order)=>sum+toCents(gmv(order)),0),
     deltaCents:batches.reduce((sum,row)=>sum+row.deltaCents,0)
   };
@@ -2834,29 +2866,26 @@ function monthlyPerformance(month) {
 const displayCents=cents=>cents===null?'—':money(cents/100);
 const signedCents=cents=>cents>0?'+'+displayCents(cents):displayCents(cents);
 
-function adjustmentPrd() {
-  return section('调单范围', fields([
-    ['原订单 / 新订单','原订单取当前有效关联组内创建最早的一笔，同一时间按订单号升序。通常发起单作为新订单；若发起单本身最早，本次所选订单作为新订单。历史多笔选择按创建时间确定对应的新订单。'],
-    ['结算月','本页按所选自然月演示。已取消的关联退出模拟调单汇总。']
-  ]))+section('调单条件', fields([
-    ['双方','沿用原调单条件，原单与新单均须线下推广且推荐人一致。'],
-    ['原订单','须本期完结、有已结算提成、有待支付账单。提成结算与订单结算是两个字段。本期下单且本期完结的原订单无需调单。'],
-    ['新订单','须本期成功支付首期，期末前已发货且仍未完结。'],
-    ['批次结果','原订单和新订单均须通过，原单历史已计GMV须齐全。命中免调则无需调单。缺资料或新单已锁定时展示对应原因。']
-  ]))+section('GMV差额与去重', `<p>${key('当月调单差额 = 新订单应计GMV − 原订单已计GMV')}。原单取历史已计金额。新单取订单按原规则应计的GMV。金额以分计算，元2位展示。</p><p>通过的批次在模拟当月业绩只计一笔差额，汇总到GMV“其他”。同一新单从当月普通新单全额中移出。按关联保存顺序核对订单重复占用，已计入当月调单的订单在后续冲突批次提示重复使用。历史已计原单金额保留。</p><p>导出按关联记录一行，含唯一原订单号、新订单号、两边GMV、差额和校验结果。正式调单入账、负差额处理、实际账单和提成归属待确认。</p>`);
+function adjustmentPrd(){
+  return section('按关联组试算', fields([
+    ['范围','按所选自然月查看一行一组。计算使用月末前建立且当前有效的关联关系。组内创建最早的一笔为原订单，创建时间相同按订单号升序。'],
+    ['原订单','参照运营后台调单条件，原单须在本期完结，有已结算提成和待支付账单。本期下单且本期完结时无需调单。'],
+    ['新订单','组内其他订单逐笔核对。本期首期支付成功，期末前已发货且仍未完结，并与原订单的推荐人一致。原单与新单均按线下推广校验。']
+  ]))+section('GMV差额与去重', `<p>${key('试算差额 = 本期符合条件的新订单应计GMV合计 − 唯一原订单已计GMV')}。同一订单只汇总一次，原订单在一组中只扣一次。金额以分计算，元2位展示。</p><p>已锁定的新单单列校验结果。计入试算的新单以组差额汇总到模拟业绩GMV“其他”。组内其他订单可展开核对原因。该合计公式及正式入账、负差额和提成归属待确认。</p><p>导出每组一行，含原单历史已计GMV、计入试算的新订单号及其应计GMV合计、组差额与逐单校验。</p>`);
 }
 
-function renderAdjustmentRows() {
+function renderAdjustmentRows(){
   const rows=adjustmentRows(modal.month);
-  $('#commissionRows').innerHTML=`<div class="table-scroll"><table class="adjustment-table"><thead><tr><th>关联记录</th><th>原订单</th><th>新订单</th><th>原单已计GMV(元)</th><th>新单应计(元)</th><th>当月差额(元)</th><th>调单结果</th></tr></thead><tbody>${
-    rows.length ? rows.map(({event,successor,original,review,originalCents,successorCents,deltaCents,status,reason})=>`<tr>
-      <td>${esc(event.id)}</td><td>${esc(original.id)}</td><td>${esc(successor.id)}</td>
-      <td class="amount">${displayCents(originalCents)}</td><td class="amount">${displayCents(successorCents)}</td><td class="amount"><strong>${signedCents(deltaCents)}</strong></td>
-      <td><strong class="${deltaCents!==null?'green':''}">${esc(status)}</strong>
-        ${reason?`<p class="muted">${esc(reason)}</p>`:''}
-        <details><summary>查看校验明细</summary><ul>${review.rules.map(rule=>`<li><strong>${esc(rule.name)}</strong> · ${esc(rule.state)}<br><span class="muted">${esc(rule.reason)}</span></li>`).join('')}</ul></details>
+  $('#commissionRows').innerHTML=`<div class="notice">以下为按关联组试算的模拟业绩。</div><div class="table-scroll"><table class="adjustment-table">
+    <thead><tr><th>原订单</th><th>组内新订单</th><th>原单已计GMV(元)</th><th>计入试算的新单GMV(元)</th><th>当月差额(元)</th><th>调单结果</th></tr></thead><tbody>${
+    rows.map(({original,reviews,originalCents,newCents,deltaCents,status,reason})=>`<tr>
+      <td>${esc(original.id)}<p class="muted">完结 ${esc(completionTime(original)||'—')}</p></td>
+      <td>${reviews.map(({order,status})=>`<p>${esc(order.id)}<br><small>${esc(status)}</small></p>`).join('')}</td>
+      <td class="amount">${displayCents(originalCents)}</td><td class="amount">${displayCents(newCents)}</td><td class="amount"><strong>${signedCents(deltaCents)}</strong></td>
+      <td><strong class="${deltaCents!==null?'green':''}">${esc(status)}</strong><p class="muted">${esc(reason)}</p>
+        <details><summary>查看逐单校验</summary>${reviews.map(({order,rules,status,cents})=>`<p><strong>${esc(order.id)}</strong> · ${esc(status)} · 应计 ${displayCents(cents)} 元</p><ul>${rules.map(rule=>`<li><strong>${esc(rule.name)}</strong> · ${esc(rule.state)}<br><span class="muted">${esc(rule.reason)}</span></li>`).join('')}</ul>`).join('')}</details>
       </td>
-    </tr>`).join('') : '<tr><td colspan="7" class="empty">本期暂无关联订单可校验</td></tr>'
+    </tr>`).join('')||'<tr><td colspan="6" class="empty">本期暂无可核对的关联组</td></tr>'
   }</tbody></table></div>`;
 }
 function openCommission(tab='GMV明细'){modal={type:'commission',tab,month:commissionMonth};showModal('提成明细',`<div class="tabs" id="commissionTabs">${commissionTabs.map(t=>btn(t+(t===adjustmentTab?' '+tag():['GMV明细','提成明细'].includes(t)?' '+tag(true):''),'detail-tab',`data-tab="${t}"`,t===tab?'active':'')).join('')}</div><div class="notice">${commissionMonth} · 销售甲 · 模拟数据</div><div id="commissionRows"></div>`,btn('导出当前明细','export-current-detail','','primary'),'commission',false);renderCommissionRows()}
@@ -2865,24 +2894,24 @@ function commissionRows(){
     const {orders,batches}=monthlyPerformance(modal.month);
     return [
       ...orders.map(o=>({o,r:null,gmv:gmv(o),remark:'订单按原规则统计（样例）'})),
-      ...batches.map(({event,successor,original,deltaCents})=>({o:successor,r:null,gmv:deltaCents/100,remark:'调单差额 · '+event.id,batch:event,original}))
+      ...batches.map(batch=>({o:batch.original,r:null,gmv:batch.deltaCents/100,remark:'关联组调单差额',batch,original:batch.original}))
     ];
   }
   if(modal.tab==='提成明细')return receipts(modal.month).map(({o,r})=>({o,r,gmv:0,remark:'真实收款（样例）'}));
   return [];
 }
-function renderCommissionRows(){if(modal.tab===adjustmentTab){renderAdjustmentRows();return}const isGmv=modal.tab==='GMV明细',isCommission=modal.tab==='提成明细',rows=commissionRows();$('#commissionRows').innerHTML=`<div class="table-scroll"><table style="min-width:1450px"><thead><tr>${['明细状态','修正金额','修正状态','订单号','实际结算GMV','备注','账单金额','账单号','账单类型','结算批次','结算日期','结算类型','原订单号 '+tag(),...(isCommission?['支付流水号','回款金额','示例比例','示例提成']:[])].map(n=>'<th>'+n+'</th>').join('')}</tr></thead><tbody>${rows.map(({o,r,gmv:v,remark,batch,original})=>`<tr><td>${batch?'模拟已计入':'待确认'}</td><td>${batch?'—':'0.00'}</td><td>${batch?'—':'未修正'}</td><td>${o.id}</td><td>${money(v)}</td><td>${remark}</td><td>${batch?'—':money(r?r.amount:o.total)}</td><td>${batch?'—':'BILL-'+o.id.slice(-4)}</td><td>${batch?'—':'租金'}</td><td>DEMO-${modal.month}</td><td>${modal.month}-02</td><td>${batch?'调单差额':isGmv?'GMV':'回款'}</td><td>${esc(original?.id||originalOrder(o)?.id||'—')}</td>${isCommission?`<td>${r.id}</td><td>${money(r.amount)}</td><td>4.00%</td><td>${money(Math.round(r.amount*4)/100)}</td>`:''}</tr>`).join('')||`<tr><td colspan="${isCommission?17:13}" class="empty">暂无数据（本样例未构造该类结算事件）</td></tr>`}</tbody></table></div><p style="text-align:right;font-size:13px">${isGmv?'实际结算GMV合计：￥'+money(rows.reduce((a,x)=>a+x.gmv,0)):isCommission?'回款合计：￥'+money(rows.reduce((a,x)=>a+x.r.amount,0))+'　示例提成合计：￥'+money(rows.reduce((a,x)=>a+Math.round(x.r.amount*4)/100,0)):'共 0 条'}</p>`}
+function renderCommissionRows(){if(modal.tab===adjustmentTab){renderAdjustmentRows();return}const isGmv=modal.tab==='GMV明细',isCommission=modal.tab==='提成明细',rows=commissionRows();$('#commissionRows').innerHTML=`<div class="table-scroll"><table style="min-width:1450px"><thead><tr>${['明细状态','修正金额','修正状态','订单号','实际结算GMV','备注','账单金额','账单号','账单类型','结算批次','结算日期','结算类型','原订单号 '+tag(),...(isCommission?['支付流水号','回款金额','示例比例','示例提成']:[])].map(n=>'<th>'+n+'</th>').join('')}</tr></thead><tbody>${rows.map(({o,r,gmv:v,remark,batch,original})=>`<tr><td>${batch?'模拟已计入':'待确认'}</td><td>${batch?'—':'0.00'}</td><td>${batch?'—':'未修正'}</td><td>${esc(batch?batch.eligible.map(item=>item.order.id).join(' / '):o.id)}</td><td>${money(v)}</td><td>${remark}</td><td>${batch?'—':money(r?r.amount:o.total)}</td><td>${batch?'—':'BILL-'+o.id.slice(-4)}</td><td>${batch?'—':'租金'}</td><td>DEMO-${modal.month}</td><td>${modal.month}-02</td><td>${batch?'调单差额':isGmv?'GMV':'回款'}</td><td>${esc(original?.id||originalOrder(o)?.id||'—')}</td>${isCommission?`<td>${r.id}</td><td>${money(r.amount)}</td><td>4.00%</td><td>${money(Math.round(r.amount*4)/100)}</td>`:''}</tr>`).join('')||`<tr><td colspan="${isCommission?17:13}" class="empty">暂无数据（本样例未构造该类结算事件）</td></tr>`}</tbody></table></div><p style="text-align:right;font-size:13px">${isGmv?'实际结算GMV合计：￥'+money(rows.reduce((a,x)=>a+x.gmv,0)):isCommission?'回款合计：￥'+money(rows.reduce((a,x)=>a+x.r.amount,0))+'　示例提成合计：￥'+money(rows.reduce((a,x)=>a+Math.round(x.r.amount*4)/100,0)):'共 0 条'}</p>`}
 function csvDownload(name,rows){const protect=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s)&&!/^[-+]?\d+(?:\.\d+)?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const csv='\uFEFF'+rows.map(r=>r.map(protect).join(',')).join('\r\n');const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('已导出 '+(rows.length-1)+' 条模拟记录')}
 function exportOrders(){const rows=filtered();csvDownload('CRM订单关联_当前查询_20261202',[['订单编号','原订单号','下单人','商家','创建时间','订单状态','总租金(元)','订单GMV(元)','累计实收(元)','关联状态','关联订单号（全部）','关联原因','关联时间','操作人'],...rows.map(o=>[o.id,originalOrder(o)?.id||'',o.customer,o.merchant,o.created,o.status,money(o.total),money(gmv(o)),money(o.paid),relationRole(o),associatedOrders(o).map(x=>x.id).join(' / '),o.reason,o.linkedAt,o.operator])])}
 function exportDetail(){if(modal.tab===adjustmentTab){
-  const rows=adjustmentRows(modal.month).map(({event,successor,original,review,originalCents,successorCents,deltaCents,status,reason})=>[
-    modal.month,event.id,original.id,successor.id,
-    originalCents===null?'':displayCents(originalCents),displayCents(successorCents),deltaCents===null?'':displayCents(deltaCents),
-    status,reason,review.rules.map(rule=>rule.name+' '+rule.state+' '+rule.reason).join(' / ')
+  const rows=adjustmentRows(modal.month).map(({original,reviews,eligible,originalCents,newCents,deltaCents,status,reason})=>[
+    modal.month,original.id,eligible.map(item=>item.order.id).join(' / '),
+    originalCents===null?'':displayCents(originalCents),newCents===null?'':displayCents(newCents),deltaCents===null?'':displayCents(deltaCents),
+    status,reason,reviews.map(item=>item.order.id+' · '+item.status+' · '+item.rules.map(rule=>rule.name+' '+rule.state+' '+rule.reason).join(' / ')).join(' | ')
   ]);
-  csvDownload('关联调单校验_'+modal.month,[['结算月份','关联记录','原订单号','新订单号','原单已计GMV(元)','新单应计GMV(元)','当月调单差额(元)','调单结果','处理说明','校验明细'],...rows]);
+  csvDownload('关联调单校验_'+modal.month,[['结算月份','原订单号','计入试算的新订单号','原单已计GMV(元)','新单应计GMV合计(元)','当月调单差额(元)','调单结果','处理说明','校验明细'],...rows]);
   return;
-}const rows=commissionRows(),isC=modal.tab==='提成明细';csvDownload('销售提成_'+modal.month+'_'+modal.tab,[['明细类型','明细状态','订单号','原订单号','账单号','支付流水号','账单类型','结算批次','结算日期','结算类型','实际结算GMV(元)','回款金额(元)','示例比例','示例提成(元)','备注'],...rows.map(x=>[modal.tab,x.batch?'模拟已计入':'待确认',x.o.id,x.original?.id||originalOrder(x.o)?.id||'',x.batch?'':'BILL-'+x.o.id.slice(-4),x.r?.id||'',x.batch?'':'租金','DEMO-'+modal.month,modal.month+'-02',x.batch?'调单差额':isC?'回款':'GMV',money(x.gmv),x.r?money(x.r.amount):'',isC?'4.00%':'',isC?money(Math.round(x.r.amount*4)/100):'',x.remark])])}
+}const rows=commissionRows(),isC=modal.tab==='提成明细';csvDownload('销售提成_'+modal.month+'_'+modal.tab,[['明细类型','明细状态','订单号','原订单号','账单号','支付流水号','账单类型','结算批次','结算日期','结算类型','实际结算GMV(元)','回款金额(元)','示例比例','示例提成(元)','备注'],...rows.map(x=>[modal.tab,x.batch?'模拟已计入':'待确认',x.batch?x.batch.eligible.map(item=>item.order.id).join(' / '):x.o.id,x.original?.id||originalOrder(x.o)?.id||'',x.batch?'':'BILL-'+x.o.id.slice(-4),x.r?.id||'',x.batch?'':'租金','DEMO-'+modal.month,modal.month+'-02',x.batch?'调单差额':isC?'回款':'GMV',money(x.gmv),x.r?money(x.r.amount):'',isC?'4.00%':'',isC?money(Math.round(x.r.amount*4)/100):'',x.remark])])}
 function legacy(){modal={type:'info'};showModal('既有功能说明','<p>此入口沿用现有系统；本次原型只展示入口位置，业务行为与字段保持现有规则。</p><p>请通过「关联订单」或销售提成「查看明细」评审本次需求。</p>','','info',false)}
 document.addEventListener('click',e=>{const navButton=e.target.closest('[data-view]');if(navButton){go(navButton.dataset.view);return}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,id=b.dataset.id;switch(a){case 'close':closeModal();break;case 'legacy':legacy();break;case 'select-all':$$('.order-table tbody input[type=checkbox]').forEach(x=>x.checked=b.checked);break;case 'query-orders':orderFilter={};$$('#page [data-filter]').forEach(x=>orderFilter[x.dataset.filter]=x.value);pageNo=1;renderOrders();toast('查询完成：'+filtered().length+'条');break;case 'reset-orders':orderFilter={};activeTab='全部';pageNo=1;renderOrders();break;case 'status-tab':activeTab=b.dataset.tab;pageNo=1;renderOrders();break;case 'order-prev':pageNo--;renderOrders();break;case 'order-next':pageNo++;renderOrders();break;case 'order-page':pageNo=+b.dataset.n;renderOrders();break;case 'export-orders':exportOrders();break;case 'filter-help':modal={type:'info'};showModal('筛选说明','<p>原筛选保留，末尾新增「关联状态」，选项为全部、已关联、未关联。查询后生效，条件之间为 AND；原型订单编号支持模糊查询，创建时间支持“YYYY-MM-DD 至 YYYY-MM-DD”。</p>','','info',false);break;case 'link-order':openChoose(id);break;case 'candidate-query':modal.query=$('#candidateQuery').value.trim();modal.pickPage=1;renderCandidates();break;case 'candidate-reset':modal.query='';modal.pickPage=1;$('#candidateQuery').value='';renderCandidates();break;case 'candidate-prev':modal.pickPage--;renderCandidates();break;case 'candidate-next':modal.pickPage++;renderCandidates();break;case 'candidate-remove':modal.selected=null;renderCandidates();break;case 'save-relation':saveRelation();break;case 'relation':relationModal(id);break;case 'manage-unlink':manageUnlink(id);break;case 'unlink-preview':openUnlink(b.dataset.event,id);break;case 'unlink-confirm':confirmUnlink();break;case 'detail':openOrderDetail(id);break;case 'detail-back':go('orders');window.scrollTo(0,detailReturnScroll);break;case 'detail-page-tab':detailTab=b.dataset.tab;renderOrderDetail();setPrd();break;case 'detail-note-tab':detailNoteTab=b.dataset.tab;renderOrderDetail();break;case 'detail-add-note':addDetailNote();break;case 'detail-return-records':showReturnRecords();break;case 'detail-customer-orders':detailCustomerOrders(b.dataset.status);break;case 'history':case 'relation-history':historyModal(id);break;case 'query-products':productFilter={};$$('#page [data-filter]').forEach(x=>productFilter[x.dataset.filter]=x.value.trim());renderProducts();$$('#page [data-filter]').forEach(x=>{if(productFilter[x.dataset.filter])x.value=productFilter[x.dataset.filter]});toast('查询完成');break;case 'reset-products':productFilter={};renderProducts();break;case 'product-tab':case 'product-type':b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));toast('样例商品同时适用于当前分类');break;case 'create':selectedProduct=id;draft={};go('create');break;case 'back-products':go('products');break;case 'generate':generate(b.dataset.kind);break;case 'copy-checkout':void copyCheckoutLink();break;case 'consume':void consume();break;case 'to-orders':closeModal();try{history.replaceState(null,'',orderListURL(id))}catch{}orderFilter={'订单编号':id};activeTab='全部';pageNo=1;go('orders');window.scrollTo(0,0);break;case 'bill':captureDraft();modal={type:'bill'};showModal('查看账单',`<p>模拟计划：${draft.bill==='一次性付清'?'1期 × 总租金 ￥'+money(+draft.rent*+draft.qty*12):'12期 × 月租金 ￥'+money(+draft.rent*+draft.qty)}</p><p>总租金 ￥${money(+draft.rent*+draft.qty*12)}。首期日期 ${esc(draft.start)}，正式账单仍按现有账单引擎生成。</p>`,'','info',false);break;case 'commission-query':captureCommissionFilters();if(commissionFilter.joinStart&&commissionFilter.joinEnd&&commissionFilter.joinStart>commissionFilter.joinEnd){toast('入职开始日期不能晚于结束日期');break}renderCommission();break;case 'commission-reset':commissionMonth='2026-12';commissionFilter={};commissionTab='全部';renderCommission();break;case 'commission-status-tab':commissionTab=b.dataset.tab;renderCommission();break;case 'commission-export-summary':exportCommissionSummary();break;case 'commission-detail':openCommission();break;case 'commission-adjustment':openCommission(adjustmentTab);break;case 'commission-export':openCommission('提成明细');exportDetail();break;case 'detail-tab':modal.tab=b.dataset.tab;$$('#commissionTabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab===modal.tab));renderCommissionRows();$('#overlay .modal-context-prd .prd-content').innerHTML=modalPrd('commission');break;case 'export-current-detail':exportDetail();break;}});
 document.addEventListener('input',e=>{if(e.target.id==='detailNote')$('#detailNoteCount').textContent=e.target.value.length});
@@ -2905,8 +2934,8 @@ try{const w=+localStorage.getItem('mei-crm-prd-width');if(w>=280)widthSet(w)}cat
 $('#resizer').onpointerdown=e=>{e.preventDefault();const s=e.clientX,w=$('.prototype-prd').getBoundingClientRect().width;$('#resizer').setPointerCapture(e.pointerId);$('#resizer').onpointermove=x=>widthSet(w+s-x.clientX);$('#resizer').onpointerup=()=>{$('#resizer').onpointermove=null}};
 $('#resizer').onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home'].includes(e.key)){e.preventDefault();widthSet(e.key==='Home'?350:+$('#resizer').getAttribute('aria-valuenow')+(e.key==='ArrowLeft'?20:-20))}};
 $('#ratioReset').onclick=$('#resizer').ondblclick=()=>widthSet(350);
-$('#resetDemo').onclick=()=>{modal={type:'reset'};showModal('重置本地模拟数据','<p>恢复15笔初始模拟订单和4条关联记录。本机浏览器中本原型新增的模拟订单、关系和历史将被清空。</p>',btn('确认重置','do-reset','','primary'),'info',false)};
-document.addEventListener('click',e=>{if(e.target.closest('[data-act="do-reset"]')){db=initial();ensureMerchantScopeExample();ensureAdjustmentExample();ensureAwaitingReceiptExample();ensureOriginalOrderExample();ensureRelationAudit();persist();draft={};orderFilter={};pageNo=1;closeModal();go('orders');toast('已恢复初始模拟数据')}});
+$('#resetDemo').onclick=()=>{modal={type:'reset'};showModal('重置本地模拟数据','<p>恢复16笔初始模拟订单和5条关联记录。本机浏览器中本原型新增的模拟订单、关系和历史将被清空。</p>',btn('确认重置','do-reset','','primary'),'info',false)};
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="do-reset"]')){db=initial();ensureMerchantScopeExample();ensureAdjustmentExample();ensureAwaitingReceiptExample();ensureOriginalOrderExample();ensureGroupAdjustmentExample();ensureRelationAudit();persist();draft={};orderFilter={};pageNo=1;closeModal();go('orders');toast('已恢复初始模拟数据')}});
 function ensureAwaitingReceiptExample() {
   const id='O261202CASE0002';
   if (get(id)) return;
@@ -2983,7 +3012,27 @@ function ensureOriginalOrderExample(){
   );
 }
 
-ensureMerchantScopeExample();ensureAdjustmentExample();ensureAwaitingReceiptExample();ensureOriginalOrderExample();ensureRelationAudit();persist();const openedOrderId=new URL(location.href).searchParams.get('orderId');if(openedOrderId)orderFilter={'订单编号':openedOrderId};go('orders');
+function ensureGroupAdjustmentExample(){
+  const id='O261202ADJ0006',reference=get('O261202ADJ0005');
+  if(get(id)||!reference)return;
+  const original=originalOrder(reference);
+  if(original?.id!=='O261125ADJ0003')return;
+  const linkedAt='2026-12-02 13:30:00',firstPaymentAt='2026-12-02 10:25:00';
+  const order={
+    ...reference,id,created:'2026-12-02 10:20:00',customer:'追加新单示例',phone:'138****0124',
+    total:3000,paid:300,status:'待收货',settled:false,orderSettled:false,associationGroup:groupKey(original),
+    parent:original.id,selectedOrderIds:[original.id],reason:'同一租赁业务追加承接订单',linkedAt,
+    receipt:[{id:'PAY-GROUP-ADJ-06',at:firstPaymentAt,amount:300}],
+    detail:{promotionChannel:'线下推广',firstPaymentAt},
+    adjustment:{referrer:'示例推荐人乙',firstPayment:{at:firstPaymentAt,success:true},shippedAt:'2026-12-02 12:00:00'}
+  };
+  const affectedIds=[...groupMembers(original).map(o=>o.id),id];
+  db.orders.push(order);
+  db.history.unshift({id:'REL-DEMO-GROUP',event:'关联订单',order:id,parent:original.id,selectedIds:[original.id],
+    affectedIds,at:linkedAt,actor:'销售甲',reason:order.reason});
+}
+
+ensureMerchantScopeExample();ensureAdjustmentExample();ensureAwaitingReceiptExample();ensureOriginalOrderExample();ensureGroupAdjustmentExample();ensureRelationAudit();persist();const openedOrderId=new URL(location.href).searchParams.get('orderId');if(openedOrderId)orderFilter={'订单编号':openedOrderId};go('orders');
 window.addEventListener('storage', event => {
   if (event.key === STORE && event.newValue) {
     try { db = latestCheckoutData(); } catch {}
