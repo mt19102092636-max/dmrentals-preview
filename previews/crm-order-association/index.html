@@ -2402,8 +2402,8 @@ const isAssociationEvent=h=>['关联订单','创建时关联'].includes(h.event)
 const eventSourceIds=h=>(h.selectedIds||[h.parent]).filter(Boolean);
 const eventAffectedIds=h=>h.affectedIds||[h.order,...eventSourceIds(h)];
 function ensureRelationAudit(){db.relationSeq=Number(db.relationSeq)||0;for(const h of [...db.history].reverse()){if(!h.auditSeq)h.auditSeq=++db.relationSeq;else db.relationSeq=Math.max(db.relationSeq,h.auditSeq);if(!h.id)h.id='REL-'+String(h.auditSeq).padStart(6,'0')}if(!db.baseRelations){const covered=new Set(db.history.filter(isAssociationEvent).map(h=>h.order));db.baseRelations=db.orders.filter(o=>o.parent&&!covered.has(o.id)).map(o=>[o.id,o.parent])}}
-function relationComponents(events){
-  const parents=new Map(db.orders.map(order=>[order.id,order.id]));
+function relationComponents(events,data=db){
+  const parents=new Map(data.orders.map(order=>[order.id,order.id]));
   const find=id=>{
     let root=id;
     while(parents.get(root)!==root)root=parents.get(root);
@@ -2417,10 +2417,10 @@ function relationComponents(events){
   const join=(a,b)=>{
     if(parents.has(a)&&parents.has(b))parents.set(find(b),find(a));
   };
-  for(const [a,b] of db.baseRelations||[])join(a,b);
+  for(const [a,b] of data.baseRelations||[])join(a,b);
   for(const event of events)for(const id of eventSourceIds(event))join(event.order,id);
   const components=new Map();
-  for(const order of db.orders){
+  for(const order of data.orders){
     const root=find(order.id);
     if(!components.has(root))components.set(root,[]);
     components.get(root).push(order);
@@ -2446,6 +2446,14 @@ function unlinkFingerprint(event,plan){
     groups:plan.groups.map(members=>members.map(order=>[order.id,order.created]))
   });
 }
+function refreshOrderRelation(order,data){
+  const last=data.history.filter(event=>isAssociationEvent(event)&&!event.cancelled&&event.order===order.id)
+    .sort((a,b)=>b.auditSeq-a.auditSeq)[0];
+  const base=(data.baseRelations||[]).find(pair=>pair[0]===order.id);
+  const selectedOrderIds=last?eventSourceIds(last):[];
+  Object.assign(order,{parent:selectedOrderIds[0]||base?.[1]||null,selectedOrderIds,
+    reason:last?.reason||'',linkedAt:last?.at||'',operator:last?.actor||''});
+}
 function cancelRelationOperation(event,plan){
   if(event?.cancelled)return;
   const blocked=cancellationBlockReason(event);
@@ -2455,12 +2463,7 @@ function cancelRelationOperation(event,plan){
   event.cancelledAt=at;
   event.cancelledBy='销售甲';
   for(const order of db.orders)order.associationGroup='GROUP-'+plan.groupsByOrder.get(order.id);
-  for(const order of plan.affectedOrders){
-    const last=db.history.filter(h=>isAssociationEvent(h)&&!h.cancelled&&h.order===order.id).sort((a,b)=>b.auditSeq-a.auditSeq)[0];
-    const base=(db.baseRelations||[]).find(pair=>pair[0]===order.id);
-    Object.assign(order,{parent:last?eventSourceIds(last)[0]:base?.[1]||null,selectedOrderIds:last?eventSourceIds(last):[],
-      reason:last?.reason||'',linkedAt:last?.at||'',operator:last?.actor||''});
-  }
+  for(const order of plan.affectedOrders)refreshOrderRelation(order,db);
   const affectedIds=plan.affectedOrders.map(order=>order.id);
   db.history.unshift({id:'REL-'+String(++db.relationSeq).padStart(6,'0'),auditSeq:db.relationSeq,event:'取消关联',order:event.order,
     selectedIds:eventSourceIds(event),affectedIds,cancelledEventId:event.id,at,actor:'销售甲',
@@ -2526,7 +2529,7 @@ function persist(){try{localStorage.setItem(STORE,JSON.stringify(db))}catch{toas
 function toast(t){clearTimeout(toastTimer);$('#toast').textContent=t;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,3200)}
 const section=(title,body,open=true)=>`<details ${open?'open':''}><summary>${title}</summary>${body}</details>`,fields=arr=>'<dl>'+arr.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')+'</dl>';
 function prdFor(v){
- if(v==='finance')return section('销售提成与调整订单',`<p>列表沿用运营后台财务管理的筛选、员工提成表和行内操作。从「调整订单」按结果日期选月查询，打开新增、关联确认或查看明细。</p><p>${key('预览和明细共用现有六张表')}，依次为源订单、目标订单、补账账单、调整提成账单、调整GMV账单和调整返扣账单。</p>`)+section('关联订单确认',`<p>入口为运营后台 → 财务管理 → 销售提成列表 → 调整订单。在“新增调整订单”右侧打开 ${key('关联订单确认')}，按结算月核对待处理关联组。</p><p>CRM 保存关联后，可在此查看系统试算和校验结果。财务可直接确认差额，也可填写调整金额及原因后确认。确认后模拟业绩按财务确认金额更新。</p>`)+section('业绩更新',`<p>按结算月和原订单保存确认记录。调整金额可为正、负或零。同一组后续确认以最新金额为准，操作记录保留金额、确认人和确认时间。</p><p>已确认后关联变化时标为待复核。在再次确认前，业绩使用上次确认结果。撤销后的组可确认归零，订单恢复普通统计口径。</p>`);
+ if(v==='finance')return section('销售提成与调整订单',`<p>列表沿用运营后台财务管理的筛选、员工提成表和行内操作。从「调整订单」按结果日期选月查询，打开新增、关联确认或查看明细。</p><p>${key('预览和明细共用现有六张表')}，依次为源订单、目标订单、补账账单、调整提成账单、调整GMV账单和调整返扣账单。</p>`)+section('关联订单确认',`<p>入口为运营后台 → 财务管理 → 销售提成列表 → 调整订单。在“新增调整订单”右侧打开 ${key('关联订单确认')}，按结算月核对待处理关联组。</p><p>CRM 保存关联后，可在此查看系统试算和校验结果。财务可直接确认，也可在「手动更改」修改差额和调整关联订单。勾选加入订单、取消勾选移出订单，系统按创建时间确定唯一原订单并重新试算。两次确认后同步 CRM 关联、更新所选月模拟业绩并留存变更记录。</p>`)+section('业绩更新',`<p>按结算月和原订单保存确认记录。调整金额可为正、负或零。同一组后续确认以最新金额为准，操作记录保留金额、确认人和确认时间。</p><p>已确认后关联变化时标为待复核。在再次确认前，业绩使用上次确认结果。撤销后的组可确认归零，订单恢复普通统计口径。</p>`);
  if(v==='detail'){if(detailTab==='风控报告')return section('现有风控报告',`<p>保留免责声明、隐私提示、综合风险等级、基础信息和产品风控结论。本地展示当前订单已有脱敏信息，报告未接入时显示“暂无风控数据”。关联不复制其他订单报告，不修改本单风险等级或认证结果。</p>`);if(detailTab==='操作日志/备注')return section('现有操作日志/备注',`<p>保留备注内容（最多200字）、附件、添加备注和运营备注/商户备注页签。当前范围下添加备注，去首尾空格后必填；成功后清空输入并按时间倒序追加。本地仅保存附件名称，不上传文件。</p><p>关联和取消关联事件归入当前订单的运营记录，可与列表“操作记录”查询同一事件。关闭弹窗或切换页签不建立关联；备注与关联原因分开保存。</p>`);return section('订单详情原有内容',`<p>“查看详情”进入${key('完整订单详情页面')}，保留订单信息、风控报告、操作日志/备注三个页签，以及基本信息、商品信息、订单金额、账单信息、逾期信息、发货及商户退回信息、取消信息。原字段与账单15列表头保留；样例取当前订单数据，缺失值显示“—”，账单无记录显示“暂无数据”。</p><p>基本信息里原有“关联订单”是该客户的下单次数、在途订单、履约完结订单统计，${key('与本次订单关联组分开保留')}；不因新增关系替换它。返回订单列表保留原查询条件、页码和位置。</p>`)+section('新增：订单关联信息',`<p>放在基本信息之后、商品信息之前；只在区域标题标一次“本次新增”。原详情其他区域不整体标新。关联保存分组和本次原订单。合同、认证、账单、押金、风控和实际收款各归原订单。</p>${fields([
  ['关联状态','按当前组成员数量判断：多于一笔为已关联，独立为未关联。与审核、履约、付款状态无关。'],['关联订单','同组其他订单笔数，不含当前订单；未关联显示“—”。“查看关联”展示完整组及取消操作记录。'],['原订单','当前关联组里创建时间最早的一笔，时间相同按订单号升序，未关联显示“—”。'],['关联原因 / 操作人 / 时间','当前订单主动关联事件的原因及操作身份、北京时间；没有主动事件时为“—”，不借用其他成员原因。']
  ])}`)+section('关联与取消',`<p>发起条件与订单列表一致。未关联且处于待收货或后续支持的履约状态时显示“关联订单”；已关联显示“取消关联”。候选仅同一商家，不限商品或平台，已完结未结算可选；完整过滤规则随选择弹窗展示。</p><p>成功关联或取消后立即刷新本详情的状态、数量及操作入口。查看关联和操作记录关闭后仍停留本详情；返回列表时同步最新关系，原筛选和分页保留。</p>`)}
@@ -2617,7 +2620,12 @@ function modalPrd(type){
    ['调整账单','提成、GMV、返扣分别显示现有字段。无记录显示“暂无数据”，缺失字段显示“—”。']
  ]));
  if(type==='finance-manual'||type==='finance-manual-pick')return section('手工调单',`<p>归属人沿用当前销售。原订单单选、新订单多选，选择弹窗按订单编号查询。下一步校验所有订单，预览按新订单应计 GMV 合计减去原订单已计 GMV。确认新增后写入模拟调整记录。</p>`);
- if(type==='finance-queue'||type==='finance-review')return section('财务复核',`<p>按月查看原单、符合条件的新单、系统试算和已确认金额。待确认时可按系统金额确认，或手动更改 GMV 差额并填写原因。</p><p>关系变化时标记“待复核”。取消全部关联后可确认归零。每次确认记录操作人、前后金额及时间。原型在浏览器中演示，实际提成入账规则待确认。</p>`);
+ if(['finance-relation-edit','finance-relation-preview','finance-relation-final'].includes(type))return section('调整关联订单',fields([
+   ['选择订单','可加入或移出订单，也可换原订单。选择结果至少两笔才形成关联组，组内创建最早的一笔为唯一原订单。新增订单须为线下推广，且商家和推荐人一致。'],
+   ['确认与试算','填写调整原因，先核对变更前后明细，再最终确认。保留手动设定 GMV 差额的能力。调整后如无符合本期条件的新单，确认差额归零。'],
+   ['生效与留痕','最终确认同时写入 CRM 关联、所选月份的业绩和操作记录。其他月份既有确认金额继续使用原确认值，变更涉及的业绩需在对应月份复核。']
+ ]));
+ if(type==='finance-queue'||type==='finance-review')return section('财务复核',`<p>按月查看原单、符合条件的新单、系统试算和已确认金额。「手动更改」可修改 GMV 差额，也可打开「调整关联订单」。</p><p>CRM 关系变化后标记“待复核”。每次确认记录操作人、时间、原因及前后差额，财务调整关系时同时记录前后订单。</p>`);
  if(type==='unlink')return section('两次确认', fields([
   ['1. 核对明细','显示关联记录、发起订单、当时所选订单及取消后的分组。点击“确认明细，下一步”进入最终确认。'],
   ['2. 最终确认','再次显示记录和分组。点击“确认取消关联”后生效。关闭任一步可退出。']
@@ -2971,40 +2979,40 @@ function evaluateAdjustment(source, successor, month) {
   return {status, rules};
 }
 
-function adjustmentRows(month){
-  const events=db.history.filter(event=>isAssociationEvent(event)&&!event.cancelled&&event.at?.slice(0,7)<=month);
-  const rows=[];
-  for(const members of relationComponents(events)){
-    if(members.length<2)continue;
-    const [original,...newOrders]=members;
-    const counted=original.adjustment?.countedGMV;
-    const originalCents=Number.isFinite(counted)?toCents(counted):null;
-    const reviews=newOrders.map(order=>{
-      const review=evaluateAdjustment(original,order,month);
-      const locked=review.status==='符合前置条件'&&order.settled;
-      return {order,rules:review.rules,status:locked?'GMV已锁定':review.status,cents:toCents(eligibleGmv(order))};
-    });
-    const eligible=reviews.filter(item=>item.status==='符合前置条件');
-    const newCents=eligible.length?eligible.reduce((sum,item)=>sum+item.cents,0):null;
-    const canCalculate=originalCents!==null&&newCents!==null;
-    let status,reason='';
-    if(canCalculate){
-      status='已试算';
-      reason='计入 '+eligible.length+' 笔新单，共 '+reviews.length+' 笔组内新单。';
-    }else if(reviews.every(item=>item.status==='无需调单')){
-      status='无需调单';
-      reason='原订单在本期下单且本期完结。';
-    }else if(eligible.length||reviews.some(item=>item.status==='待补充资料')){
-      status='待补充资料';
-      reason='须具备原单历史已计GMV与新单校验资料。';
-    }else{
-      status='暂无可调新单';
-      reason='展开查看每笔新单的校验结果。';
-    }
-    rows.push({original,reviews,eligible,originalCents,newCents,
-      deltaCents:canCalculate?newCents-originalCents:null,status,reason});
+function adjustmentProposal(members,month){
+  const [original,...newOrders]=members;
+  const counted=original.adjustment?.countedGMV;
+  const originalCents=Number.isFinite(counted)?toCents(counted):null;
+  const reviews=newOrders.map(order=>{
+    const review=evaluateAdjustment(original,order,month);
+    const locked=review.status==='符合前置条件'&&order.settled;
+    return {order,rules:review.rules,status:locked?'GMV已锁定':review.status,cents:toCents(eligibleGmv(order))};
+  });
+  const eligible=reviews.filter(item=>item.status==='符合前置条件');
+  const newCents=eligible.length?eligible.reduce((sum,item)=>sum+item.cents,0):null;
+  const canCalculate=originalCents!==null&&newCents!==null;
+  let status,reason='';
+  if(canCalculate){
+    status='已试算';
+    reason='计入 '+eligible.length+' 笔新单，共 '+reviews.length+' 笔组内新单。';
+  }else if(reviews.every(item=>item.status==='无需调单')){
+    status='无需调单';
+    reason='原订单在本期下单且本期完结。';
+  }else if(eligible.length||reviews.some(item=>item.status==='待补充资料')){
+    status='待补充资料';
+    reason='须具备原单历史已计GMV与新单校验资料。';
+  }else{
+    status='暂无可调新单';
+    reason='展开查看每笔新单的校验结果。';
   }
-  return rows.sort((a,b)=>Number(b.deltaCents!==null)-Number(a.deltaCents!==null)||compareOrders(b.original,a.original));
+  return {original,reviews,eligible,originalCents,newCents,
+    deltaCents:canCalculate?newCents-originalCents:null,status,reason};
+}
+function adjustmentRows(month){
+  const events=db.history.filter(event=>isAssociationEvent(event)&&!event.cancelled&&
+    (event.effectiveMonth||event.at?.slice(0,7))<=month);
+  return relationComponents(events).filter(members=>members.length>1).map(members=>adjustmentProposal(members,month))
+    .sort((a,b)=>Number(b.deltaCents!==null)-Number(a.deltaCents!==null)||compareOrders(b.original,a.original));
 }
 
 const financeRecords=month=>(db.financeReviews||[]).filter(record=>record.month===month);
@@ -3283,6 +3291,208 @@ function openFinanceAdjustments(month=commissionMonth){
     btn('关闭','close','','primary'),'finance-adjustments',null);
 }
 
+function editableFinanceMembers(row){
+  const order=get(row?.id);
+  if(!order||!row.proposal||originalOrder(order)?.id!==order.id)return [];
+  const members=groupMembers(order).sort(compareOrders);
+  const reviewed=new Set([row.id,...row.proposal.reviews.map(item=>item.order.id)]);
+  return members.length===reviewed.size&&members.every(member=>reviewed.has(member.id))?members:[];
+}
+
+function financeRelationBaseline(row,members){
+  const ids=members.map(order=>order.id);
+  const events=db.history.filter(event=>isAssociationEvent(event)&&!event.cancelled&&ids.includes(event.order));
+  return JSON.stringify([ids,events.map(event=>[event.id,eventSourceIds(event)]),reviewFingerprint(row)]);
+}
+
+function financeRelationCandidates(draft){
+  const source=get(draft.originalId);
+  return db.orders.filter(order=>draft.beforeIds.includes(order.id)||(
+    groupMembers(order).length===1&&order.merchant===source.merchant&&
+    associationStages.includes(order.status)&&promotionChannel(order)==='线下推广'&&sameReferrer(source,order)===true&&
+    order.created&&order.created.slice(0,7)<=draft.month
+  )).sort(compareOrders);
+}
+
+function openFinanceRelationEditor(){
+  if(view!=='finance'||!modal?.manual)return;
+  const {month,originalId}=modal;
+  const row=financeQueueRows(month).find(item=>item.id===originalId);
+  const members=editableFinanceMembers(row);
+  if(!members.length)return error('该关联组已变化，请返回列表重新核对');
+  const beforeIds=members.map(order=>order.id);
+  modal={type:'finance-relation-edit',month,originalId,beforeIds,selected:new Set(beforeIds),query:'',
+    baseline:financeRelationBaseline(row,members),reason:$('#financeReason')?.value.trim()||'',amountText:''};
+  renderFinanceRelationEditor();
+}
+
+function renderFinanceRelationEditor(){
+  const draft=modal;
+  const rows=financeRelationCandidates(draft).filter(order=>order.id.toUpperCase().includes(draft.query))
+    .map(order=>[
+      `<input type="checkbox" name="finance-relation-member" aria-label="关联订单 ${esc(order.id)}" value="${esc(order.id)}" ${draft.selected.has(order.id)?'checked':''}>`,
+      esc(order.id),financeCell(order.created),financeCell(order.status),financeCell(referrerLabel(order)),
+      order.id===draft.originalId?'当前原订单':draft.beforeIds.includes(order.id)?'当前关联订单':'未关联'
+    ]);
+  showModal('调整关联订单',
+    `<div class="searchbar"><label for="financeRelationQuery">订单编号</label><input id="financeRelationQuery" value="${esc(draft.query)}" placeholder="请输入订单编号">
+      ${btn('查询','finance-relation-query','','primary')}${btn('重置','finance-relation-reset')}</div>
+      ${financeTable(['保留或加入','订单号','创建时间','订单状态','推荐人','调整前'],rows)}
+      <p class="notice" id="financeRelationSelection" aria-live="polite"></p>
+      <div class="finance-review-fields"><label>调整原因<textarea id="financeRelationReason" rows="3" maxlength="200" placeholder="填写关联关系调整原因">${esc(draft.reason)}</textarea></label></div>`,
+    btn('返回手动更改','finance-relation-exit')+btn('核对调整明细','finance-relation-preview','','primary'),'finance-relation-edit',null);
+  renderFinanceRelationSelection();
+}
+
+function renderFinanceRelationSelection(){
+  const selected=[...modal.selected].map(get).filter(Boolean).sort(compareOrders);
+  $('#financeRelationSelection').textContent=selected.length>1
+    ?'已选 '+selected.length+' 笔 · 调整后的原订单 '+selected[0].id+'（创建最早）'
+    :'已选 '+selected.length+' 笔 · 确认后该组解除关联';
+}
+
+function financeRelationPlan(draft){
+  const row=financeQueueRows(draft.month).find(item=>item.id===draft.originalId);
+  const members=editableFinanceMembers(row);
+  if(!members.length||financeRelationBaseline(row,members)!==draft.baseline)return {error:'该关联组或确认记录已变更，请返回重新核对'};
+  const selected=[...draft.selected].map(get);
+  if(selected.some(order=>!order))return {error:'所选订单已变化，请重新选择'};
+  selected.sort(compareOrders);
+  const afterIds=selected.length>1?selected.map(order=>order.id):[];
+  const removed=draft.beforeIds.filter(id=>!afterIds.includes(id));
+  const added=afterIds.filter(id=>!draft.beforeIds.includes(id));
+  if(!removed.length&&!added.length)return {error:'请勾选要加入的订单，或取消勾选要移出的订单'};
+  const candidateIds=new Set(financeRelationCandidates(draft).map(order=>order.id));
+  if(added.some(id=>!candidateIds.has(id)))return {error:'新增订单已关联其他组或资格发生变化，请重新选择'};
+  const original=afterIds.length?selected[0]:null;
+  if(original&&(added.length||original.id!==draft.originalId)){
+    if(!original.created||!isCompletedOrder(original)||isOrderSettled(original))
+      return {error:'创建最早的订单 '+original.id+' 须已完结且未完成订单结算'};
+    const checkedOrders=original.id===draft.originalId?selected.filter(order=>added.includes(order.id)):selected.slice(1);
+    if(promotionChannel(original)!=='线下推广'||checkedOrders.some(order=>
+      promotionChannel(order)!=='线下推广'||sameReferrer(original,order)!==true||
+      order.merchant!==original.merchant))
+      return {error:'原订单与参与变更的关联订单须为线下推广，且推荐人和商家一致'};
+  }
+  const proposal=original?adjustmentProposal(selected,draft.month):null;
+  const scope=financeScope(proposal);
+  const originalId=original?.id||draft.originalId;
+  const conflict=bookedFinanceRecords(draft.month).find(record=>
+    (record.id||record.originalId!==draft.originalId)&&
+    ((!record.id&&record.originalId===originalId)||record.orderIds.some(id=>scope.orderIds.includes(id))));
+  if(conflict)return {error:'原订单 '+conflict.originalId+' 已有冲突的财务记录，请先核对该记录'};
+  return {row,originalId,afterIds,removed,added,scope,suggested:proposal?.deltaCents??0};
+}
+
+function financeRelationComparison(draft,plan){
+  return financeTable(['项目','调整前','调整后'],[
+    ['原订单',esc(draft.originalId),plan.afterIds.length?esc(plan.originalId):'—'],
+    ['关联组内订单',draft.beforeIds.map(esc).join('<br>'),plan.afterIds.map(esc).join('<br>')||'—'],
+    ['本期试算新订单',plan.row.scope.orderIds.map(esc).join('<br>')||'—',plan.scope.orderIds.map(esc).join('<br>')||'—'],
+    ['系统试算 GMV 差额（元）',signedCents(plan.row.suggested),signedCents(plan.suggested)],
+    ['已确认 GMV 差额（元）',signedCents(plan.row.posted?.amountCents??null),'待本次确认']
+  ]);
+}
+
+function openFinanceRelationPreview(fromEditor=true){
+  const draft=modal;
+  if(fromEditor)draft.reason=$('#financeRelationReason').value.trim();
+  if(!draft.reason||draft.reason.length>200)return error('请填写1～200字的调整原因');
+  const plan=financeRelationPlan(draft);
+  if(plan.error)return error(plan.error);
+  const fingerprint=financeRelationPlanFingerprint(plan);
+  modal={...draft,type:'finance-relation-preview',planFingerprint:fingerprint};
+  const input=plan.scope.orderIds.length?`<label>确认 GMV 差额（元）<input id="financeRelationAmount" inputmode="decimal"
+    value="${esc(draft.amountText||displayCents(plan.suggested))}"></label>`:'<p>调整后暂无符合本期调单条件的新单，确认差额为 0.00 元。</p>';
+  showModal('核对关联订单调整',
+    financeRelationComparison(draft,plan)+`<div class="finance-review-fields">${input}<p>调整原因　${esc(draft.reason)}</p></div>`+
+    (plan.removed.length?`<p class="notice">移出订单　${plan.removed.map(esc).join('、')}</p>`:'')+
+    (plan.afterIds.length?financeDetailTables(settlementSnapshot(plan.originalId,plan.scope.orderIds),plan.suggested,draft.month,null,'关联调单预览'):''),
+    btn('返回选单','finance-relation-back')+btn('确认明细，下一步','finance-relation-final','','primary'),'finance-relation-preview',null);
+}
+
+const financeRelationPlanFingerprint=plan=>JSON.stringify([plan.originalId,plan.afterIds,plan.scope.key,plan.suggested]);
+function openFinanceRelationFinal(){
+  const draft=modal;
+  const plan=financeRelationPlan(draft);
+  if(plan.error)return error(plan.error);
+  if(financeRelationPlanFingerprint(plan)!==draft.planFingerprint)return error('试算已变更，请返回重新核对');
+  const amountText=$('#financeRelationAmount')?.value.trim()||'';
+  const amount=plan.scope.orderIds.length?parseFinanceAmount(amountText):0;
+  if(!Number.isSafeInteger(amount))return error('请输入有效的 GMV 差额，最多两位小数');
+  modal={...draft,type:'finance-relation-final',amount,amountText};
+  showModal('确认调整关联订单',financeRelationComparison(draft,plan)+
+    `<p class="notice">确认后同步更新 CRM 订单关联，并按 ${signedCents(amount)} 元更新 ${esc(draft.month)} 模拟业绩。</p>
+    <p>调整原因　${esc(draft.reason)}</p>`,
+    btn('返回核对','finance-relation-back-preview')+btn('确认调整并计入业绩','finance-relation-save','','primary'),'finance-relation-final',null);
+}
+
+function applyFinanceRelations(data,draft,plan,at,actor){
+  const detached=new Set(plan.removed);
+  const affectedIds=[...new Set([...draft.beforeIds,...plan.afterIds])];
+  const touchesRemoved=(order,links)=>detached.has(order)||links.some(id=>detached.has(id));
+  data.history=data.history.map(event=>isAssociationEvent(event)&&!event.cancelled&&touchesRemoved(event.order,eventSourceIds(event))
+    ?{...event,cancelled:true,cancelledAt:at,cancelledBy:actor}:event);
+  data.baseRelations=(data.baseRelations||[]).filter(([order,parent])=>!touchesRemoved(order,[parent]));
+  const append=event=>{
+    const auditSeq=++data.relationSeq;
+    data.history.unshift({id:'REL-'+String(auditSeq).padStart(6,'0'),auditSeq,at,actor,reason:draft.reason,...event});
+  };
+  const groups=relationComponents(data.history.filter(event=>isAssociationEvent(event)&&!event.cancelled&&
+    (event.effectiveMonth||event.at?.slice(0,7))<=draft.month),data);
+  const existingGroups=new Map(groups.flatMap(group=>group.map(order=>[order.id,group[0].id])));
+  const connected=new Set([existingGroups.get(plan.originalId)]);
+  for(const id of plan.afterIds.slice(1)){
+    const existing=existingGroups.get(id);
+    if(connected.has(existing))continue;
+    connected.add(existing);
+    append({event:'关联订单',order:id,parent:plan.originalId,selectedIds:[plan.originalId],affectedIds,
+      effectiveMonth:draft.month});
+  }
+  append({event:'财务调整关联订单',order:plan.originalId,affectedIds,
+    content:`财务调整关联订单。调整前 ${draft.beforeIds.join('、')}。调整后 ${plan.afterIds.join('、')||'解除关联'}。原因 ${draft.reason}。`});
+  const newGroups=new Map(relationComponents(data.history.filter(event=>isAssociationEvent(event)&&!event.cancelled),data)
+    .flatMap(group=>group.map(order=>[order.id,group[0].id])));
+  for(const order of data.orders){
+    if(!affectedIds.includes(order.id))continue;
+    order.associationGroup='GROUP-'+newGroups.get(order.id);
+    refreshOrderRelation(order,data);
+  }
+}
+
+async function confirmFinanceRelation(){
+  if(view!=='finance'||modal?.type!=='finance-relation-final')return;
+  const draft=modal;
+  const save=()=>{
+    if(modal!==draft||view!=='finance')return;
+    db=latestCheckoutData();
+    const plan=financeRelationPlan(draft);
+    if(plan.error)return error(plan.error);
+    if(financeRelationPlanFingerprint(plan)!==draft.planFingerprint)return error('试算已变更，请返回重新核对');
+    const {month,reason,amount:amountCents}=draft;
+    const {row,originalId,afterIds,scope,suggested}=plan;
+    const {orderIds,key:scopeKey}=scope;
+    const at=now(),actor='财务甲';
+    const version={at,actor,before:row.posted?.amountCents??null,amountCents,reason,orderIds,suggestedCents:suggested,
+      relationBefore:draft.beforeIds,relationAfter:afterIds};
+    const next={...db,orders:db.orders.map(order=>({...order}))};
+    applyFinanceRelations(next,draft,plan,at,actor);
+    const record={month,originalId,scopeKey,orderIds,amountCents,at,actor,snapshot:settlementSnapshot(originalId,orderIds),
+      versions:[...(row.posted?.versions||[]),version]};
+    next.financeReviews=[...(db.financeReviews||[]).filter(item=>item.month!==month||item.originalId!==draft.originalId),record];
+    localStorage.setItem(STORE,JSON.stringify(next));
+    db=next;
+    renderCommission();
+    openFinanceQueue(month);
+    toast('已更新 CRM 关联订单和模拟业绩');
+  };
+  try{
+    if(navigator.locks)await navigator.locks.request(STORE+'-finance',save);else save();
+  }catch{
+    if(modal===draft)error('关联订单调整保存失败，请重试');
+  }
+}
+
 function openFinanceQueue(month){
   if(view!=='finance')return;
   modal={type:'finance-queue',month};
@@ -3297,7 +3507,7 @@ function openFinanceQueue(month){
       const orderIds=row.scope.orderIds;
       return `<tr><td>${esc(row.id)}</td><td>${orderIds.map(esc).join('<br>')||'—'}</td><td>${signedCents(row.suggested)}</td>
         <td>${signedCents(row.posted?.amountCents??null)}</td><td>${row.status}</td><td>
-        ${btn(action,'finance-review-confirm',attrs,'link')}${row.suggested!==null&&row.scope.orderIds.length?`<br>${btn('手动更改','finance-review-edit',attrs,'link')}`:''}</td></tr>`;
+        ${btn(action,'finance-review-confirm',attrs,'link')}${editableFinanceMembers(row).length||row.suggested!==null&&row.scope.orderIds.length?`<br>${btn('手动更改','finance-review-edit',attrs,'link')}`:''}</td></tr>`;
     }).join('')||'<tr><td colspan="6" class="empty">本期暂无关联订单</td></tr>'}</tbody></table></div>`,
     btn('返回调整订单','finance-return-adjustments'),'finance-queue');
 }
@@ -3312,35 +3522,39 @@ function openFinanceReview(originalId,manual){
   if(!row)return error('未找到该关联组，请返回刷新');
   const {scope,posted,proposal,status,suggested}=row;
   const canConfirm=manual?suggested!==null&&scope.orderIds.length>0:status==='待财务确认'||status==='待复核';
-  if(manual&&!canConfirm)return error('当前分组可按系统结果处理');
+  const canEditRelation=manual&&editableFinanceMembers(row).length>0;
+  if(manual&&!canConfirm&&!canEditRelation)return error('该关联组已变更，请返回列表重新核对');
   modal={type:'finance-review',month,originalId,manual,fingerprint:reviewFingerprint(row)};
   const amounts=`<dl class="kv"><dt>结算月份 / 销售</dt><dd>${esc(month)} / 销售甲</dd><dt>原订单</dt><dd>${esc(originalId)}</dd>
     <dt>本次计入的新单</dt><dd>${esc(scope.orderIds.join('、')||'—')}</dd>
     <dt>系统差额</dt><dd>${signedCents(suggested)} 元</dd><dt>上次确认差额</dt><dd>${signedCents(posted?.amountCents??null)} 元</dd></dl>`;
   const qualification=proposal?.reviews?.length?`<details><summary>查看组内新单校验</summary>
     <ul>${proposal.reviews.map(item=>`<li>${esc(item.order.id)} · ${esc(item.status)}</li>`).join('')}</ul></details>`:'';
-  const input=manual?`<div class="finance-review-fields">
-    <label>确认 GMV 差额（元）<input id="financeAmount" inputmode="decimal" value="${esc(displayCents(posted?.amountCents??suggested))}"></label>
+  const editRelation=canEditRelation?`<div class="finance-actions">${btn('调整关联订单 '+tag(),'finance-relation-open','','finance-outline')}</div>`:'';
+  const input=manual&&(canConfirm||canEditRelation)?`<div class="finance-review-fields">
+    ${canConfirm?`<label>确认 GMV 差额（元）<input id="financeAmount" inputmode="decimal" value="${esc(displayCents(posted?.amountCents??suggested))}"></label>`:''}
     <label>调整原因<textarea id="financeReason" rows="3" maxlength="200" placeholder="填写手动调整依据"></textarea></label></div>`:'';
   const audit=posted?.versions.length?`<h3>确认记录</h3><div class="table-scroll"><table class="finance-audit">
-    <thead><tr><th>确认时间</th><th>财务</th><th>调整前</th><th>确认差额</th><th>调整原因</th></tr></thead>
+    <thead><tr><th>确认时间</th><th>财务</th><th>调整前</th><th>确认差额</th><th>调整原因</th><th>关联订单变更</th></tr></thead>
     <tbody>${[...posted.versions].reverse().map(item=>`<tr><td>${esc(item.at)}</td><td>${esc(item.actor)}</td><td>${signedCents(item.before)}</td>
-      <td>${signedCents(item.amountCents)}</td><td>${esc(item.reason||'按系统差额确认')}</td></tr>`).join('')}</tbody></table></div>`:'';
+      <td>${signedCents(item.amountCents)}</td><td>${esc(item.reason||'按系统差额确认')}</td>
+      <td>${item.relationBefore?`调整前 ${item.relationBefore.map(esc).join('、')}<br>调整后 ${item.relationAfter.map(esc).join('、')||'解除关联'}`:'—'}</td></tr>`).join('')}</tbody></table></div>`:'';
   const footer=btn('返回列表','finance-return-queue')+(canConfirm?btn(manual?'确认调整并计入':'确认计入业绩','finance-review-save','','primary'):'');
   const snapshot=canConfirm?settlementSnapshot(originalId,scope.orderIds):
     posted?.snapshot||settlementSnapshot(originalId,posted?.orderIds??scope.orderIds);
   const amount=canConfirm?suggested:posted?.amountCents??suggested;
   const details=financeDetailTables(snapshot,amount,month,canConfirm?null:posted?.at,canConfirm?'关联调单预览':'关联调单');
-  showModal(manual?'手动更改 GMV 差额':canConfirm?'确认关联订单':'明细',
-    amounts+qualification+(!scope.orderIds.length&&status==='待复核'?'<p class="notice">确认归零后，该组新单恢复普通统计。</p>':'')+input+details+audit,footer,'finance-review',null);
+  showModal(manual?'手动更改':canConfirm?'确认关联订单':'明细',
+    amounts+editRelation+qualification+(!scope.orderIds.length&&status==='待复核'?'<p class="notice">确认归零后，该组新单恢复普通统计。</p>':'')+input+details+audit,footer,'finance-review',null);
 }
 
+const parseFinanceAmount=value=>/^[+-]?\d+(?:\.\d{1,2})?$/.test(value)?toCents(Number(value)):null;
 async function confirmFinanceReview(){
   if(view!=='finance'||modal?.type!=='finance-review')return;
   const draft=modal;
-  const value=draft.manual?$('#financeAmount').value.trim():'';
+  const value=draft.manual?$('#financeAmount')?.value.trim()||'':'';
   const reason=draft.manual?$('#financeReason').value.trim():'';
-  const parsed=draft.manual&&/^[+-]?\d+(?:\.\d{1,2})?$/.test(value)?toCents(Number(value)):null;
+  const parsed=draft.manual?parseFinanceAmount(value):null;
   if(draft.manual&&!Number.isSafeInteger(parsed))return error('请输入有效的 GMV 差额，最多两位小数');
   if(draft.manual&&(!reason||reason.length>200))return error('请填写1～200字的调整原因');
   const save=()=>{
@@ -3410,6 +3624,18 @@ document.addEventListener('click',e=>{const navButton=e.target.closest('[data-vi
  case 'finance-review-confirm':openFinanceReview(id,false);break;
  case 'finance-review-edit':openFinanceReview(id,true);break;
  case 'finance-review-save':void confirmFinanceReview();break;
+ case 'finance-relation-open':openFinanceRelationEditor();break;
+ case 'finance-relation-exit':openFinanceReview(modal.originalId,true);break;
+ case 'finance-relation-query':
+ case 'finance-relation-reset':
+   modal.reason=$('#financeRelationReason').value;
+   modal.query=a==='finance-relation-query'?$('#financeRelationQuery').value.trim().toUpperCase():'';
+   renderFinanceRelationEditor();break;
+ case 'finance-relation-preview':openFinanceRelationPreview();break;
+ case 'finance-relation-back':modal.type='finance-relation-edit';modal.amountText='';renderFinanceRelationEditor();break;
+ case 'finance-relation-final':openFinanceRelationFinal();break;
+ case 'finance-relation-back-preview':openFinanceRelationPreview(false);break;
+ case 'finance-relation-save':void confirmFinanceRelation();break;
  case 'finance-adjustment-detail':openFinanceDetail(id,b.dataset.manual==='true');break;
  case 'finance-manual-open':openManualAdjustment(modal.month);break;
  case 'finance-manual-pick':openManualPicker(b.dataset.target);break;
@@ -3426,6 +3652,11 @@ document.addEventListener('click',e=>{const navButton=e.target.closest('[data-vi
  case 'commission-query':captureCommissionFilters();if(commissionFilter.joinStart&&commissionFilter.joinEnd&&commissionFilter.joinStart>commissionFilter.joinEnd){toast('入职开始日期不能晚于结束日期');break}renderCommission();break;case 'commission-reset':commissionMonth='2026-12';commissionFilter={};commissionTab='全部';renderCommission();break;case 'commission-status-tab':commissionTab=b.dataset.tab;renderCommission();break;case 'commission-export-summary':exportCommissionSummary();break;case 'commission-detail':openCommission();break;case 'commission-adjustment':openCommission(adjustmentTab);break;case 'commission-export':openCommission('提成明细');exportDetail();break;case 'detail-tab':modal.tab=b.dataset.tab;$$('#commissionTabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab===modal.tab));renderCommissionRows();$('#overlay .modal-context-prd .prd-content').innerHTML=modalPrd('commission');break;case 'export-current-detail':exportDetail();break;}});
 document.addEventListener('input',e=>{if(e.target.id==='detailNote')$('#detailNoteCount').textContent=e.target.value.length});
 document.addEventListener('change',e=>{
+  if(modal?.type==='finance-relation-edit'&&e.target.name==='finance-relation-member'){
+    if(e.target.checked)modal.selected.add(e.target.value);else modal.selected.delete(e.target.value);
+    renderFinanceRelationSelection();
+    return;
+  }
   if(modal?.type==='finance-manual-pick'){
     const input=e.target;
     if(input.id==='financePickerAll'){
@@ -3585,6 +3816,11 @@ function ensureAssociationExampleFields(){
       order.adjustment.referrer??=name;
       if(order.adjustment.referrer===name)order.adjustment.referrerId??=id;
     }
+  }
+  const replacement=get('O261202CASE0002');
+  if(replacement?.adjustment){
+    replacement.adjustment.firstPayment??={at:'2026-12-02 11:35:00',success:true};
+    replacement.adjustment.shippedAt??='2026-12-02 12:05:00';
   }
   const ledgerSamples=[
     ['O261128ADJ0001',5401,124,124,1],['O261201ADJ0002',5402,124,124,1],
