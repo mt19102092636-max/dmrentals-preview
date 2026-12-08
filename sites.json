@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-08T11:44:57+08:00",
+  "updatedAt": "2026-12-08T11:52:06+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -61,9 +61,9 @@
     {
       "slug": "crm-order-association",
       "name": "CRM订单关联与调单差额",
-      "summary": "单选已完结原单或已有组，加入前可核对组内订单与时间，按结算月逐单校验并试算调单差额。",
+      "summary": "单选已完结原单或已有组。取消关联经两次明细确认，并按剩余关系重新分组与试算差额。",
       "path": "previews/crm-order-association/",
-      "updatedAt": "2026-12-08T11:44:57+08:00",
+      "updatedAt": "2026-12-08T11:52:06+08:00",
       "createdAt": "2026-12-02T18:50:26+08:00"
     },
     {
