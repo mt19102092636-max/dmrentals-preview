@@ -2643,7 +2643,7 @@ function modalPrd(type){
  ['创建和完结时间','取该行候选订单的创建、完结时间，按北京时间显示至秒。缺失显示“—”。当前订单与候选订单均须有创建时间。时间相同按订单号升序，排在前面的一笔为原订单。'],
  ['列表展示','每笔符合条件的订单单独一行。按该行的订单号或脱敏下单人姓名搜索，总数只计算匹配的订单。'],
  ['无匹配','显示“暂无可关联的订单”，总数0。重置清空搜索。'],
- ['保存时失效','保存前重新校验两笔订单的关联状态及其他资格。任一订单已关联或资格变化时，提示具体原因，保留填写内容。']
+ ['保存时失效','点击「确认关联」后，按最新数据确定创建较早的源订单，再校验其履约状态是否为已完结、交易完成或已完成。同时复核两笔订单的关联状态及其他资格。校验失败时提示原因，保留填写内容。']
  ]))+section('单选与原订单',`<p>${key('一笔订单只能关联另一笔订单')}。翻页或搜索保留当前选择，改选另一笔时替换原选择。</p><p>表格下显示已选订单，以及系统按创建顺序判定的原订单和新订单。</p>`)+section('填写与确认',fields([
  ['关联原因','去首尾空格后1～200字，必填。'],
  ['确认','单选一个候选，填写原因并确认同一业务。首期支付、发货等调单条件在销售提成结算时核对。保存成功后，两笔订单均显示已关联。']
@@ -2675,16 +2675,20 @@ function sameReferrer(original,current){
 }
 const associationStages=['待收货','租用中','归还中','逾期归还','逾期付款','完结中','交易完成','已完结','已完成'];
 const associationStageLabel='新订单的履约状态须为'+associationStages.join('、');
-function currentBlockReason(target){
+function currentOrderBlockReason(target){
   if(role!=='sales')return '财务角色仅查看';
   if(!target)return '当前订单不存在';
   if(relationRole(target)==='已关联')return '当前订单已关联，请先取消原关联';
   if(!target.created)return '当前订单缺少创建时间';
-  if(!associationStages.includes(target.status))return '当前订单状态为'+target.status+'，待收货及后续允许的状态可发起关联';
   if(!promotionChannel(target))return '当前订单缺少推广渠道';
   if(promotionChannel(target)!=='线下推广')return '当前订单须为线下推广';
   if(!referrerId(target))return '当前订单缺少推荐人';
   return '';
+}
+function currentBlockReason(target){
+  const blocked=currentOrderBlockReason(target);
+  if(blocked)return blocked;
+  return associationStages.includes(target.status)?'':'当前订单状态为'+target.status+'，待收货及后续允许的状态可发起关联';
 }
 function linkOrderButton(o,mark=true){
   const label=mark?' '+tag():'';
@@ -2692,7 +2696,7 @@ function linkOrderButton(o,mark=true){
   return currentBlockReason(o)?'':btn('关联订单'+label,'link-order',`data-id="${o.id}"`,'link');
 }
 function reasonDisabled(candidate,current){
-  const blocked=currentBlockReason(current);
+  const blocked=currentOrderBlockReason(current);
   if(blocked)return blocked;
   if(!candidate)return '关联订单不存在或无权限';
   if(current.id===candidate.id)return '不能选择当前订单本身';
@@ -2706,7 +2710,9 @@ function reasonDisabled(candidate,current){
   if(!referrerMatches)return '两笔订单的推荐人不一致';
 
   const [original,successor]=orderPair(current,candidate);
-  if(!isCompletedOrder(original))return '原订单须为已完结、交易完成或已完成';
+  if(!isCompletedOrder(original)){
+    return `原订单须为已完结、交易完成或已完成。原订单 ${original.id} 当前状态为「${original.status||'未知'}」`;
+  }
   if(isOrderSettled(original))return '原订单已完成订单结算';
   if(!associationStages.includes(successor.status))return '新订单须达到待收货或后续允许的状态';
   return '';
@@ -2747,21 +2753,21 @@ function renderCandidates(){
 async function saveRelation(){
   if(view!=='orders'||modal?.type!=='choose')return;
   const selection=modal;
-  const {target:targetId,selected:sourceId}=selection;
+  const {target:currentId,selected:candidateId}=selection;
   const reason=$('#relationReason').value.trim();
-  if(!sourceId)return error('请选择一笔要关联的订单');
+  if(!candidateId)return error('请选择一笔要关联的订单');
   if(!reason||reason.length>200)return error('请填写1～200字的关联原因');
   if(!$('#relationAck').checked)return error('请勾选确认同一笔租赁业务');
   const save=()=>{
-    if(modal!==selection||view!=='orders'||modal.selected!==sourceId)return;
+    if(modal!==selection||view!=='orders'||modal.selected!==candidateId)return;
     db=latestCheckoutData();
-    const target=get(targetId),source=get(sourceId);
-    const invalid=reasonDisabled(source,target);
+    const current=get(currentId),candidate=get(candidateId);
+    const invalid=reasonDisabled(candidate,current);
     if(invalid){
       renderCandidates();
       return error('无法保存：'+invalid+'。');
     }
-    const original=saveOrderPair(target,source,reason);
+    const original=saveOrderPair(current,candidate,reason);
     const pos=window.scrollY;
     closeModal();
     renderOrders();
