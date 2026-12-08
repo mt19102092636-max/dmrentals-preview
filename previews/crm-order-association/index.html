@@ -2342,19 +2342,22 @@ const get=id=>db.orders.find(o=>o.id===id),children=id=>db.orders.filter(o=>o.pa
 function legacyRoot(id){let o=get(id),seen=new Set();while(o&&o.parent&&!seen.has(o.id)){seen.add(o.id);o=get(o.parent)}return o?.id||id}
 function groupKey(o){return o.associationGroup||legacyRoot(o.id)}
 function groupMembers(o){if(!get(o.id))return [o];const key=groupKey(o);return db.orders.filter(x=>groupKey(x)===key)}
-const compareOrders=(a,b)=>a.created.localeCompare(b.created)||a.id.localeCompare(b.id);
+const compareOrders=(a,b)=>(a.created||'￿').localeCompare(b.created||'￿')||a.id.localeCompare(b.id);
+function originalOrder(o){
+  const members=groupMembers(o);
+  return members.length>1?members.sort(compareOrders)[0]:null;
+}
 const toCents=amount=>Math.round(amount*100);
 const eligibleGmv=o=>o.status==='已取消'?0:(o.adjustment?.eligibleGMV ?? o.total);
 const gmv=o=>o.adjustment?.countedGMV ?? eligibleGmv(o);
-function mergeMembers(target,sources){
+function mergeMembers(target,source){
   const members=new Map();
-  for(const order of [target,...sources]){
+  for(const order of [target,source]){
     for(const member of groupMembers(order)) members.set(member.id,member);
   }
   return [...members.values()].sort(compareOrders);
 }
 const isAssociationEvent=h=>['关联订单','创建时关联'].includes(h.event);
-const orderOriginalIds=o=>(o.selectedOrderIds||[o.parent]).filter(Boolean);
 const eventSourceIds=h=>(h.selectedIds||[h.parent]).filter(Boolean);
 const eventAffectedIds=h=>h.affectedIds||[h.order,...eventSourceIds(h)];
 function ensureRelationAudit(){db.relationSeq=Number(db.relationSeq)||0;for(const h of [...db.history].reverse()){if(!h.auditSeq)h.auditSeq=++db.relationSeq;else db.relationSeq=Math.max(db.relationSeq,h.auditSeq);if(!h.id)h.id='REL-'+String(h.auditSeq).padStart(6,'0')}if(!db.baseRelations){const covered=new Set(db.history.filter(isAssociationEvent).map(h=>h.order));db.baseRelations=db.orders.filter(o=>o.parent&&!covered.has(o.id)).map(o=>[o.id,o.parent])}}
@@ -2362,24 +2365,35 @@ function cancellationPlan(event){const ids=db.orders.map(o=>o.id),uf=new Map(ids
 function cancellationBlockReason(h){if(role!=='sales')return '财务角色仅查看';if(!h||!isAssociationEvent(h))return '关联记录不存在';if(h.cancelled)return '该次关联已取消';const scope=new Set(eventAffectedIds(h));const later=db.history.filter(x=>isAssociationEvent(x)&&!x.cancelled&&x.auditSeq>h.auditSeq&&eventAffectedIds(x).some(id=>scope.has(id))).sort((a,b)=>b.auditSeq-a.auditSeq)[0];if(later)return '存在后续关联记录 '+later.id+'，请先取消该次操作';return ''}
 function unlinkFingerprint(h){const plan=cancellationPlan(h);return JSON.stringify({event:h.id,cancelled:!!h.cancelled,records:db.history.filter(x=>isAssociationEvent(x)&&!x.cancelled).map(x=>[x.id,x.auditSeq]),orders:plan.affectedOrders.map(o=>[o.id,groupKey(o),o.created])})}
 function cancelRelationOperation(h,reason){if(h.cancelled)return {alreadyCancelled:true};const blocked=cancellationBlockReason(h);if(blocked)throw new Error(blocked);const plan=cancellationPlan(h),at=now();h.cancelled=true;h.cancelledAt=at;h.cancelledBy='销售甲';h.cancelReason=reason;for(const o of db.orders)o.associationGroup='GROUP-'+plan.groupsByOrder.get(o.id);for(const o of plan.affectedOrders){const last=db.history.filter(x=>isAssociationEvent(x)&&!x.cancelled&&x.order===o.id).sort((a,b)=>b.auditSeq-a.auditSeq)[0],base=(db.baseRelations||[]).find(pair=>pair[0]===o.id);Object.assign(o,{parent:last?eventSourceIds(last)[0]:base?.[1]||null,selectedOrderIds:last?eventSourceIds(last):[],reason:last?.reason||'',linkedAt:last?.at||'',operator:last?.actor||''})}db.history.unshift({id:'REL-'+String(++db.relationSeq).padStart(6,'0'),auditSeq:db.relationSeq,event:'取消关联',order:h.order,selectedIds:eventSourceIds(h),affectedIds:plan.affectedOrders.map(o=>o.id),cancelledEventId:h.id,reason,at,actor:'销售甲',content:'取消关联：撤销记录 '+h.id+'；涉及订单 '+plan.affectedOrders.map(o=>o.id).join('、')+'；取消原因：'+reason+'；取消后涉及 '+plan.groups.length+' 组'});return plan}
-function relationEventSection(id){const members=new Set(groupMembers(get(id)).map(o=>o.id)),events=db.history.filter(h=>isAssociationEvent(h)&&eventAffectedIds(h).some(x=>members.has(x))).sort((a,b)=>b.auditSeq-a.auditSeq);return `<section class="relation-event-section"><h3>关联操作记录</h3><p class="muted">取消按一次关联操作整批执行；多选保存的订单一起撤销。先取消有依赖的后续操作。</p><div class="table-scroll"><table class="relation-event-table"><thead><tr><th>操作编号 / 时间</th><th>新订单 / 原订单</th><th>关联原因</th><th>状态</th><th>操作</th></tr></thead><tbody>${events.map(h=>{const why=cancellationBlockReason(h);return `<tr><td>${h.id}<p>${h.at||'—'} · ${esc(h.actor||'—')}</p></td><td>${h.order}<p>原订单：${eventSourceIds(h).join('、')}</p></td><td>${esc(h.reason||'—')}</td><td>${h.cancelled?'已取消':'有效'}</td><td>${h.cancelled?'<span class="muted">已取消</span>':btn('取消本次关联','unlink-preview',`data-event="${h.id}" data-id="${id}" ${why?'disabled title="'+esc(why)+'"':''}`,'link')}<small style="display:block;max-width:220px;white-space:normal">${h.cancelled?'取消于 '+(h.cancelledAt||'—'):esc(why)}</small></td></tr>`}).join('')||'<tr><td colspan="5" class="empty">暂无可取消的关联记录</td></tr>'}</tbody></table></div></section>`}
+function relationEventSection(id){const members=new Set(groupMembers(get(id)).map(o=>o.id)),events=db.history.filter(h=>isAssociationEvent(h)&&eventAffectedIds(h).some(x=>members.has(x))).sort((a,b)=>b.auditSeq-a.auditSeq);return `<section class="relation-event-section"><h3>关联操作记录</h3><p class="muted">按一次关联记录撤销。先取消有依赖的后续操作。</p><div class="table-scroll"><table class="relation-event-table"><thead><tr><th>操作编号 / 时间</th><th>发起订单 / 当时所选订单</th><th>关联原因</th><th>状态</th><th>操作</th></tr></thead><tbody>${events.map(h=>{const why=cancellationBlockReason(h);return `<tr><td>${h.id}<p>${h.at||'—'} · ${esc(h.actor||'—')}</p></td><td>${h.order}<p>所选：${eventSourceIds(h).join('、')}</p></td><td>${esc(h.reason||'—')}</td><td>${h.cancelled?'已取消':'有效'}</td><td>${h.cancelled?'<span class="muted">已取消</span>':btn('取消本次关联','unlink-preview',`data-event="${h.id}" data-id="${id}" ${why?'disabled title="'+esc(why)+'"':''}`,'link')}<small style="display:block;max-width:220px;white-space:normal">${h.cancelled?'取消于 '+(h.cancelledAt||'—'):esc(why)}</small></td></tr>`}).join('')||'<tr><td colspan="5" class="empty">暂无可取消的关联记录</td></tr>'}</tbody></table></div></section>`}
 function manageUnlink(id){relationModal(id);$('.relation-event-section')?.scrollIntoView({block:'center'})}
-function openUnlink(eventId,id){const h=db.history.find(h=>h.id===eventId),blocked=cancellationBlockReason(h);if(blocked){toast(blocked);return}const plan=cancellationPlan(h);modal={type:'unlink',eventId,origin:id,fingerprint:unlinkFingerprint(h)};showModal('取消关联',`<dl class="kv"><dt>原关联操作</dt><dd>${h.id} / ${h.at||'—'}</dd><dt>新订单</dt><dd>${h.order}</dd><dt>本次原订单</dt><dd>${eventSourceIds(h).join('、')}</dd><dt>取消范围</dt><dd>整批撤销该次关系，不取消订单本身，不删除原操作记录。</dd></dl><h3>取消后的分组</h3>${plan.groups.map((members,i)=>`<div class="notice"><b>第${i+1}组</b><br>${members.map(o=>o.id).join('、')}${members.length===1?'（恢复未关联）':''}</div>`).join('')}<p class="muted">取消后，该次调单退出当月模拟汇总。</p><h3>取消原因 <span class="required">*</span></h3><textarea id="unlinkReason" aria-label="取消原因" maxlength="200" rows="3" style="width:100%" placeholder="例如：误选了其他租赁业务的订单"></textarea><label class="checkline"><input id="unlinkAck" type="checkbox">我已核对取消后的分组。</label>`,btn('确认取消关联','unlink-confirm','','primary'),'unlink')}
+function openUnlink(eventId,id){const h=db.history.find(h=>h.id===eventId),blocked=cancellationBlockReason(h);if(blocked){toast(blocked);return}const plan=cancellationPlan(h);modal={type:'unlink',eventId,origin:id,fingerprint:unlinkFingerprint(h)};showModal('取消关联',`<dl class="kv"><dt>原关联操作</dt><dd>${h.id} / ${h.at||'—'}</dd><dt>发起订单</dt><dd>${h.order}</dd><dt>当时所选订单</dt><dd>${eventSourceIds(h).join('、')}</dd><dt>取消范围</dt><dd>整批撤销该次关系，不取消订单本身，不删除原操作记录。</dd></dl><h3>取消后的分组</h3>${plan.groups.map((members,i)=>`<div class="notice"><b>第${i+1}组</b><br>${members.map(o=>o.id).join('、')}${members.length===1?'（恢复未关联）':'<br>原订单 '+esc(members[0].id)}</div>`).join('')}<p class="muted">取消后，该次调单退出当月模拟汇总。</p><h3>取消原因 <span class="required">*</span></h3><textarea id="unlinkReason" aria-label="取消原因" maxlength="200" rows="3" style="width:100%" placeholder="例如：误选了其他租赁业务的订单"></textarea><label class="checkline"><input id="unlinkAck" type="checkbox">我已核对取消后的分组。</label>`,btn('确认取消关联','unlink-confirm','','primary'),'unlink')}
 function confirmUnlink(){const h=db.history.find(h=>h.id===modal.eventId),id=modal.origin,reason=$('#unlinkReason').value.trim();if(!reason||reason.length>200)return error('请填写1～200字取消原因');if(!$('#unlinkAck').checked)return error('请核对并勾选取消后的分组');const blocked=cancellationBlockReason(h);if(blocked)return error(blocked);if(unlinkFingerprint(h)!==modal.fingerprint)return error('关联记录或分组已变化，请重新打开核对后再取消');cancelRelationOperation(h,reason);persist();closeModal();if(view==='orders')renderOrders();else if(view==='detail')renderOrderDetail();else if(view==='commission')renderCommission();relationModal(id);toast('已取消该次关联，订单分组已更新')}
-function saveGroup(target,sources,reason){const blocked=currentBlockReason(target);if(blocked)throw new Error(blocked);ensureRelationAudit();const at=now(),members=mergeMembers(target,sources),ids=sources.map(o=>o.id),key='GROUP-'+members[0].id;members.forEach(o=>o.associationGroup=key);Object.assign(target,{parent:target.parent||ids[0],selectedOrderIds:ids,reason,linkedAt:at,operator:'销售甲'});db.history.unshift({id:'REL-'+String(++db.relationSeq).padStart(6,'0'),auditSeq:db.relationSeq,at,actor:'销售甲',event:'关联订单',order:target.id,parent:ids[0],selectedIds:ids,affectedIds:members.map(o=>o.id),reason,result:'保存本次原订单，结算时按调单规则核对'});return members}
+function saveGroup(target,source,reason){
+  const blocked=reasonDisabled(source,target);
+  if(blocked)throw new Error(blocked);
+  ensureRelationAudit();
+  const at=now(),members=mergeMembers(target,source),original=members[0];
+  const key='GROUP-'+original.id;
+  members.forEach(o=>o.associationGroup=key);
+  Object.assign(target,{parent:source.id,selectedOrderIds:[source.id],reason,linkedAt:at,operator:'销售甲'});
+  db.history.unshift({id:'REL-'+String(++db.relationSeq).padStart(6,'0'),auditSeq:db.relationSeq,at,actor:'销售甲',
+    event:'关联订单',order:target.id,parent:source.id,selectedIds:[source.id],affectedIds:members.map(o=>o.id),reason});
+  return original;
+}
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(db))}catch{toast('本地存储不可用，当前操作仅在本次页面中保留')}}
 function toast(t){clearTimeout(toastTimer);$('#toast').textContent=t;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,3200)}
 const section=(title,body,open=true)=>`<details ${open?'open':''}><summary>${title}</summary>${body}</details>`,fields=arr=>'<dl>'+arr.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')+'</dl>';
 function prdFor(v){
  if(v==='detail'){if(detailTab==='风控报告')return section('现有风控报告',`<p>保留免责声明、隐私提示、综合风险等级、基础信息和产品风控结论。本地展示当前订单已有脱敏信息，报告未接入时显示“暂无风控数据”。关联不复制其他订单报告，不修改本单风险等级或认证结果。</p>`);if(detailTab==='操作日志/备注')return section('现有操作日志/备注',`<p>保留备注内容（最多200字）、附件、添加备注和运营备注/商户备注页签。当前范围下添加备注，去首尾空格后必填；成功后清空输入并按时间倒序追加。本地仅保存附件名称，不上传文件。</p><p>关联和取消关联事件归入当前订单的运营记录，可与列表“操作记录”查询同一事件。关闭弹窗或切换页签不建立关联；备注与关联原因分开保存。</p>`);return section('订单详情原有内容',`<p>“查看详情”进入${key('完整订单详情页面')}，保留订单信息、风控报告、操作日志/备注三个页签，以及基本信息、商品信息、订单金额、账单信息、逾期信息、发货及商户退回信息、取消信息。原字段与账单15列表头保留；样例取当前订单数据，缺失值显示“—”，账单无记录显示“暂无数据”。</p><p>基本信息里原有“关联订单”是该客户的下单次数、在途订单、履约完结订单统计，${key('与本次订单关联组分开保留')}；不因新增关系替换它。返回订单列表保留原查询条件、页码和位置。</p>`)+section('新增：订单关联信息',`<p>放在基本信息之后、商品信息之前；只在区域标题标一次“本次新增”。原详情其他区域不整体标新。关联保存分组和本次原订单。合同、认证、账单、押金、风控和实际收款各归原订单。</p>${fields([
- ['关联状态','按当前组成员数量判断：多于一笔为已关联，独立为未关联。与审核、履约、付款状态无关。'],['关联订单','同组其他订单笔数，不含当前订单；未关联显示“—”。“查看关联”展示完整组及取消操作记录。'],['本次原订单','本单最近一次有效关联中主动选择的订单，可有多笔。无记录显示“—”。'],['关联原因 / 操作人 / 时间','当前订单主动关联事件的原因及操作身份、北京时间；没有主动事件时为“—”，不借用其他成员原因。']
+ ['关联状态','按当前组成员数量判断：多于一笔为已关联，独立为未关联。与审核、履约、付款状态无关。'],['关联订单','同组其他订单笔数，不含当前订单；未关联显示“—”。“查看关联”展示完整组及取消操作记录。'],['原订单','当前关联组里创建时间最早的一笔，时间相同按订单号升序，未关联显示“—”。'],['关联原因 / 操作人 / 时间','当前订单主动关联事件的原因及操作身份、北京时间；没有主动事件时为“—”，不借用其他成员原因。']
  ])}`)+section('关联与取消',`<p>发起条件与订单列表一致。未关联且处于待收货或后续支持的履约状态时显示“关联订单”；已关联显示“取消关联”。候选仅同一商家，不限商品或平台，已完结未结算可选；完整过滤规则随选择弹窗展示。</p><p>成功关联或取消后立即刷新本详情的状态、数量及操作入口。查看关联和操作记录关闭后仍停留本详情；返回列表时同步最新关系，原筛选和分页保留。</p>`)}
 
  if(v==='orders')return section('列表字段与筛选',fields([
  ['关联状态','已关联＝当前订单属于多笔订单组成的关联组；未关联＝当前订单独立。与订单审核、付款、履约状态无关。'],
  ['关联订单','显示同组其他订单数量，不含当前订单。查看关联显示整组订单；A、B、C同组时，每笔显示2笔关联订单。'],
  ['关联状态筛选','全部、已关联、未关联。点击查询生效，重置为全部；与其他筛选AND组合，一订单一行。']
- ]))+section('关联操作',`<p>点击当前订单“关联订单”，${key('一次可勾选多笔')}。仅未关联且满足发起状态的订单显示此入口。所选订单已有组时，将其组内全部订单一并纳入，按订单号去重。${key('已关联订单仅显示“取消关联”，不显示“关联订单”')}。第三笔未关联订单C仍可选择已同组的A或B加入该组。</p><p>按当前订单的履约状态判断。${key(associationStageLabel)}。待付款、待审核、待发货及已取消等状态隐藏入口，提交时复核当前状态。结算时可在销售提成列表的「关联调单校验」查看旧调单条件。</p>`)+section('原订单与调单',`<p>${key('当前发起单为新订单，明确勾选的订单为本次原订单，支持多笔')}。同组其他订单可在关联详情查看。关联保存时登记订单关系。销售提成结算时按本次原订单逐笔校验，符合条件后按一次调单汇总GMV差额。</p>`)+section('取消关联',`<p>已关联订单操作区新增“取消关联”，进入该组关联操作记录。按一次关联操作整批取消，多选保存的订单一起撤销；不会取消订单或退款。</p><p>先预览取消后的分组，填写原因并确认。更晚的有效关联涉及相同订单时，先取消后续操作。取消后该批次退出当月模拟调单汇总。取消成功后，独立订单显示未关联，满足发起状态时恢复“关联订单”入口；仍在多笔组中的订单仅保留“取消关联”，原信息区仍可查看；原关联及取消事件均保留在操作记录中。</p>`)+section('查看与导出',`<p>查看关联仅保留在订单信息的“订单关联信息”区域，操作列不重复展示；点击展示整组，其中“查看订单”${key('新开网页，按该订单号精确筛选订单列表')}，原页面保留。导出按当前查询的全部分页，一订单一行，附本次原订单号、同组其他订单号、原因及操作信息；金额元2位。</p>`);
+ ]))+section('关联操作',`<p>点击当前订单“关联订单”，${key('每次只能选择一笔关联订单')}。仅未关联且满足发起状态的订单显示此入口。所选订单已有组时，将其组内全部订单一并纳入，按订单号去重。${key('已关联订单仅显示“取消关联”，不显示“关联订单”')}。第三笔未关联订单C仍可选择已同组的A或B加入该组。</p><p>按当前订单的履约状态判断。${key(associationStageLabel)}。待付款、待审核、待发货及已取消等状态隐藏入口，提交时复核当前状态。结算时可在销售提成列表的「关联调单校验」查看旧调单条件。</p>`)+section('原订单与调单',`<p>${key('关联组中创建时间最早的一笔为唯一原订单')}。时间相同按订单号升序。关联组可以有多笔订单。销售提成结算时使用该原订单核对调单差额。</p>`)+section('取消关联',`<p>已关联订单操作区新增“取消关联”，进入该组关联操作记录。按一次关联操作取消；不会取消订单或退款。</p><p>先预览取消后的分组，填写原因并确认。更晚的有效关联涉及相同订单时，先取消后续操作。取消后该批次退出当月模拟调单汇总。取消成功后，独立订单显示未关联，满足发起状态时恢复“关联订单”入口；仍在多笔组中的订单仅保留“取消关联”，原信息区仍可查看；原关联及取消事件均保留在操作记录中。</p>`)+section('查看与导出',`<p>查看关联仅保留在订单信息的“订单关联信息”区域，操作列不重复展示；点击展示整组，其中“查看订单”${key('新开网页，按该订单号精确筛选订单列表')}，原页面保留。导出按当前查询的全部分页，一订单一行，附组内原订单号、同组其他订单号、原因及操作信息；金额元2位。</p>`);
  if(v==='products')return section('创建订单入口','<p>在商品行点击“创建订单”填写下单信息。返回商品列表保留原查询条件。</p>');
  if(v==='create')return section('创建订单','<p>填写下单信息后，可生成商品码、H5下单码或复制商品下单链接。客户完成下单后生成独立订单，后续可在订单列表查看履约状态并发起关联。</p>');
  return section('原有列表字段',fields([
@@ -2392,7 +2406,7 @@ function prdFor(v){
  ['扣减提成','保留退款、部分退租、提前完结、支付逾期、订单取消、合计；样例未构造扣减事件，均0.00。取消关联不等于取消订单，不在此列自动增加扣减。'],
  ['继承','保留租金、退款租金、结算比例、逾期折扣、提成、退款提成、应结提成。订单关联与系统已有“订单继承”是不同操作；本地未构造继承事件，金额0.00，示例比例0.04、折扣1。'],
  ['提成/收入','保留结算时间、应结提成、未扣缺勤收入。本地结算时间展示所选月1日；尚未归档的应结提成为“—”，未扣缺勤收入仅演示底薪加示例提成，不作正式结算结果。']
- ]))+section('本次关联影响',`<p>${key('原表10列和列序保留')}。GMV明细展示普通订单及通过校验的调单差额，差额每次关联一行。真实回款按各单唯一支付流水统计。</p>`)+section('关联调单校验',`<p>选择结算月份并查询，在销售提成行打开「关联调单校验」。${key('每次关联显示一行，列出本次原订单、新订单、两边GMV合计和当月差额')}；展开可查看每笔原订单的校验结果。原型展示模拟业绩，正式提成归属、调整账单和入账流程待确认。</p>`)+section('筛选、页签与导出',`<p>保留所属部门、所属用户、选择日期、数据范围（全部/不可结算/可结算）、入职时间起止；查询后生效，条件AND组合，日期含首尾，重置清空条件并恢复全部页签及2026-12。样例仅一位在职、可结算、非新员工，归档待确认，无入职日期；新用户、离职用户及指定入职区间无匹配时显示“暂无数据”。</p><p>保留全部、新用户、离职用户、本月待结算页签和分页。本地仅一人，页码固定1，可选10/20/50/100/500条；不把真实系统人数复制成模拟记录。</p><p>${key('顶部导出列表汇总，行内导出明细')}。列表导出当前已生效筛选及页签下全部员工，一人一行，含原9组全部业务字段；行内按月份导出支付明细。金额元2位，比例无单位，空值留空；当前样例无记录时仅导出表头。查看明细关闭后保留列表条件。</p>`);
+ ]))+section('本次关联影响',`<p>${key('原表10列和列序保留')}。GMV明细展示普通订单及通过校验的调单差额，差额每次关联一行。真实回款按各单唯一支付流水统计。</p>`)+section('关联调单校验',`<p>选择结算月份并查询，在销售提成行打开「关联调单校验」。${key('每次关联显示一行，列出本次原订单、新订单、两笔订单的GMV和当月差额')}；展开可查看原单与新单的校验明细。原型展示模拟业绩，正式提成归属、调整账单和入账流程待确认。</p>`)+section('筛选、页签与导出',`<p>保留所属部门、所属用户、选择日期、数据范围（全部/不可结算/可结算）、入职时间起止；查询后生效，条件AND组合，日期含首尾，重置清空条件并恢复全部页签及2026-12。样例仅一位在职、可结算、非新员工，归档待确认，无入职日期；新用户、离职用户及指定入职区间无匹配时显示“暂无数据”。</p><p>保留全部、新用户、离职用户、本月待结算页签和分页。本地仅一人，页码固定1，可选10/20/50/100/500条；不把真实系统人数复制成模拟记录。</p><p>${key('顶部导出列表汇总，行内导出明细')}。列表导出当前已生效筛选及页签下全部员工，一人一行，含原9组全部业务字段；行内按月份导出支付明细。金额元2位，比例无单位，空值留空；当前样例无记录时仅导出表头。查看明细关闭后保留列表条件。</p>`);
 }
 function setPrd(){const names={orders:'订单列表',products:'商品列表',create:'创建订单',detail:'订单详情',commission:'销售提成列表'};$('#prdTitle').textContent=names[view]+' · PRD';$('#prd').innerHTML='<div class="prd-context">需求说明 / '+names[view]+'</div>'+prdFor(view)}
 function nav(){const isProduct=['products','create'].includes(view);$('#appnav').innerHTML='<div class="faded">荣誉榜</div><div class="group">▱　客户管理　⌄</div><div class="group">▤　订单管理　⌃</div>'+`<button data-view="orders" class="${['orders','detail'].includes(view)?'selected':''}">订单列表 ${tag(true)}</button>`+['逾期订单列表','预授权到期列表','账单列表','应收列表','订单逾期统计','提前完结订单数据统计'].map(t=>`<div class="faded">${t}</div>`).join('')+'<div class="group">♧　核销管理　⌄</div><div class="group">♧　商品管理　⌃</div>'+`<button data-view="products" class="${isProduct?'selected':''}">商品列表</button>`+'<div class="faded">闪租商品列表</div><div class="group">▧　优惠券管理　⌄</div><div class="group">▥　销售业绩统计　⌃</div><div class="faded">个人订单销售业绩统计</div><div class="faded">部门销售订单业绩统计</div>'+`<button data-view="commission" class="${view==='commission'?'selected':''}">销售提成列表 ${tag(true)}</button>`;$('#crumb').innerHTML='☰　 <b>'+({orders:'订单管理　/　',products:'商品管理　/　',create:'商品管理　/　',detail:'订单管理　/　',commission:'销售业绩统计　/　'}[view])+'</b>'+({orders:'订单列表',products:'商品列表',create:'创建订单',detail:'订单详情',commission:'销售提成列表'}[view])}
@@ -2433,7 +2447,7 @@ function renderCommission(){const groups=commissionSummary(),visible=commissionV
 function exportCommissionSummary(){const groups=commissionSummary();csvDownload('销售提成列表_'+commissionMonth,[['选择日期',...groups.flatMap(([title,items])=>items.map(([name])=>title+' / '+name))],...(commissionVisible()?[[commissionMonth,...groups.flatMap(([,items])=>items.map(([,value])=>value==='—'?'':value))]]:[])])}
 function now(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date())}
 function modalPrd(type){
- if(type==='unlink')return section('取消范围',`<p>${key('撤销选中的一次关联操作，按该次多选集合整批处理')}。不会删除订单、合同、账单、实际回款或原日志；不支持只撤销该操作中某一个勾选项。</p><p>撤销后按仍有效的关联记录重新分组，孤立订单恢复未关联。只能取消没有后续依赖的记录，避免覆盖后来正确建立的关联。</p>`)+section('可取消 / 不可取消',fields([
+ if(type==='unlink')return section('取消范围',`<p>${key('撤销选中的一次关联操作')}。不会删除订单、合同、账单、实际回款或原日志；历史操作按当时保存的关系整体撤销。</p><p>撤销后按仍有效的记录重新分组，各组以创建最早的订单为原订单，孤立订单恢复未关联。只能取消没有后续依赖的记录，避免覆盖后来正确建立的关联。</p>`)+section('可取消 / 不可取消',fields([
  ['可取消','销售角色，关联记录有效，没有更晚的有效关联依赖。订单本身的履约、付款或取消状态不单独拦截。'],
  ['不可取消：后续依赖','后面还有涉及该批订单的有效关联，显示具体操作编号；必须从最新操作逐次取消，再回到误关联记录。'],
  ['已取消 / 无权限 / 记录变化','已取消记录不重复执行；确认前重新核验记录与分组，发生变化则保留输入并要求重新打开核对。']
@@ -2448,20 +2462,20 @@ function modalPrd(type){
  ['列表展示','只展示当前可以勾选的订单，不展示不可选行、不保留置灰行，也不再展示“是否可选 / 原因”列。所有过滤均在搜索和分页前执行，总数只计算过滤后订单。'],
  ['当前组','与当前订单同组的订单直接过滤；候选在其他关联组中仍可选择，加入时纳入其整组订单，不限定同商品或同平台。'],
  ['无匹配','没有符合全部条件的订单时显示“暂无可关联订单”，总数0；重置只清空搜索，不解除同商家、状态和订单结算限制。'],
- ['保存时失效','保存前重新校验发起订单状态与候选资格。已选订单被取消、越权、商家变化、完结后已结算、或并发加入当前组时，整次保存失败并提示原因；不部分写入。保留输入，支持从已选区域移除失效项后重选。']
- ]))+section('选择原订单',`<p>${key('原订单可跨页、跨查询多选')}。表头全选当前页，取消全选只影响当前页。已选区域可逐笔移除。</p><p>同组订单会随关联一并展示。调单使用本次明确选择的原订单，按订单号去重。</p>`)+section('填写与确认',fields([
- ['关联原因','去首尾空格后1～200字，必填；同一次多选合并共用原因。'],
- ['确认','至少勾选一笔，填写原因并确认同一业务。首期支付、发货及旧调单条件在销售提成结算时核对。保存成功时写入分组、本次原订单和操作记录。']
+ ['保存时失效','保存前重新校验发起订单状态与候选资格。已选订单被取消、越权、商家变化、完结后已结算、或并发加入当前组时，整次保存失败并提示原因；不部分写入。保留输入，支持更换所选订单后重试。']
+ ]))+section('单选与原订单',`<p>${key('每次只能选一笔关联订单')}。翻页或搜索保留当前选择，改选另一笔时替换原选择。</p><p>选中已有组成员时加入整组。保存前预览组内最早创建的订单，包括当前订单。创建时间相同按订单号升序。</p>`)+section('填写与确认',fields([
+ ['关联原因','去首尾空格后1～200字，必填。'],
+ ['确认','选择一笔订单，填写原因并确认同一业务。首期支付、发货及旧调单条件在销售提成结算时核对。保存成功时写入分组、当时所选订单和操作记录。']
  ]));
  if(type==='commission'&&modal?.tab==='关联调单校验')return adjustmentPrd();
- if(type==='commission'){const tab=modal?.tab||'GMV明细';return section(tab,tab==='GMV明细'?`<p>普通GMV每笔订单一行，${key('本月通过调单的关联记录只展示一行差额')}。差额行关联新订单和本次原订单，账单相关字段留空。</p>`:tab==='提成明细'?`<p>一成功收款流水一行，取当前月真实到账记录；不跨单复制实收，4%仅为示例比例。</p>`:`<p>本样例无该类事件，保留原页签口径，暂无数据。</p>`)+section('字段与导出',`<p>本次原订单号取本次勾选的全部订单号。导出当前页签全部记录，金额元2位，空值为空，非回款行的流水、回款和提成字段留空。锁定历史不直接修改。</p>`)}
+ if(type==='commission'){const tab=modal?.tab||'GMV明细';return section(tab,tab==='GMV明细'?`<p>普通GMV每笔订单一行，${key('本月通过调单的关联记录只展示一行差额')}。差额行关联新订单和组内原订单，账单相关字段留空。</p>`:tab==='提成明细'?`<p>一成功收款流水一行，取当前月真实到账记录；不跨单复制实收，4%仅为示例比例。</p>`:`<p>本样例无该类事件，保留原页签口径，暂无数据。</p>`)+section('字段与导出',`<p>原订单号取组内创建最早的一笔订单号。导出当前页签全部记录，金额元2位，空值为空，非回款行的流水、回款和提成字段留空。锁定历史不直接修改。</p>`)}
  if(type==='generated')return section('下单凭证','<p>二维码和商品链接打开同一个下单流程。客户提交后生成独立订单，同一凭证只生成一笔。原型的模拟凭证保存在生成它的浏览器中。</p>');
- if(type==='history')return section('操作记录',`<p>保留备注内容、附件、操作人、操作时间四列；原记录保持。多选成功时追加事件，备注记当前订单、全部原订单号、原因；本次合并影响的各笔订单均可查同一事件。</p><p>没有附件显示“—”，时间为北京时间精确到秒，倒序排列。仅选择、生成凭证、关闭弹窗、失败不写入。正式取消关联成功时另写“取消关联”记录，原记录仍保留。无记录显示“暂无数据”。</p>`);
+ if(type==='history')return section('操作记录',`<p>保留备注内容、附件、操作人、操作时间四列；原记录保持。关联成功时追加事件，备注记录发起订单、当时所选订单和原因；本次合并影响的各笔订单均可查同一事件。</p><p>没有附件显示“—”，时间为北京时间精确到秒，倒序排列。仅选择、生成凭证、关闭弹窗、失败不写入。正式取消关联成功时另写“取消关联”记录，原记录仍保留。无记录显示“暂无数据”。</p>`);
  if(type==='customer-orders')return section('现有客户订单统计',`<p>本地样例按当前订单客户手机号查询；全部包括已取消，在途排除已取消及履约完结，已完结包括已完成、交易完成、已完结。与本次订单关联组无关。查看订单新开网页精确查询；关闭返回本单详情。</p>`);
  if(type==='returns')return section('归还记录',`<p>展示当前订单已有归还记录，不以订单关联关系合并其他订单物流。样例未提供归还事件时显示“暂无数据”；关闭回到本单详情。</p>`);
  if(type==='detail')return section('当前订单',`<p>关联状态和笔数按当前整组计算。“查看关联”保留在订单关联信息区域，展示完整组。未关联时提供“关联订单”，已关联时仅提供“取消关联”；详情操作区不再重复提供查看入口。取消后按最新分组重新判断入口，已取消订单不可发起关联。</p>`);
  if(type==='bill')return section('当前账单',`<p>模拟月单价×数量×12个月，月付12期或一次付清。关联不复制、转移或合并各单账单及真实收款。</p>`);
- return section('关联订单列表',`<p>一笔订单一行，包含当前订单及同组全部订单，按${key('创建时间从早到晚')}排序，时间相同按订单号升序。当前查看行标“当前订单”，本单发起时选中的各原订单标“本次原订单”。</p>${fields([
+ return section('关联订单列表',`<p>一笔订单一行，包含当前订单及同组全部订单，按${key('创建时间从早到晚')}排序，时间相同按订单号升序。当前查看行标“当前订单”，组内唯一原订单标“原订单”。</p>${fields([
  ['创建时间','取订单原始创建时间。'],
  ['订单号 / 下单人 / 状态','各订单自身数据，姓名脱敏；关联不改变审核、履约或付款状态。'],
  ['总租金 / 订单GMV','均展示各单金额，单位元，保留2位小数。调单差额可在销售提成列表查看。'],
@@ -2499,20 +2513,52 @@ function reasonDisabled(source,target){
   if(source.merchant!==target.merchant)return '商家不一致';
   return '';
 }
-function openChoose(id){const target=get(id),blocked=currentBlockReason(target);if(blocked){toast(blocked);return}modal={type:'choose',target:id,selected:[],query:'',pickPage:1};showModal('关联订单',`<div class="notice">同一商家不限商品；已完结且未结算的订单也可选择。可勾选多笔原订单，结算时按本次记录核对调单差额。</div><dl class="kv"><dt>当前订单</dt><dd>${target.id}</dd><dt>商家 / 商品</dt><dd>${esc(target.merchant)} / ${esc(target.product)}（ID：${esc(target.productId)}）</dd></dl><div class="searchbar"><input id="candidateQuery" type="search" aria-label="搜索关联订单" placeholder="输入关联订单号 / 脱敏下单人姓名">${btn('查询','candidate-query','','primary')}${btn('重置','candidate-reset')}</div><div id="candidates"></div><h3>关联原因 <span class="required">*</span></h3><textarea id="relationReason" aria-label="关联原因" maxlength="200" rows="3" style="width:100%" placeholder="例如：更换下单人，同一笔租赁业务"></textarea><label class="checkline"><input id="relationAck" type="checkbox">我确认所选原订单与当前订单属于同一笔租赁业务。</label>`,btn('确认关联','save-relation','','primary'),'choose');renderCandidates()}
+function openChoose(id){const target=get(id),blocked=currentBlockReason(target);if(blocked){toast(blocked);return}modal={type:'choose',target:id,selected:null,query:'',pickPage:1};showModal('关联订单',`<div class="notice">同一商家不限商品；已完结且未结算的订单也可选择。每次选一笔关联订单，系统按组内最早创建时间确定原订单。</div><dl class="kv"><dt>当前订单</dt><dd>${target.id}</dd><dt>商家 / 商品</dt><dd>${esc(target.merchant)} / ${esc(target.product)}（ID：${esc(target.productId)}）</dd></dl><div class="searchbar"><input id="candidateQuery" type="search" aria-label="搜索关联订单" placeholder="输入关联订单号 / 脱敏下单人姓名">${btn('查询','candidate-query','','primary')}${btn('重置','candidate-reset')}</div><div id="candidates"></div><h3>关联原因 <span class="required">*</span></h3><textarea id="relationReason" aria-label="关联原因" maxlength="200" rows="3" style="width:100%" placeholder="例如：更换下单人，同一笔租赁业务"></textarea><label class="checkline"><input id="relationAck" type="checkbox">我确认所选订单与当前订单属于同一笔租赁业务。</label>`,btn('确认关联','save-relation','','primary'),'choose');renderCandidates()}
 function availableCandidates(){const target=get(modal.target);return db.orders.filter(o=>!reasonDisabled(o,target)&&(!modal.query||[o.id,o.customer].some(v=>v.includes(modal.query))))}
-function renderCandidates(){const target=get(modal.target),selectedSources=modal.selected.map(get).filter(Boolean),list=availableCandidates(),pages=Math.max(1,Math.ceil(list.length/4));modal.pickPage=Math.max(1,Math.min(modal.pickPage,pages));const current=list.slice((modal.pickPage-1)*4,modal.pickPage*4),members=selectedSources.length?mergeMembers(target,selectedSources):[];$('#candidates').innerHTML=`<div class="table-scroll"><table class="candidate-table"><thead><tr><th><input type="checkbox" data-act="candidate-toggle-page" aria-label="选择当前页可选订单" ${current.length&&current.every(o=>modal.selected.includes(o.id))?'checked':''} ${!current.length?'disabled':''}></th><th>原订单号 / 下单人</th><th>商家 / 商品</th><th>订单状态</th><th>订单结算状态</th><th>总租金(元)</th><th>订单创建时间</th></tr></thead><tbody>${current.map(o=>`<tr class="${modal.selected.includes(o.id)?'chosen':''}"><td><input type="checkbox" name="source" aria-label="选择 ${o.id}" value="${o.id}" ${modal.selected.includes(o.id)?'checked':''}></td><td><b>${o.id}</b><p>${o.customer} · ${o.phone}</p></td><td>${o.merchant}<p>${o.product}</p></td><td>${o.status}</td><td>${isOrderSettled(o)?'已结算':'未结算'}</td><td>${money(o.total)}</td><td class="candidate-created">${esc(o.created||'—')}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">暂无可关联订单</td></tr>'}</tbody></table></div><div class="pagebar">共 ${list.length} 条　已选 ${modal.selected.length} 笔${btn('‹','candidate-prev',modal.pickPage===1?'disabled':'','small')} ${modal.pickPage} / ${pages} ${btn('›','candidate-next',modal.pickPage===pages?'disabled':'','small')}</div>${modal.selected.length?`<div class="candidate-selected"><span>已选原订单：</span>${modal.selected.map(id=>btn(esc(id)+' ×','candidate-remove',`data-id="${esc(id)}" aria-label="移除已选订单 ${esc(id)}"`,'small')).join('')}</div>`:''}${members.length?`<p class="muted">保存后关联组共 ${members.length} 笔订单。</p>`:''}`}
-function toggleCandidatePage(checked){const target=get(modal.target),current=availableCandidates().slice((modal.pickPage-1)*4,modal.pickPage*4);for(const o of current){if(checked&&!reasonDisabled(o,target)&&!modal.selected.includes(o.id))modal.selected.push(o.id);if(!checked)modal.selected=modal.selected.filter(id=>id!==o.id)}renderCandidates()}
-function saveRelation(){const target=get(modal.target),ids=[...new Set(modal.selected)],sources=ids.map(get),reason=$('#relationReason').value.trim();const blocked=currentBlockReason(target);if(blocked)return error(blocked);if(!sources.length)return error('请至少选择一笔原订单');if(!reason||reason.length>200)return error('请填写1～200字的关联原因');if(!$('#relationAck').checked)return error('请勾选确认同一笔租赁业务');for(const source of sources){const invalid=reasonDisabled(source,target);if(invalid)return error('无法保存：'+invalid+'。请调整所选订单')}saveGroup(target,sources,reason);persist();const pos=window.scrollY;closeModal();if(view==='detail')renderOrderDetail();else renderOrders();window.scrollTo(0,pos);toast('关联成功，已保存 '+ids.length+' 笔原订单')}
+function renderCandidates(){
+  const target=get(modal.target),selected=get(modal.selected);
+  const list=availableCandidates(),pages=Math.max(1,Math.ceil(list.length/4));
+  modal.pickPage=Math.max(1,Math.min(modal.pickPage,pages));
+  const current=list.slice((modal.pickPage-1)*4,modal.pickPage*4);
+  const original=selected&&!reasonDisabled(selected,target)?mergeMembers(target,selected)[0]:null;
+  $('#candidates').innerHTML=`<div class="table-scroll"><table class="candidate-table">
+    <thead><tr><th>选择</th><th>订单号 / 下单人</th><th>商家 / 商品</th><th>订单状态</th><th>订单结算状态</th><th>总租金(元)</th><th>订单创建时间</th></tr></thead>
+    <tbody>${current.map(o=>`<tr class="${o.id===modal.selected?'chosen':''}">
+      <td><input type="radio" name="source" aria-label="选择 ${esc(o.id)}" value="${esc(o.id)}" ${o.id===modal.selected?'checked':''}></td>
+      <td><b>${esc(o.id)}</b><p>${esc(o.customer)} · ${esc(o.phone)}</p></td><td>${esc(o.merchant)}<p>${esc(o.product)}</p></td><td>${esc(o.status)}</td>
+      <td>${isOrderSettled(o)?'已结算':'未结算'}</td><td>${money(o.total)}</td><td class="candidate-created">${esc(o.created||'—')}</td>
+    </tr>`).join('')||'<tr><td colspan="7" class="empty">暂无可关联订单</td></tr>'}</tbody>
+    </table></div><div class="pagebar">共 ${list.length} 条
+    ${btn('‹','candidate-prev',modal.pickPage===1?'disabled':'','small')} ${modal.pickPage} / ${pages} ${btn('›','candidate-next',modal.pickPage===pages?'disabled':'','small')}</div>
+    ${modal.selected?`<div class="candidate-selected"><span>已选订单</span>${btn(esc(modal.selected)+' ×','candidate-remove','aria-label="清除所选订单"','small')}</div>`:''}
+    ${original?`<p class="muted">保存后原订单为 <strong>${esc(original.id)}</strong>（${esc(original.created||'—')}）。</p>`:''}`;
+}
+function saveRelation(){
+  const target=get(modal.target),source=get(modal.selected),reason=$('#relationReason').value.trim();
+  const blocked=currentBlockReason(target);
+  if(blocked)return error(blocked);
+  if(!modal.selected)return error('请选择一笔关联订单');
+  const invalid=reasonDisabled(source,target);
+  if(invalid)return error('无法保存：'+invalid+'。请重新选择订单');
+  if(!reason||reason.length>200)return error('请填写1～200字的关联原因');
+  if(!$('#relationAck').checked)return error('请勾选确认同一笔租赁业务');
+  const original=saveGroup(target,source,reason);
+  persist();
+  const pos=window.scrollY;
+  closeModal();
+  if(view==='detail')renderOrderDetail();else renderOrders();
+  window.scrollTo(0,pos);
+  toast('关联成功，原订单为 '+original.id);
+}
 function orderListURL(id){const url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('orderId',id);return url.href}
-function relationModal(id){const o=get(id),originalIds=orderOriginalIds(o),members=groupMembers(o).sort(compareOrders);modal={type:'relation',id};showModal('订单关联详情',`<dl class="kv"><dt>当前订单</dt><dd>${o.id}</dd><dt>关联状态</dt><dd>${relationRole(o)}</dd><dt>本次原订单</dt><dd>${esc(originalIds.join('、')||'—')}</dd><dt>关联原因</dt><dd>${esc(o.reason||'—')}</dd><dt>操作人 / 时间</dt><dd>${o.operator||'—'} / ${o.linkedAt||'—'}</dd></dl><h3>关联订单列表</h3><p class="muted">共 ${members.length} 笔（含当前订单），按订单创建时间从早到晚排列</p><div class="table-scroll"><table class="related-order-table"><thead><tr><th>顺序</th><th>订单编号</th><th>下单人</th><th>订单状态</th><th>创建时间</th><th>总租金(元)</th><th>订单GMV(元)</th><th>关联时间</th><th>操作</th></tr></thead><tbody>${members.map((x,i)=>`<tr class="${x.id===id?'current-order':''}"><td>${i+1}</td><td>${x.id}${originalIds.includes(x.id)?'<span class="current-order-label">本次原订单</span>':''}${x.id===id?'<span class="current-order-label">当前订单</span>':''}</td><td>${esc(x.customer||'—')}</td><td>${esc(x.status||'—')}</td><td>${esc(x.created)}</td><td class="amount">${money(x.total)}</td><td class="amount">${money(gmv(x))}</td><td>${x.linkedAt||'—'}</td><td><a class="link" href="${esc(orderListURL(x.id))}" target="_blank" rel="noopener">查看订单</a></td></tr>`).join('')}</tbody></table></div>${relationEventSection(id)}`,btn('查看操作记录','relation-history',`data-id="${id}"`),'relation')}
+function relationModal(id){const o=get(id),original=originalOrder(o),members=groupMembers(o).sort(compareOrders);modal={type:'relation',id};showModal('订单关联详情',`<dl class="kv"><dt>当前订单</dt><dd>${o.id}</dd><dt>关联状态</dt><dd>${relationRole(o)}</dd><dt>原订单</dt><dd>${esc(original?.id||'—')}</dd><dt>关联原因</dt><dd>${esc(o.reason||'—')}</dd><dt>操作人 / 时间</dt><dd>${o.operator||'—'} / ${o.linkedAt||'—'}</dd></dl><h3>关联订单列表</h3><p class="muted">共 ${members.length} 笔（含当前订单），按订单创建时间从早到晚排列</p><div class="table-scroll"><table class="related-order-table"><thead><tr><th>顺序</th><th>订单编号</th><th>下单人</th><th>订单状态</th><th>创建时间</th><th>总租金(元)</th><th>订单GMV(元)</th><th>关联时间</th><th>操作</th></tr></thead><tbody>${members.map((x,i)=>`<tr class="${x.id===id?'current-order':''}"><td>${i+1}</td><td>${x.id}${x.id===original?.id?'<span class="current-order-label">原订单</span>':''}${x.id===id?'<span class="current-order-label">当前订单</span>':''}</td><td>${esc(x.customer||'—')}</td><td>${esc(x.status||'—')}</td><td>${esc(x.created)}</td><td class="amount">${money(x.total)}</td><td class="amount">${money(gmv(x))}</td><td>${x.linkedAt||'—'}</td><td><a class="link" href="${esc(orderListURL(x.id))}" target="_blank" rel="noopener">查看订单</a></td></tr>`).join('')}</tbody></table></div>${relationEventSection(id)}`,btn('查看操作记录','relation-history',`data-id="${id}"`),'relation')}
 const detailBillHeaders=['账单编号','账单类型','租期','应还款日期','原始账单金额','账单金额','支付金额','优惠金额','实际还款时间','支付流水号','账单状态','结算时间','核销状态','备注','操作'];
 function detailPairs(items,cls=''){return `<div class="detail-grid ${cls}">${items.map(([label,value,wide])=>`<div class="detail-item ${wide?'detail-wide':''}"><span class="detail-label">${label}：</span><span class="detail-value">${value??'—'}</span></div>`).join('')}</div>`}
 function detailSection(title,body,extra=''){return `<section class="detail-section ${extra}"><h3>${title}</h3>${body}</section>`}
-function orderNotes(id){const own=(db.operationLogs||[]).filter(r=>r.order===id).map(r=>({...r,content:r.content||r.remark||'',scope:r.scope||'运营备注',attachments:r.attachments||[]}));const links=db.history.filter(h=>(h.affectedIds||[h.order,...(h.selectedIds||[h.parent])]).includes(id)).map(h=>({content:h.content||`${h.event}：订单 ${h.order}；所选关联订单 ${(h.selectedIds||[h.parent]).filter(Boolean).join('、')}；原因：${h.reason||'—'}`,at:h.at,actor:h.actor,scope:'运营备注',attachments:[]}));return [...own,...links].sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')))}
+function orderNotes(id){const own=(db.operationLogs||[]).filter(r=>r.order===id).map(r=>({...r,content:r.content||r.remark||'',scope:r.scope||'运营备注',attachments:r.attachments||[]}));const links=db.history.filter(h=>(h.affectedIds||[h.order,...(h.selectedIds||[h.parent])]).includes(id)).map(h=>({content:h.content||`${h.event}：订单 ${h.order}；当时所选订单 ${eventSourceIds(h).join('、')}；原因：${h.reason||'—'}`,at:h.at,actor:h.actor,scope:'运营备注',attachments:[]}));return [...own,...links].sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')))}
 function renderDetailAssociation(o){const related=associatedOrders(o),linked=related.length>0;return detailSection('订单关联信息 '+tag(),detailPairs([
  ['关联状态',relationRole(o)],['关联订单',linked?related.length+'笔（不含当前订单）':'—'],
- ['本次原订单',esc(orderOriginalIds(o).join('、')||'—'),true],['关联原因',esc(o.reason||'—'),true],['操作人 / 时间',esc(o.operator||'—')+' / '+esc(o.linkedAt||'—'),true]
+ ['原订单',esc(originalOrder(o)?.id||'—'),true],['关联原因',esc(o.reason||'—'),true],['操作人 / 时间',esc(o.operator||'—')+' / '+esc(o.linkedAt||'—'),true]
  ])+`<div class="detail-association-actions">${linked?btn('查看关联','relation',`data-id="${o.id}"`,'link'):''}${linkOrderButton(o,false)}</div>`,'detail-association')}
 function renderOrderInfo(o){const d=o.detail||{},catalog=products.find(p=>p.id===o.productId),raw=v=>esc(v??'—'),fee=(label,value)=>`${label}：${value}`,customerOrders=db.orders.filter(x=>x.phone===o.phone),completed=isCompletedOrder(o),numberLink=(count,status='')=>btn(count,'detail-customer-orders',`data-status="${status}"`,'link');
 const basic=detailPairs([
@@ -2550,7 +2596,7 @@ function openOrderDetail(id){if(!get(id))return toast('订单不存在');detailO
 function addDetailNote(){if(role!=='sales')return;const text=$('#detailNote').value.trim();if(!text||text.length>200){$('#detailNoteError').className='error';$('#detailNoteError').textContent='请填写1～200字备注内容';return}const attachments=[...$('#detailNoteFiles').files].map(f=>({name:f.name}));db.operationLogs??=[];db.operationLogs.push({id:'NOTE-'+Date.now(),order:detailOrderId,content:text,scope:detailNoteTab,attachments,actor:'销售甲',at:now()});persist();renderOrderDetail();toast('备注已添加')}
 function detailCustomerOrders(status){const o=get(detailOrderId),rows=db.orders.filter(x=>x.phone===o.phone&&(status==='已完结'?isCompletedOrder(x):status==='在途'?x.status!=='已取消'&&!isCompletedOrder(x):true));modal={type:'customer-orders'};showModal((status||'全部')+'订单',`<div class="table-scroll"><table style="min-width:650px"><thead><tr><th>订单编号</th><th>订单状态</th><th>创建时间</th><th>操作</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${x.id}</td><td>${esc(x.status)}</td><td>${x.created}</td><td><a class="link" href="${esc(orderListURL(x.id))}" target="_blank" rel="noopener">查看订单</a></td></tr>`).join('')||'<tr><td colspan="4" class="empty">暂无数据</td></tr>'}</tbody></table></div>`,'','customer-orders',false)}
 function showReturnRecords(){const o=get(detailOrderId),rows=o.detail?.returns||[];modal={type:'returns'};showModal('归还记录',`<div class="table-scroll"><table><thead><tr><th>归还数量</th><th>归还时间</th><th>物流单号</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td>${esc(r.qty)}</td><td>${esc(r.at||'—')}</td><td>${esc(r.trackingNo||'—')}</td></tr>`).join(''):'<tr><td colspan="3" class="empty">暂无数据</td></tr>'}</tbody></table></div>`,'','returns',false)}
-function historyModal(id){const original=(db.operationLogs||[]).filter(r=>r.order===id).map(r=>({content:r.content||r.remark||'',attachments:r.attachments||[],actor:r.actor,at:r.at}));const linked=db.history.filter(h=>(h.affectedIds||[h.order,...(h.selectedIds||[h.parent])]).includes(id)).map(h=>({content:h.content||`${h.event}：订单 ${h.order}；所选关联订单 ${(h.selectedIds||[h.parent]).join('、')}；原因：${h.reason||'—'}`,attachments:[],actor:h.actor,at:h.at}));const list=[...original,...linked].sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));modal={type:'history',id};showModal('操作记录',`<div class="table-scroll"><table class="operation-log-table"><colgroup><col style="width:25%"><col style="width:35%"><col style="width:20%"><col style="width:20%"></colgroup><thead><tr><th>备注内容</th><th>附件</th><th>操作人</th><th>操作时间</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.content||'—')}</td><td>${r.attachments.length?r.attachments.map(a=>esc(typeof a==='string'?a:a.name||'附件')).join('<br>'):'—'}</td><td>${esc(r.actor||'—')}</td><td>${esc(r.at||'—')}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">暂无数据</td></tr>'}</tbody></table></div>`,'','history',false);$('#overlay .modal-layout').classList.add('operation-log-layout');$('#overlay .modal-footer').remove()}
+function historyModal(id){const original=(db.operationLogs||[]).filter(r=>r.order===id).map(r=>({content:r.content||r.remark||'',attachments:r.attachments||[],actor:r.actor,at:r.at}));const linked=db.history.filter(h=>(h.affectedIds||[h.order,...(h.selectedIds||[h.parent])]).includes(id)).map(h=>({content:h.content||`${h.event}：订单 ${h.order}；当时所选订单 ${eventSourceIds(h).join('、')}；原因：${h.reason||'—'}`,attachments:[],actor:h.actor,at:h.at}));const list=[...original,...linked].sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));modal={type:'history',id};showModal('操作记录',`<div class="table-scroll"><table class="operation-log-table"><colgroup><col style="width:25%"><col style="width:35%"><col style="width:20%"><col style="width:20%"></colgroup><thead><tr><th>备注内容</th><th>附件</th><th>操作人</th><th>操作时间</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.content||'—')}</td><td>${r.attachments.length?r.attachments.map(a=>esc(typeof a==='string'?a:a.name||'附件')).join('<br>'):'—'}</td><td>${esc(r.actor||'—')}</td><td>${esc(r.at||'—')}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">暂无数据</td></tr>'}</tbody></table></div>`,'','history',false);$('#overlay .modal-layout').classList.add('operation-log-layout');$('#overlay .modal-footer').remove()}
 function createValidate(){captureDraft();if(!/^1\d{10}$/.test(draft.phone||''))return '请输入11位有效手机号码';const p=products.find(p=>p.id===selectedProduct);if(!Number.isInteger(+draft.qty)||+draft.qty<1||+draft.qty>p.stock)return '数量须为1至库存数量之间的整数';for(const n of ['deposit','rent','freight'])if(draft[n]===''||!Number.isFinite(+draft[n])||+draft[n]<0||(n==='rent'&&+draft[n]<=0)||!/^\d+(\.\d{1,2})?$/.test(draft[n]))return '押金、租金、运费请输入有效金额，最多2位小数，租金须大于0';if(!draft.start)return '请选择起始租期';return ''}
 function latestCheckoutData() {
   const stored = JSON.parse(localStorage.getItem(STORE));
@@ -2731,45 +2777,44 @@ function adjustmentRows(month) {
   const events=db.history.filter(event=>isAssociationEvent(event)&&!event.cancelled&&event.at?.slice(0,7)<=month)
     .sort((a,b)=>a.auditSeq-b.auditSeq);
   for(const event of events){
-    const successor=get(event.order);
-    const ids=[...new Set(eventSourceIds(event))].filter(id=>id!==event.order);
-    if(!successor||!ids.length)continue;
-    const originals=ids.map(id=>{
-      const source=get(id);
-      if(!source||groupKey(source)!==groupKey(successor)){
-        return {id,counted:null,status:'待补充资料',rules:[{name:'原订单记录',state:'待补充',reason:'缺少仍在该关联组内的原订单记录'}]};
-      }
-      const counted=source.adjustment?.countedGMV;
-      return {id,counted:Number.isFinite(counted)?counted:null,...evaluateAdjustment(source,successor,month)};
-    });
-    const originalCents=originals.every(item=>item.counted!==null)
-      ? originals.reduce((sum,item)=>sum+toCents(item.counted),0) : null;
+    const initiator=get(event.order);
+    if(!initiator)continue;
+    const original=originalOrder(initiator);
+    if(!original)continue;
+    const successor=original.id===initiator.id
+      ? eventSourceIds(event).map(get).filter(order=>order&&groupKey(order)===groupKey(initiator)).sort(compareOrders)[0]
+      : initiator;
+    if(!successor)continue;
+    const counted=original.adjustment?.countedGMV;
+    const originalCents=Number.isFinite(counted)?toCents(counted):null;
+    const review=evaluateAdjustment(original,successor,month);
     const successorCents=toCents(eligibleGmv(successor));
     let status='已计入模拟业绩', reason='', deltaCents=null;
 
-    if(originals.every(item=>item.status==='无需调单')){
+    if(review.status==='无需调单'){
       status='无需调单';
-      reason='全部原订单均命中本期下单且本期完结规则。';
-    }else if(originals.some(item=>item.status==='暂不符合'||item.status==='无需调单')){
+      reason='原订单在本期下单且本期完结。';
+    }else if(review.status==='暂不符合'){
       status='暂不符合';
-      reason='本批原订单须逐笔通过。可展开查看并核对所选范围。';
-    }else if(originalCents===null||originals.some(item=>item.status==='待补充资料')){
+      reason='原单或新单未满足调单条件，可展开查看。';
+    }else if(originalCents===null||review.status==='待补充资料'){
       status='待补充资料';
-      reason='请补齐各笔原订单的历史已计GMV或前置校验资料。';
+      reason='请补齐原订单的历史已计GMV或前置校验资料。';
     }else if(successor.settled){
       status='新单GMV已锁定';
       reason='请核对已结算的新订单及对应业绩处理记录。';
     }else{
-      const usedBy=[successor.id,...ids].map(id=>usedOrders.get(id)).find(Boolean);
+      const usedBy=usedOrders.get(successor.id)||usedOrders.get(original.id);
       if(usedBy){
         status='订单重复使用';
         reason='订单已计入本月调单 '+usedBy+'，请核对关联范围。';
       }else{
         deltaCents=successorCents-originalCents;
-        for(const id of [successor.id,...ids])usedOrders.set(id,event.id);
+        usedOrders.set(successor.id,event.id);
+        usedOrders.set(original.id,event.id);
       }
     }
-    rows.push({event,successor,originals,originalCents,successorCents,deltaCents,status,reason});
+    rows.push({event,successor,original,review,originalCents,successorCents,deltaCents,status,reason});
   }
   return rows.reverse();
 }
@@ -2791,25 +2836,25 @@ const signedCents=cents=>cents>0?'+'+displayCents(cents):displayCents(cents);
 
 function adjustmentPrd() {
   return section('调单范围', fields([
-    ['原订单 / 新订单','一条关联记录为一批。本次勾选的订单是原订单，可有多笔，按订单号去重。发起单是新订单，一批一笔。同组合并带入的其他订单只展示关联关系。'],
+    ['原订单 / 新订单','原订单取当前有效关联组内创建最早的一笔，同一时间按订单号升序。通常发起单作为新订单；若发起单本身最早，本次所选订单作为新订单。历史多笔选择按创建时间确定对应的新订单。'],
     ['结算月','本页按所选自然月演示。已取消的关联退出模拟调单汇总。']
-  ]))+section('逐笔校验', fields([
+  ]))+section('调单条件', fields([
     ['双方','沿用原调单条件，原单与新单均须线下推广且推荐人一致。'],
     ['原订单','须本期完结、有已结算提成、有待支付账单。提成结算与订单结算是两个字段。本期下单且本期完结的原订单无需调单。'],
     ['新订单','须本期成功支付首期，期末前已发货且仍未完结。'],
-    ['批次结果','本次原订单须逐笔通过，且历史已计GMV齐全。全部原单命中免调则无需调单。部分原单未通过时整批待核对；缺资料时保留批次供核对。新单已锁定时展示原因。']
-  ]))+section('GMV差额与去重', `<p>${key('当月调单差额 = 新订单应计GMV − 本次原订单已计GMV合计')}。原单取历史已计金额。新单取订单按原规则应计的GMV。金额以分计算，元2位展示。</p><p>通过的批次在模拟当月业绩只计一笔差额，汇总到GMV“其他”。同一新单从当月普通新单全额中移出。按关联保存顺序核对订单重复占用，已计入当月调单的订单在后续冲突批次提示重复使用。历史已计原单金额保留。</p><p>导出按关联记录一行，含原订单清单、两边GMV、差额和逐笔结果。正式调单入账、负差额处理、实际账单和提成归属待确认。</p>`);
+    ['批次结果','原订单和新订单均须通过，原单历史已计GMV须齐全。命中免调则无需调单。缺资料或新单已锁定时展示对应原因。']
+  ]))+section('GMV差额与去重', `<p>${key('当月调单差额 = 新订单应计GMV − 原订单已计GMV')}。原单取历史已计金额。新单取订单按原规则应计的GMV。金额以分计算，元2位展示。</p><p>通过的批次在模拟当月业绩只计一笔差额，汇总到GMV“其他”。同一新单从当月普通新单全额中移出。按关联保存顺序核对订单重复占用，已计入当月调单的订单在后续冲突批次提示重复使用。历史已计原单金额保留。</p><p>导出按关联记录一行，含唯一原订单号、新订单号、两边GMV、差额和校验结果。正式调单入账、负差额处理、实际账单和提成归属待确认。</p>`);
 }
 
 function renderAdjustmentRows() {
   const rows=adjustmentRows(modal.month);
-  $('#commissionRows').innerHTML=`<div class="table-scroll"><table class="adjustment-table"><thead><tr><th>关联记录</th><th>原订单</th><th>新订单</th><th>原单已计合计(元)</th><th>新单应计(元)</th><th>当月差额(元)</th><th>调单结果</th></tr></thead><tbody>${
-    rows.length ? rows.map(({event,successor,originals,originalCents,successorCents,deltaCents,status,reason})=>`<tr>
-      <td>${esc(event.id)}</td><td>${originals.map(item=>esc(item.id)).join('<br>')}</td><td>${esc(successor.id)}</td>
+  $('#commissionRows').innerHTML=`<div class="table-scroll"><table class="adjustment-table"><thead><tr><th>关联记录</th><th>原订单</th><th>新订单</th><th>原单已计GMV(元)</th><th>新单应计(元)</th><th>当月差额(元)</th><th>调单结果</th></tr></thead><tbody>${
+    rows.length ? rows.map(({event,successor,original,review,originalCents,successorCents,deltaCents,status,reason})=>`<tr>
+      <td>${esc(event.id)}</td><td>${esc(original.id)}</td><td>${esc(successor.id)}</td>
       <td class="amount">${displayCents(originalCents)}</td><td class="amount">${displayCents(successorCents)}</td><td class="amount"><strong>${signedCents(deltaCents)}</strong></td>
       <td><strong class="${deltaCents!==null?'green':''}">${esc(status)}</strong>
         ${reason?`<p class="muted">${esc(reason)}</p>`:''}
-        <details><summary>查看逐笔校验</summary>${originals.map(item=>`<p><strong>${esc(item.id)}</strong> · ${esc(item.status)}<br>已计GMV ${item.counted===null?'待补充':money(item.counted)+' 元'}</p><ul>${item.rules.map(rule=>`<li><strong>${esc(rule.name)}</strong> · ${esc(rule.state)}<br><span class="muted">${esc(rule.reason)}</span></li>`).join('')}</ul>`).join('')}</details>
+        <details><summary>查看校验明细</summary><ul>${review.rules.map(rule=>`<li><strong>${esc(rule.name)}</strong> · ${esc(rule.state)}<br><span class="muted">${esc(rule.reason)}</span></li>`).join('')}</ul></details>
       </td>
     </tr>`).join('') : '<tr><td colspan="7" class="empty">本期暂无关联订单可校验</td></tr>'
   }</tbody></table></div>`;
@@ -2820,28 +2865,39 @@ function commissionRows(){
     const {orders,batches}=monthlyPerformance(modal.month);
     return [
       ...orders.map(o=>({o,r:null,gmv:gmv(o),remark:'订单按原规则统计（样例）'})),
-      ...batches.map(({event,successor,deltaCents})=>({o:successor,r:null,gmv:deltaCents/100,remark:'调单差额 · '+event.id,batch:event}))
+      ...batches.map(({event,successor,original,deltaCents})=>({o:successor,r:null,gmv:deltaCents/100,remark:'调单差额 · '+event.id,batch:event,original}))
     ];
   }
   if(modal.tab==='提成明细')return receipts(modal.month).map(({o,r})=>({o,r,gmv:0,remark:'真实收款（样例）'}));
   return [];
 }
-function renderCommissionRows(){if(modal.tab===adjustmentTab){renderAdjustmentRows();return}const isGmv=modal.tab==='GMV明细',isCommission=modal.tab==='提成明细',rows=commissionRows();$('#commissionRows').innerHTML=`<div class="table-scroll"><table style="min-width:1450px"><thead><tr>${['明细状态','修正金额','修正状态','订单号','实际结算GMV','备注','账单金额','账单号','账单类型','结算批次','结算日期','结算类型','本次原订单号 '+tag(),...(isCommission?['支付流水号','回款金额','示例比例','示例提成']:[])].map(n=>'<th>'+n+'</th>').join('')}</tr></thead><tbody>${rows.map(({o,r,gmv:v,remark,batch})=>`<tr><td>${batch?'模拟已计入':'待确认'}</td><td>${batch?'—':'0.00'}</td><td>${batch?'—':'未修正'}</td><td>${o.id}</td><td>${money(v)}</td><td>${remark}</td><td>${batch?'—':money(r?r.amount:o.total)}</td><td>${batch?'—':'BILL-'+o.id.slice(-4)}</td><td>${batch?'—':'租金'}</td><td>DEMO-${modal.month}</td><td>${modal.month}-02</td><td>${batch?'调单差额':isGmv?'GMV':'回款'}</td><td>${esc((batch?eventSourceIds(batch):orderOriginalIds(o)).join(' / ')||'—')}</td>${isCommission?`<td>${r.id}</td><td>${money(r.amount)}</td><td>4.00%</td><td>${money(Math.round(r.amount*4)/100)}</td>`:''}</tr>`).join('')||`<tr><td colspan="${isCommission?17:13}" class="empty">暂无数据（本样例未构造该类结算事件）</td></tr>`}</tbody></table></div><p style="text-align:right;font-size:13px">${isGmv?'实际结算GMV合计：￥'+money(rows.reduce((a,x)=>a+x.gmv,0)):isCommission?'回款合计：￥'+money(rows.reduce((a,x)=>a+x.r.amount,0))+'　示例提成合计：￥'+money(rows.reduce((a,x)=>a+Math.round(x.r.amount*4)/100,0)):'共 0 条'}</p>`}
+function renderCommissionRows(){if(modal.tab===adjustmentTab){renderAdjustmentRows();return}const isGmv=modal.tab==='GMV明细',isCommission=modal.tab==='提成明细',rows=commissionRows();$('#commissionRows').innerHTML=`<div class="table-scroll"><table style="min-width:1450px"><thead><tr>${['明细状态','修正金额','修正状态','订单号','实际结算GMV','备注','账单金额','账单号','账单类型','结算批次','结算日期','结算类型','原订单号 '+tag(),...(isCommission?['支付流水号','回款金额','示例比例','示例提成']:[])].map(n=>'<th>'+n+'</th>').join('')}</tr></thead><tbody>${rows.map(({o,r,gmv:v,remark,batch,original})=>`<tr><td>${batch?'模拟已计入':'待确认'}</td><td>${batch?'—':'0.00'}</td><td>${batch?'—':'未修正'}</td><td>${o.id}</td><td>${money(v)}</td><td>${remark}</td><td>${batch?'—':money(r?r.amount:o.total)}</td><td>${batch?'—':'BILL-'+o.id.slice(-4)}</td><td>${batch?'—':'租金'}</td><td>DEMO-${modal.month}</td><td>${modal.month}-02</td><td>${batch?'调单差额':isGmv?'GMV':'回款'}</td><td>${esc(original?.id||originalOrder(o)?.id||'—')}</td>${isCommission?`<td>${r.id}</td><td>${money(r.amount)}</td><td>4.00%</td><td>${money(Math.round(r.amount*4)/100)}</td>`:''}</tr>`).join('')||`<tr><td colspan="${isCommission?17:13}" class="empty">暂无数据（本样例未构造该类结算事件）</td></tr>`}</tbody></table></div><p style="text-align:right;font-size:13px">${isGmv?'实际结算GMV合计：￥'+money(rows.reduce((a,x)=>a+x.gmv,0)):isCommission?'回款合计：￥'+money(rows.reduce((a,x)=>a+x.r.amount,0))+'　示例提成合计：￥'+money(rows.reduce((a,x)=>a+Math.round(x.r.amount*4)/100,0)):'共 0 条'}</p>`}
 function csvDownload(name,rows){const protect=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s)&&!/^[-+]?\d+(?:\.\d+)?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const csv='\uFEFF'+rows.map(r=>r.map(protect).join(',')).join('\r\n');const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('已导出 '+(rows.length-1)+' 条模拟记录')}
-function exportOrders(){const rows=filtered();csvDownload('CRM订单关联_当前查询_20261202',[['订单编号','本次原订单号','下单人','商家','创建时间','订单状态','总租金(元)','订单GMV(元)','累计实收(元)','关联状态','关联订单号（全部）','关联原因','关联时间','操作人'],...rows.map(o=>[o.id,orderOriginalIds(o).join(' / '),o.customer,o.merchant,o.created,o.status,money(o.total),money(gmv(o)),money(o.paid),relationRole(o),associatedOrders(o).map(x=>x.id).join(' / '),o.reason,o.linkedAt,o.operator])])}
+function exportOrders(){const rows=filtered();csvDownload('CRM订单关联_当前查询_20261202',[['订单编号','原订单号','下单人','商家','创建时间','订单状态','总租金(元)','订单GMV(元)','累计实收(元)','关联状态','关联订单号（全部）','关联原因','关联时间','操作人'],...rows.map(o=>[o.id,originalOrder(o)?.id||'',o.customer,o.merchant,o.created,o.status,money(o.total),money(gmv(o)),money(o.paid),relationRole(o),associatedOrders(o).map(x=>x.id).join(' / '),o.reason,o.linkedAt,o.operator])])}
 function exportDetail(){if(modal.tab===adjustmentTab){
-  const rows=adjustmentRows(modal.month).map(({event,successor,originals,originalCents,successorCents,deltaCents,status,reason})=>[
-    modal.month,event.id,originals.map(item=>item.id).join(' / '),successor.id,
+  const rows=adjustmentRows(modal.month).map(({event,successor,original,review,originalCents,successorCents,deltaCents,status,reason})=>[
+    modal.month,event.id,original.id,successor.id,
     originalCents===null?'':displayCents(originalCents),displayCents(successorCents),deltaCents===null?'':displayCents(deltaCents),
-    status,reason,originals.map(item=>item.id+' · '+item.status+' · 已计GMV '+(item.counted===null?'待补充':money(item.counted))+' · '+item.rules.map(rule=>rule.name+' '+rule.state+' '+rule.reason).join(' / ')).join(' | ')
+    status,reason,review.rules.map(rule=>rule.name+' '+rule.state+' '+rule.reason).join(' / ')
   ]);
-  csvDownload('关联调单校验_'+modal.month,[['结算月份','关联记录','原订单号','新订单号','原单已计GMV合计(元)','新单应计GMV(元)','当月调单差额(元)','调单结果','批次原因','逐笔校验'],...rows]);
+  csvDownload('关联调单校验_'+modal.month,[['结算月份','关联记录','原订单号','新订单号','原单已计GMV(元)','新单应计GMV(元)','当月调单差额(元)','调单结果','处理说明','校验明细'],...rows]);
   return;
-}const rows=commissionRows(),isC=modal.tab==='提成明细';csvDownload('销售提成_'+modal.month+'_'+modal.tab,[['明细类型','明细状态','订单号','本次原订单号','账单号','支付流水号','账单类型','结算批次','结算日期','结算类型','实际结算GMV(元)','回款金额(元)','示例比例','示例提成(元)','备注'],...rows.map(x=>[modal.tab,x.batch?'模拟已计入':'待确认',x.o.id,(x.batch?eventSourceIds(x.batch):orderOriginalIds(x.o)).join(' / '),x.batch?'':'BILL-'+x.o.id.slice(-4),x.r?.id||'',x.batch?'':'租金','DEMO-'+modal.month,modal.month+'-02',x.batch?'调单差额':isC?'回款':'GMV',money(x.gmv),x.r?money(x.r.amount):'',isC?'4.00%':'',isC?money(Math.round(x.r.amount*4)/100):'',x.remark])])}
+}const rows=commissionRows(),isC=modal.tab==='提成明细';csvDownload('销售提成_'+modal.month+'_'+modal.tab,[['明细类型','明细状态','订单号','原订单号','账单号','支付流水号','账单类型','结算批次','结算日期','结算类型','实际结算GMV(元)','回款金额(元)','示例比例','示例提成(元)','备注'],...rows.map(x=>[modal.tab,x.batch?'模拟已计入':'待确认',x.o.id,x.original?.id||originalOrder(x.o)?.id||'',x.batch?'':'BILL-'+x.o.id.slice(-4),x.r?.id||'',x.batch?'':'租金','DEMO-'+modal.month,modal.month+'-02',x.batch?'调单差额':isC?'回款':'GMV',money(x.gmv),x.r?money(x.r.amount):'',isC?'4.00%':'',isC?money(Math.round(x.r.amount*4)/100):'',x.remark])])}
 function legacy(){modal={type:'info'};showModal('既有功能说明','<p>此入口沿用现有系统；本次原型只展示入口位置，业务行为与字段保持现有规则。</p><p>请通过「关联订单」或销售提成「查看明细」评审本次需求。</p>','','info',false)}
-document.addEventListener('click',e=>{const navButton=e.target.closest('[data-view]');if(navButton){go(navButton.dataset.view);return}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,id=b.dataset.id;switch(a){case 'close':closeModal();break;case 'legacy':legacy();break;case 'select-all':$$('.order-table tbody input[type=checkbox]').forEach(x=>x.checked=b.checked);break;case 'query-orders':orderFilter={};$$('#page [data-filter]').forEach(x=>orderFilter[x.dataset.filter]=x.value);pageNo=1;renderOrders();toast('查询完成：'+filtered().length+'条');break;case 'reset-orders':orderFilter={};activeTab='全部';pageNo=1;renderOrders();break;case 'status-tab':activeTab=b.dataset.tab;pageNo=1;renderOrders();break;case 'order-prev':pageNo--;renderOrders();break;case 'order-next':pageNo++;renderOrders();break;case 'order-page':pageNo=+b.dataset.n;renderOrders();break;case 'export-orders':exportOrders();break;case 'filter-help':modal={type:'info'};showModal('筛选说明','<p>原筛选保留，末尾新增「关联状态」，选项为全部、已关联、未关联。查询后生效，条件之间为 AND；原型订单编号支持模糊查询，创建时间支持“YYYY-MM-DD 至 YYYY-MM-DD”。</p>','','info',false);break;case 'link-order':openChoose(id);break;case 'candidate-query':modal.query=$('#candidateQuery').value.trim();modal.pickPage=1;renderCandidates();break;case 'candidate-reset':modal.query='';modal.pickPage=1;$('#candidateQuery').value='';renderCandidates();break;case 'candidate-prev':modal.pickPage--;renderCandidates();break;case 'candidate-next':modal.pickPage++;renderCandidates();break;case 'candidate-toggle-page':toggleCandidatePage(b.checked);break;case 'candidate-remove':modal.selected=modal.selected.filter(x=>x!==id);renderCandidates();break;case 'save-relation':saveRelation();break;case 'relation':relationModal(id);break;case 'manage-unlink':manageUnlink(id);break;case 'unlink-preview':openUnlink(b.dataset.event,id);break;case 'unlink-confirm':confirmUnlink();break;case 'detail':openOrderDetail(id);break;case 'detail-back':go('orders');window.scrollTo(0,detailReturnScroll);break;case 'detail-page-tab':detailTab=b.dataset.tab;renderOrderDetail();setPrd();break;case 'detail-note-tab':detailNoteTab=b.dataset.tab;renderOrderDetail();break;case 'detail-add-note':addDetailNote();break;case 'detail-return-records':showReturnRecords();break;case 'detail-customer-orders':detailCustomerOrders(b.dataset.status);break;case 'history':case 'relation-history':historyModal(id);break;case 'query-products':productFilter={};$$('#page [data-filter]').forEach(x=>productFilter[x.dataset.filter]=x.value.trim());renderProducts();$$('#page [data-filter]').forEach(x=>{if(productFilter[x.dataset.filter])x.value=productFilter[x.dataset.filter]});toast('查询完成');break;case 'reset-products':productFilter={};renderProducts();break;case 'product-tab':case 'product-type':b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));toast('样例商品同时适用于当前分类');break;case 'create':selectedProduct=id;draft={};go('create');break;case 'back-products':go('products');break;case 'generate':generate(b.dataset.kind);break;case 'copy-checkout':void copyCheckoutLink();break;case 'consume':void consume();break;case 'to-orders':closeModal();try{history.replaceState(null,'',orderListURL(id))}catch{}orderFilter={'订单编号':id};activeTab='全部';pageNo=1;go('orders');window.scrollTo(0,0);break;case 'bill':captureDraft();modal={type:'bill'};showModal('查看账单',`<p>模拟计划：${draft.bill==='一次性付清'?'1期 × 总租金 ￥'+money(+draft.rent*+draft.qty*12):'12期 × 月租金 ￥'+money(+draft.rent*+draft.qty)}</p><p>总租金 ￥${money(+draft.rent*+draft.qty*12)}。首期日期 ${esc(draft.start)}，正式账单仍按现有账单引擎生成。</p>`,'','info',false);break;case 'commission-query':captureCommissionFilters();if(commissionFilter.joinStart&&commissionFilter.joinEnd&&commissionFilter.joinStart>commissionFilter.joinEnd){toast('入职开始日期不能晚于结束日期');break}renderCommission();break;case 'commission-reset':commissionMonth='2026-12';commissionFilter={};commissionTab='全部';renderCommission();break;case 'commission-status-tab':commissionTab=b.dataset.tab;renderCommission();break;case 'commission-export-summary':exportCommissionSummary();break;case 'commission-detail':openCommission();break;case 'commission-adjustment':openCommission(adjustmentTab);break;case 'commission-export':openCommission('提成明细');exportDetail();break;case 'detail-tab':modal.tab=b.dataset.tab;$$('#commissionTabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab===modal.tab));renderCommissionRows();$('#overlay .modal-context-prd .prd-content').innerHTML=modalPrd('commission');break;case 'export-current-detail':exportDetail();break;}});
+document.addEventListener('click',e=>{const navButton=e.target.closest('[data-view]');if(navButton){go(navButton.dataset.view);return}const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,id=b.dataset.id;switch(a){case 'close':closeModal();break;case 'legacy':legacy();break;case 'select-all':$$('.order-table tbody input[type=checkbox]').forEach(x=>x.checked=b.checked);break;case 'query-orders':orderFilter={};$$('#page [data-filter]').forEach(x=>orderFilter[x.dataset.filter]=x.value);pageNo=1;renderOrders();toast('查询完成：'+filtered().length+'条');break;case 'reset-orders':orderFilter={};activeTab='全部';pageNo=1;renderOrders();break;case 'status-tab':activeTab=b.dataset.tab;pageNo=1;renderOrders();break;case 'order-prev':pageNo--;renderOrders();break;case 'order-next':pageNo++;renderOrders();break;case 'order-page':pageNo=+b.dataset.n;renderOrders();break;case 'export-orders':exportOrders();break;case 'filter-help':modal={type:'info'};showModal('筛选说明','<p>原筛选保留，末尾新增「关联状态」，选项为全部、已关联、未关联。查询后生效，条件之间为 AND；原型订单编号支持模糊查询，创建时间支持“YYYY-MM-DD 至 YYYY-MM-DD”。</p>','','info',false);break;case 'link-order':openChoose(id);break;case 'candidate-query':modal.query=$('#candidateQuery').value.trim();modal.pickPage=1;renderCandidates();break;case 'candidate-reset':modal.query='';modal.pickPage=1;$('#candidateQuery').value='';renderCandidates();break;case 'candidate-prev':modal.pickPage--;renderCandidates();break;case 'candidate-next':modal.pickPage++;renderCandidates();break;case 'candidate-remove':modal.selected=null;renderCandidates();break;case 'save-relation':saveRelation();break;case 'relation':relationModal(id);break;case 'manage-unlink':manageUnlink(id);break;case 'unlink-preview':openUnlink(b.dataset.event,id);break;case 'unlink-confirm':confirmUnlink();break;case 'detail':openOrderDetail(id);break;case 'detail-back':go('orders');window.scrollTo(0,detailReturnScroll);break;case 'detail-page-tab':detailTab=b.dataset.tab;renderOrderDetail();setPrd();break;case 'detail-note-tab':detailNoteTab=b.dataset.tab;renderOrderDetail();break;case 'detail-add-note':addDetailNote();break;case 'detail-return-records':showReturnRecords();break;case 'detail-customer-orders':detailCustomerOrders(b.dataset.status);break;case 'history':case 'relation-history':historyModal(id);break;case 'query-products':productFilter={};$$('#page [data-filter]').forEach(x=>productFilter[x.dataset.filter]=x.value.trim());renderProducts();$$('#page [data-filter]').forEach(x=>{if(productFilter[x.dataset.filter])x.value=productFilter[x.dataset.filter]});toast('查询完成');break;case 'reset-products':productFilter={};renderProducts();break;case 'product-tab':case 'product-type':b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));toast('样例商品同时适用于当前分类');break;case 'create':selectedProduct=id;draft={};go('create');break;case 'back-products':go('products');break;case 'generate':generate(b.dataset.kind);break;case 'copy-checkout':void copyCheckoutLink();break;case 'consume':void consume();break;case 'to-orders':closeModal();try{history.replaceState(null,'',orderListURL(id))}catch{}orderFilter={'订单编号':id};activeTab='全部';pageNo=1;go('orders');window.scrollTo(0,0);break;case 'bill':captureDraft();modal={type:'bill'};showModal('查看账单',`<p>模拟计划：${draft.bill==='一次性付清'?'1期 × 总租金 ￥'+money(+draft.rent*+draft.qty*12):'12期 × 月租金 ￥'+money(+draft.rent*+draft.qty)}</p><p>总租金 ￥${money(+draft.rent*+draft.qty*12)}。首期日期 ${esc(draft.start)}，正式账单仍按现有账单引擎生成。</p>`,'','info',false);break;case 'commission-query':captureCommissionFilters();if(commissionFilter.joinStart&&commissionFilter.joinEnd&&commissionFilter.joinStart>commissionFilter.joinEnd){toast('入职开始日期不能晚于结束日期');break}renderCommission();break;case 'commission-reset':commissionMonth='2026-12';commissionFilter={};commissionTab='全部';renderCommission();break;case 'commission-status-tab':commissionTab=b.dataset.tab;renderCommission();break;case 'commission-export-summary':exportCommissionSummary();break;case 'commission-detail':openCommission();break;case 'commission-adjustment':openCommission(adjustmentTab);break;case 'commission-export':openCommission('提成明细');exportDetail();break;case 'detail-tab':modal.tab=b.dataset.tab;$$('#commissionTabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab===modal.tab));renderCommissionRows();$('#overlay .modal-context-prd .prd-content').innerHTML=modalPrd('commission');break;case 'export-current-detail':exportDetail();break;}});
 document.addEventListener('input',e=>{if(e.target.id==='detailNote')$('#detailNoteCount').textContent=e.target.value.length});
-document.addEventListener('change',e=>{if(e.target.id==='commissionPageSize'){commissionPageSize=+e.target.value;renderCommission();return}if(e.target.id==='pageSize'){pageSize=+e.target.value;pageNo=1;renderOrders()}if(e.target.name==='source'&&modal?.type==='choose'){const id=e.target.value;if(e.target.checked&&!modal.selected.includes(id)){const invalid=reasonDisabled(get(id),get(modal.target));if(invalid){renderCandidates();toast('该订单当前不可选择，请重新选择');return}modal.selected.push(id)};if(!e.target.checked)modal.selected=modal.selected.filter(x=>x!==id);renderCandidates()}});
+document.addEventListener('change',e=>{if(e.target.id==='commissionPageSize'){commissionPageSize=+e.target.value;renderCommission();return}if(e.target.id==='pageSize'){pageSize=+e.target.value;pageNo=1;renderOrders()}if(e.target.name==='source'&&e.target.checked&&modal?.type==='choose'){
+  const id=e.target.value;
+  const invalid=reasonDisabled(get(id),get(modal.target));
+  if(invalid){
+    renderCandidates();
+    toast('该订单当前不可选择，请重新选择');
+    return;
+  }
+  modal.selected=id;
+  renderCandidates();
+  $$('input[name="source"]').find(input=>input.value===id)?.focus();
+}});
 document.addEventListener('keydown',e=>{if(!$('#overlay').hidden){if(e.key==='Escape'){e.preventDefault();closeModal()}if(e.key==='Tab'){const elements=$$('#overlay button:not(:disabled),#overlay input:not(:disabled),#overlay textarea,#overlay select,#overlay summary').filter(x=>x.getClientRects().length);const first=elements[0],last=elements.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}});
 $('#prdToggle').onclick=()=>{const c=$('#layout').classList.toggle('collapsed');$('#prdToggle').textContent=c?'展开 PRD':'收起';$('#prdToggle').setAttribute('aria-expanded',String(!c))};
 function widthSet(n){const w=Math.max(280,Math.min(620,n));document.documentElement.style.setProperty('--prd',w+'px');$('#resizer').setAttribute('aria-valuenow',w);try{localStorage.setItem('mei-crm-prd-width',w)}catch{}}
@@ -2849,8 +2905,8 @@ try{const w=+localStorage.getItem('mei-crm-prd-width');if(w>=280)widthSet(w)}cat
 $('#resizer').onpointerdown=e=>{e.preventDefault();const s=e.clientX,w=$('.prototype-prd').getBoundingClientRect().width;$('#resizer').setPointerCapture(e.pointerId);$('#resizer').onpointermove=x=>widthSet(w+s-x.clientX);$('#resizer').onpointerup=()=>{$('#resizer').onpointermove=null}};
 $('#resizer').onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home'].includes(e.key)){e.preventDefault();widthSet(e.key==='Home'?350:+$('#resizer').getAttribute('aria-valuenow')+(e.key==='ArrowLeft'?20:-20))}};
 $('#ratioReset').onclick=$('#resizer').ondblclick=()=>widthSet(350);
-$('#resetDemo').onclick=()=>{modal={type:'reset'};showModal('重置本地模拟数据','<p>恢复15笔初始模拟订单和3条关联记录。本机浏览器中本原型新增的模拟订单、关系和历史将被清空。</p>',btn('确认重置','do-reset','','primary'),'info',false)};
-document.addEventListener('click',e=>{if(e.target.closest('[data-act="do-reset"]')){db=initial();ensureMerchantScopeExample();ensureAdjustmentExample();ensureAwaitingReceiptExample();ensureMultiOriginalExample();ensureRelationAudit();persist();draft={};orderFilter={};pageNo=1;closeModal();go('orders');toast('已恢复初始模拟数据')}});
+$('#resetDemo').onclick=()=>{modal={type:'reset'};showModal('重置本地模拟数据','<p>恢复15笔初始模拟订单和4条关联记录。本机浏览器中本原型新增的模拟订单、关系和历史将被清空。</p>',btn('确认重置','do-reset','','primary'),'info',false)};
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="do-reset"]')){db=initial();ensureMerchantScopeExample();ensureAdjustmentExample();ensureAwaitingReceiptExample();ensureOriginalOrderExample();ensureRelationAudit();persist();draft={};orderFilter={};pageNo=1;closeModal();go('orders');toast('已恢复初始模拟数据')}});
 function ensureAwaitingReceiptExample() {
   const id='O261202CASE0002';
   if (get(id)) return;
@@ -2894,34 +2950,40 @@ function ensureAdjustmentExample() {
     selectedIds:[sourceId],affectedIds:[sourceId,successorId],
     at:successor.linkedAt,actor:'销售甲',reason:successor.reason});
 }
-function ensureMultiOriginalExample(){
+function ensureOriginalOrderExample(){
   const ids=['O261125ADJ0003','O261126ADJ0004','O261202ADJ0005'];
   if(ids.some(get))return;
   const [firstId,secondId,successorId]=ids;
   const base=get('O261202CASE0001');
   const common={...base,associationGroup:'GROUP-'+firstId,parent:null,selectedOrderIds:[],reason:'',linkedAt:'',operator:'',orderSettled:false,receipt:[]};
   const referrer='示例推荐人乙';
-  const originals=[4800,2400].map((amount,index)=>({
+  const priorOrders=[4800,2400].map((amount,index)=>({
     ...common,id:ids[index],created:'2026-11-'+(25+index)+' 09:00:00',
-    customer:'原下单人'+(index+1),phone:'138****012'+(1+index),status:'已完结',settled:true,total:amount,paid:amount/2,
+    customer:'历史下单人'+(index+1),phone:'138****012'+(1+index),status:'已完结',settled:true,total:amount,paid:amount/2,
     receipt:[{id:'PAY-MULTI-'+(index+1),at:'2026-11-'+(25+index),amount:amount/2}],
     detail:{promotionChannel:'线下推广',bills:[{id:'BILL-MULTI-'+(index+1),type:'租金',originalAmount:amount/2,amount:amount/2,paid:0,status:'等待支付'}]},
     adjustment:{referrer,completedAt:'2026-12-01 09:00:00',commissionSettled:true,countedGMV:amount}
   }));
+  const previousLinkAt='2026-12-01 09:30:00';
+  Object.assign(priorOrders[1],{parent:firstId,selectedOrderIds:[firstId],reason:'关联此前租赁订单',linkedAt:previousLinkAt,operator:'销售甲'});
   const successor={
     ...common,id:successorId,created:'2026-12-02 09:00:00',customer:'新下单人示例',phone:'138****0123',
-    parent:firstId,selectedOrderIds:[firstId,secondId],status:'待收货',settled:false,total:8000,paid:800,
-    reason:'两笔原租赁订单合并换单',linkedAt:'2026-12-02 12:00:00',operator:'销售甲',
+    parent:secondId,selectedOrderIds:[secondId],status:'待收货',settled:false,total:8000,paid:800,
+    reason:'关联前一笔订单，延续同一租赁业务',linkedAt:'2026-12-02 12:00:00',operator:'销售甲',
     receipt:[{id:'PAY-MULTI-3',at:'2026-12-02 09:15:00',amount:800}],
     detail:{promotionChannel:'线下推广',firstPaymentAt:'2026-12-02 09:15:00'},
     adjustment:{referrer,firstPayment:{at:'2026-12-02 09:15:00',success:true},shippedAt:'2026-12-02 11:00:00'}
   };
-  db.orders.push(...originals,successor);
-  db.history.unshift({id:'REL-DEMO-MULTI',event:'关联订单',order:successorId,parent:firstId,
-    selectedIds:[firstId,secondId],affectedIds:ids,at:successor.linkedAt,actor:'销售甲',reason:successor.reason});
+  db.orders.push(...priorOrders,successor);
+  db.history.unshift(
+    {id:'REL-DEMO-OLDEST',event:'关联订单',order:successorId,parent:secondId,
+      selectedIds:[secondId],affectedIds:ids,at:successor.linkedAt,actor:'销售甲',reason:successor.reason},
+    {id:'REL-DEMO-OLDER',event:'关联订单',order:secondId,parent:firstId,
+      selectedIds:[firstId],affectedIds:[firstId,secondId],at:previousLinkAt,actor:'销售甲',reason:priorOrders[1].reason}
+  );
 }
 
-ensureMerchantScopeExample();ensureAdjustmentExample();ensureAwaitingReceiptExample();ensureMultiOriginalExample();ensureRelationAudit();persist();const openedOrderId=new URL(location.href).searchParams.get('orderId');if(openedOrderId)orderFilter={'订单编号':openedOrderId};go('orders');
+ensureMerchantScopeExample();ensureAdjustmentExample();ensureAwaitingReceiptExample();ensureOriginalOrderExample();ensureRelationAudit();persist();const openedOrderId=new URL(location.href).searchParams.get('orderId');if(openedOrderId)orderFilter={'订单编号':openedOrderId};go('orders');
 window.addEventListener('storage', event => {
   if (event.key === STORE && event.newValue) {
     try { db = latestCheckoutData(); } catch {}
