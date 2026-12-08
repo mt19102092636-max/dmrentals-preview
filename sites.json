@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-08T13:38:09+08:00",
+  "updatedAt": "2026-12-08T13:50:47+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -60,10 +60,10 @@
     },
     {
       "slug": "crm-order-association",
-      "name": "CRM订单关联与调单差额",
-      "summary": "关联时校验原单和新单均为线下推广且推荐人一致。支持单选原单或已有组、两步取消和按组试算差额。",
+      "name": "CRM订单关联与财务确认",
+      "summary": "CRM 支持关联原订单。运营后台新增关联订单确认，财务可核对试算、手动调整差额并确认计入模拟业绩。",
       "path": "previews/crm-order-association/",
-      "updatedAt": "2026-12-08T13:38:09+08:00",
+      "updatedAt": "2026-12-08T13:50:47+08:00",
       "createdAt": "2026-12-02T18:50:26+08:00"
     },
     {
