@@ -2398,6 +2398,9 @@ function originalOrder(o){
   const members=groupMembers(o);
   return members.length>1?members.sort(compareOrders)[0]:null;
 }
+function orderPair(current,candidate){
+  return compareOrders(current,candidate)<=0?[current,candidate]:[candidate,current];
+}
 const toCents=amount=>Math.round(amount*100);
 const eligibleGmv=o=>o.status==='已取消'?0:(o.adjustment?.eligibleGMV ?? o.total);
 const gmv=o=>o.adjustment?.countedGMV ?? eligibleGmv(o);
@@ -2516,15 +2519,15 @@ function confirmUnlink(){
     error('取消关联未保存，请重试');
   }
 }
-function saveOrderPair(target,source,reason){
-  const at=now(),original=[target,source].sort(compareOrders)[0];
+function saveOrderPair(current,candidate,reason){
+  const [original]=orderPair(current,candidate),at=now();
   const associationGroup='GROUP-'+original.id,relationSeq=db.relationSeq+1;
   const event={id:'REL-'+String(relationSeq).padStart(6,'0'),auditSeq:relationSeq,at,actor:'销售甲',
-    event:'关联订单',order:target.id,parent:source.id,selectedIds:[source.id],affectedIds:[target.id,source.id],reason};
+    event:'关联订单',order:current.id,parent:candidate.id,selectedIds:[candidate.id],affectedIds:[current.id,candidate.id],reason};
   const orders=db.orders.map(order=>{
-    if(order.id===source.id)return {...order,associationGroup};
-    if(order.id!==target.id)return order;
-    return {...order,associationGroup,parent:source.id,selectedOrderIds:[source.id],reason,linkedAt:at,operator:event.actor};
+    if(order.id===candidate.id)return {...order,associationGroup};
+    if(order.id!==current.id)return order;
+    return {...order,associationGroup,parent:candidate.id,selectedOrderIds:[candidate.id],reason,linkedAt:at,operator:event.actor};
   });
   const next={...db,orders,relationSeq,history:[event,...db.history]};
   localStorage.setItem(STORE,JSON.stringify(next));
@@ -2546,7 +2549,7 @@ function prdFor(v){
  ['关联状态','已关联表示当前订单已与另一笔订单建立关系；未关联表示当前订单可按条件发起关联。与订单审核、付款、履约状态无关。'],
  ['关联订单','显示另一笔关联订单的数量。点击「查看关联」核对双方订单。旧版原型中用户已操作的历史关联可继续查看和解除。'],
  ['关联状态筛选','全部、已关联、未关联。点击查询生效，重置为全部；与其他筛选AND组合，一订单一行。']
- ]))+section('关联操作',`<p>点击当前订单“关联订单”，${key('仅支持一对一关联，双方均须未关联')}。未关联订单须满足发起状态、为线下推广且有推荐人，才能发起。确认后以创建最早的一笔为原订单。${key('已关联订单仅显示“取消关联”，不显示“关联订单”')}。</p><p>按当前订单的履约状态判断。${key(associationStageLabel)}。待付款、待审核、待发货及已取消等状态隐藏入口，提交时复核履约状态、推广渠道和推荐人。结算时由运营后台财务在「关联订单确认」核对调单条件。</p>`)+section('原订单与调单',`<p>${key('两笔订单中创建时间最早的一笔为原订单')}。时间相同按订单号升序。关联时校验原订单与当前订单均为线下推广，推荐人一致。销售提成结算时按该原订单和符合条件的新订单试算差额。</p>`)+section('取消关联',`<p>从已关联订单的操作列点击「取消关联」。${key('弹窗列出当前订单及将解除关联的订单号，并说明取消后的状态和调单影响')}，点击「确认」后解除当前订单的关联，点击「取消」或关闭弹窗时保留当前关系。</p><p>取消后双方恢复未关联。如影响已确认业绩，由财务复核后更新。</p>`)+section('查看与导出',`<p>查看关联仅保留在订单信息的“订单关联信息”区域，操作列不重复展示；点击查看关联双方，其中“查看订单”${key('新开网页，按该订单号精确筛选订单列表')}，原页面保留。导出按当前查询的全部分页，一订单一行，附原订单号、关联订单号、原因及操作信息；金额元2位。</p>`);
+ ]))+section('关联操作',`<p>销售可从原订单或新订单发起。${key('仅支持一对一关联，双方均须未关联')}。发起订单须为线下推广且有推荐人，履约状态须达到待收货或后续允许的状态。已关联订单的操作入口为「取消关联」。</p><p>选择和提交时按两笔订单各自的角色校验。结算时由运营后台财务在「关联订单确认」核对调单条件。</p>`)+section('原订单与调单',`<p>${key('两笔订单中创建较早的一笔为原订单，另一笔为新订单')}。时间相同按订单号升序。${key('原订单须履约完结且订单未结算')}。${associationStageLabel}。两笔订单均须为同一商家的线下推广订单，且推荐人一致。销售提成结算时按原订单和符合条件的新订单试算差额。</p>`)+section('取消关联',`<p>从已关联订单的操作列点击「取消关联」。${key('弹窗列出当前订单及将解除关联的订单号，并说明取消后的状态和调单影响')}，点击「确认」后解除当前订单的关联，点击「取消」或关闭弹窗时保留当前关系。</p><p>取消后双方恢复未关联。如影响已确认业绩，由财务复核后更新。</p>`)+section('查看与导出',`<p>查看关联仅保留在订单信息的“订单关联信息”区域，操作列不重复展示；点击查看关联双方，其中“查看订单”${key('新开网页，按该订单号精确筛选订单列表')}，原页面保留。导出按当前查询的全部分页，一订单一行，附原订单号、关联订单号、原因及操作信息；金额元2位。</p>`);
  if(v==='products')return section('创建订单入口','<p>在商品行点击“创建订单”填写下单信息。返回商品列表保留原查询条件。</p>');
  if(v==='create')return section('创建订单','<p>填写下单信息后，可生成商品码、H5下单码或复制商品下单链接。客户完成下单后生成独立订单，后续可在订单列表查看履约状态并发起关联。</p>');
  return section('原有列表字段',fields([
@@ -2629,18 +2632,19 @@ function modalPrd(type){
  ]));
  if(type==='finance-manual'||type==='finance-manual-pick')return section('手工调单',`<p>归属人沿用当前销售。原订单单选、新订单多选，选择弹窗按订单编号查询。下一步校验所有订单，预览按新订单应计 GMV 合计减去原订单已计 GMV。确认新增后写入模拟调整记录。</p>`);
  if(type==='finance-queue'||type==='finance-review')return section('财务复核',`<p>按月查看原单、符合条件的新单、系统试算和已确认金额。打开「核对并确认」，弹窗直接以表格显示每笔新订单的校验项、结果及依据。财务核对后按系统差额确认计入业绩。</p><p>CRM 关系变化后标记“待复核”。再次确认前，业绩沿用上次确认结果。</p>`)+adjustmentPrd();
- if(type==='choose')return section('当前订单的发起条件',`<p>销售从未关联订单发起。当前订单须为线下推广且有推荐人。${key(associationStageLabel)}。已关联订单可查看和取消关联，恢复独立且满足履约状态后可重新发起。</p>`)+section('候选直接过滤：不展示',fields([
+ if(type==='choose')return section('当前订单的发起条件',`<p>销售可从原订单或新订单发起。当前订单须未关联、为线下推广且有推荐人，履约状态须达到待收货或后续允许的状态。选择候选后，系统按创建顺序判定双方角色。</p>`)+section('候选直接过滤：不展示',fields([
  ['当前订单和已关联订单','从候选中剔除，不计入总数。已关联订单解除原关联后，可按候选条件重新选择。'],
  ['推广渠道 / 推荐人',''+key('候选订单与当前订单均须为线下推广，且为同一推荐人')+'。推荐人按 ID 匹配。'],
- ['订单状态 / 结算','候选订单须已完结、交易完成或已完成，且未完成订单结算。提成结算与订单结算各取各自记录。'],
+ ['原订单资格',key('创建较早的一笔须为已完结、交易完成或已完成，且订单未结算')+'。提成结算状态单独读取。'],
+ ['新订单资格',associationStageLabel+'。'],
  ['商家范围 / 权限','只限定当前商家，越权及不同商家订单不展示；'+key('同一商家不限商品、规格或平台')+'。商品名称在表中展示供核对，不作为过滤条件。搜索、重置和总数均在过滤后计算。']
  ]))+section('可选范围与过滤规则',fields([
  ['表格字段','商家、商品名称取各订单自身信息；商品仅供核对。订单状态展示当前履约状态；订单结算状态、提成结算状态和账单付款状态分别读取各自记录。历史样例缺少订单结算字段时沿用原模拟标记。总租金为该单原金额，元2位。'],
- ['创建和完结时间','取该行候选订单的创建、完结时间，按北京时间显示至秒。缺失显示“—”。原订单在创建顺序上须早于当前订单，时间相同按订单号升序。'],
+ ['创建和完结时间','取该行候选订单的创建、完结时间，按北京时间显示至秒。缺失显示“—”。当前订单与候选订单均须有创建时间。时间相同按订单号升序，排在前面的一笔为原订单。'],
  ['列表展示','每笔符合条件的订单单独一行。按该行的订单号或脱敏下单人姓名搜索，总数只计算匹配的订单。'],
  ['无匹配','显示“暂无可关联的订单”，总数0。重置清空搜索。'],
  ['保存时失效','保存前重新校验两笔订单的关联状态及其他资格。任一订单已关联或资格变化时，提示具体原因，保留填写内容。']
- ]))+section('单选与原订单',`<p>${key('一笔订单只能关联另一笔订单')}。翻页或搜索保留当前选择，改选另一笔时替换原选择。</p><p>表格下显示「已选订单」和预计原订单。确认后，两笔订单中创建最早的一笔为原订单。</p>`)+section('填写与确认',fields([
+ ]))+section('单选与原订单',`<p>${key('一笔订单只能关联另一笔订单')}。翻页或搜索保留当前选择，改选另一笔时替换原选择。</p><p>表格下显示已选订单，以及系统按创建顺序判定的原订单和新订单。</p>`)+section('填写与确认',fields([
  ['关联原因','去首尾空格后1～200字，必填。'],
  ['确认','单选一个候选，填写原因并确认同一业务。首期支付、发货等调单条件在销售提成结算时核对。保存成功后，两笔订单均显示已关联。']
  ]));
@@ -2670,12 +2674,13 @@ function sameReferrer(original,current){
   return first&&second?first===second:null;
 }
 const associationStages=['待收货','租用中','归还中','逾期归还','逾期付款','完结中','交易完成','已完结','已完成'];
-const associationStageLabel='从待收货起可发起，支持'+associationStages.join('、');
+const associationStageLabel='新订单的履约状态须为'+associationStages.join('、');
 function currentBlockReason(target){
   if(role!=='sales')return '财务角色仅查看';
   if(!target)return '当前订单不存在';
   if(relationRole(target)==='已关联')return '当前订单已关联，请先取消原关联';
-  if(!associationStages.includes(target.status))return '当前订单状态为'+target.status+'，从待收货起可发起关联';
+  if(!target.created)return '当前订单缺少创建时间';
+  if(!associationStages.includes(target.status))return '当前订单状态为'+target.status+'，待收货及后续允许的状态可发起关联';
   if(!promotionChannel(target))return '当前订单缺少推广渠道';
   if(promotionChannel(target)!=='线下推广')return '当前订单须为线下推广';
   if(!referrerId(target))return '当前订单缺少推荐人';
@@ -2686,24 +2691,27 @@ function linkOrderButton(o,mark=true){
   if(relationRole(o)==='已关联')return btn('取消关联'+label,'unlink-open',`data-id="${o.id}"`,'link');
   return currentBlockReason(o)?'':btn('关联订单'+label,'link-order',`data-id="${o.id}"`,'link');
 }
-function reasonDisabled(source,target){
-  const blocked=currentBlockReason(target);
+function reasonDisabled(candidate,current){
+  const blocked=currentBlockReason(current);
   if(blocked)return blocked;
-  if(!source)return '关联订单不存在或无权限';
-  if(target.id===source.id)return '不能选择当前订单本身';
-  if(relationRole(source)==='已关联')return '所选订单已与其他订单关联，请选择未关联的订单';
-  if(source.merchant!==target.merchant)return '商家不一致';
-  if(!promotionChannel(source))return '原订单缺少推广渠道';
-  if(promotionChannel(source)!=='线下推广')return '原订单须为线下推广';
-  const referrerMatches=sameReferrer(source,target);
-  if(referrerMatches===null)return '原订单缺少推荐人';
-  if(!referrerMatches)return '原订单与当前订单的推荐人不一致';
-  if(!isCompletedOrder(source))return '原订单须已完结';
-  if(isOrderSettled(source))return '原订单已完成订单结算';
-  if(!source.created||!target.created||compareOrders(source,target)>=0)return '原订单须早于当前订单';
+  if(!candidate)return '关联订单不存在或无权限';
+  if(current.id===candidate.id)return '不能选择当前订单本身';
+  if(relationRole(candidate)==='已关联')return '所选订单已与其他订单关联，请选择未关联的订单';
+  if(candidate.merchant!==current.merchant)return '商家不一致';
+  if(!candidate.created)return '所选订单缺少创建时间';
+  if(!promotionChannel(candidate))return '所选订单缺少推广渠道';
+  if(promotionChannel(candidate)!=='线下推广')return '所选订单须为线下推广';
+  const referrerMatches=sameReferrer(candidate,current);
+  if(referrerMatches===null)return '所选订单缺少推荐人';
+  if(!referrerMatches)return '两笔订单的推荐人不一致';
+
+  const [original,successor]=orderPair(current,candidate);
+  if(!isCompletedOrder(original))return '原订单须为已完结、交易完成或已完成';
+  if(isOrderSettled(original))return '原订单已完成订单结算';
+  if(!associationStages.includes(successor.status))return '新订单须达到待收货或后续允许的状态';
   return '';
 }
-function openChoose(id){const target=get(id),blocked=currentBlockReason(target);if(blocked){toast(blocked);return}modal={type:'choose',target:id,selected:null,query:'',pickPage:1};showModal('关联订单',`<div class="notice">订单仅支持一对一关联。请选择一笔未关联的订单，创建最早的一笔为原订单。</div><dl class="kv"><dt>当前订单</dt><dd>${target.id}</dd><dt>商家 / 商品</dt><dd>${esc(target.merchant)} / ${esc(target.product)}（ID：${esc(target.productId)}）</dd><dt>推广渠道</dt><dd>${esc(promotionChannel(target)||'—')}</dd><dt>推荐人</dt><dd>${esc(referrerLabel(target)||'—')}</dd></dl><div class="searchbar"><input id="candidateQuery" type="search" aria-label="搜索可关联订单" placeholder="输入订单号或脱敏下单人姓名">${btn('查询','candidate-query','','primary')}${btn('重置','candidate-reset')}</div><div id="candidates"></div><h3>关联原因 <span class="required">*</span></h3><textarea id="relationReason" aria-label="关联原因" maxlength="200" rows="3" style="width:100%" placeholder="例如：更换下单人，同一笔租赁业务"></textarea><label class="checkline"><input id="relationAck" type="checkbox">我确认所选订单与当前订单属于同一笔租赁业务。</label>`,btn('确认关联','save-relation','','primary'),'choose');renderCandidates()}
+function openChoose(id){const target=get(id),blocked=currentBlockReason(target);if(blocked){toast(blocked);return}modal={type:'choose',target:id,selected:null,query:'',pickPage:1};showModal('关联订单',`<div class="notice">原订单和新订单均可发起一对一关联。系统将两笔订单中创建较早的一笔判定为原订单。</div><dl class="kv"><dt>当前订单</dt><dd>${target.id}</dd><dt>商家 / 商品</dt><dd>${esc(target.merchant)} / ${esc(target.product)}（ID：${esc(target.productId)}）</dd><dt>推广渠道</dt><dd>${esc(promotionChannel(target)||'—')}</dd><dt>推荐人</dt><dd>${esc(referrerLabel(target)||'—')}</dd></dl><div class="searchbar"><input id="candidateQuery" type="search" aria-label="搜索可关联订单" placeholder="输入订单号或脱敏下单人姓名">${btn('查询','candidate-query','','primary')}${btn('重置','candidate-reset')}</div><div id="candidates"></div><h3>关联原因 <span class="required">*</span></h3><textarea id="relationReason" aria-label="关联原因" maxlength="200" rows="3" style="width:100%" placeholder="例如：更换下单人，同一笔租赁业务"></textarea><label class="checkline"><input id="relationAck" type="checkbox">我确认所选订单与当前订单属于同一笔租赁业务。</label>`,btn('确认关联','save-relation','','primary'),'choose');renderCandidates()}
 function availableCandidates(){
   const target=get(modal.target);
   return db.orders.filter(order=>!reasonDisabled(order,target)&&(!modal.query||
@@ -2717,7 +2725,7 @@ function renderCandidates(){
   const list=availableCandidates(),pages=Math.max(1,Math.ceil(list.length/4));
   modal.pickPage=Math.max(1,Math.min(modal.pickPage,pages));
   const current=list.slice((modal.pickPage-1)*4,modal.pickPage*4);
-  const original=selected&&!reasonDisabled(selected,target)?[target,selected].sort(compareOrders)[0]:null;
+  const pair=selected&&!reasonDisabled(selected,target)?orderPair(target,selected):null;
   $('#candidates').innerHTML=`<div class="table-scroll"><table class="candidate-table">
     <thead><tr><th>单选</th><th>订单号 / 下单人</th><th>商家 / 商品</th><th>订单状态</th><th>订单结算状态</th><th>总租金(元)</th><th>订单创建时间</th><th>订单完结时间</th></tr></thead>
     <tbody>${current.map(o=>{
@@ -2733,7 +2741,7 @@ function renderCandidates(){
     <div class="candidate-selected">
       <strong>已选订单</strong>
       ${modal.selected?btn(esc(modal.selected)+' ×','candidate-remove','aria-label="清除已选订单"','small'):'<span class="muted">请选择一笔可关联订单</span>'}
-      ${original?`<span class="muted">原订单（创建最早） <strong>${esc(original.id)}</strong></span>`:''}
+      ${pair?`<span>原订单 <strong>${esc(pair[0].id)}</strong></span><span>新订单 <strong>${esc(pair[1].id)}</strong></span>`:''}
     </div>`;
 }
 async function saveRelation(){
