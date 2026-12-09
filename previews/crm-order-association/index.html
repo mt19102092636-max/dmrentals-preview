@@ -2538,7 +2538,7 @@ function persist(){try{localStorage.setItem(STORE,JSON.stringify(db))}catch{toas
 function toast(t){clearTimeout(toastTimer);$('#toast').textContent=t;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,3200)}
 const section=(title,body,open=true)=>`<details ${open?'open':''}><summary>${title}</summary>${body}</details>`,fields=arr=>'<dl>'+arr.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')+'</dl>';
 function prdFor(v){
- if(v==='finance')return section('销售提成与调整订单',`<p>列表沿用运营后台财务管理的筛选、员工提成表和行内操作。从「调整订单」按结果日期选月查询，打开新增、关联确认或查看明细。</p><p>${key('预览和明细共用现有六张表')}，依次为源订单、目标订单、补账账单、调整提成账单、调整GMV账单和调整返扣账单。</p>`)+section('关联订单确认',`<p>入口为运营后台 → 财务管理 → 销售提成列表 → 调整订单。在“新增调整订单”右侧打开 ${key('关联订单确认')}，按结算月核对待处理关联组。</p><p>CRM 保存关联后，财务通过「核对并确认」查看系统试算和逐单校验表，确认后按系统差额更新所选月份的模拟业绩。关联与取消关联在 CRM 订单列表操作。</p>`)+section('业绩更新',`<p>按结算月和原订单保存确认记录。调整金额可为正、负或零。同一组后续确认以最新确认结果为准。</p><p>已确认后关联变化时标为待复核。在再次确认前，业绩使用上次确认结果。撤销后的组可确认归零，订单恢复普通统计口径。</p>`);
+ if(v==='finance')return section('销售提成与调整订单',`<p>列表沿用运营后台财务管理的筛选、员工提成表和行内操作。从「调整订单」按结果日期选月查询，打开新增、关联确认或查看明细。</p><p>${key('预览和明细共用现有六张表')}，依次为源订单、目标订单、补账账单、调整提成账单、调整GMV账单和调整返扣账单。</p>`)+section('关联订单确认',`<p>入口为运营后台 → 财务管理 → 销售提成列表 → 调整订单。在“新增调整订单”右侧打开 ${key('关联订单确认')}，按结算月核对待处理关联组。</p><p>CRM 保存关联后，财务通过「核对并确认」查看系统试算和逐单校验表，确认后按系统差额更新所选月份的模拟业绩。关联与取消关联在 CRM 订单列表操作。</p>`)+section('业绩更新',`<p>按结算月和原订单保存确认记录。调整金额可为正、负或零。同一组后续确认以最新确认结果为准。</p><p>已确认后，关联变化影响试算范围或金额时，记录重新进入「关联订单确认」列表。再次确认前，业绩沿用上次结果。关联撤销后，财务可将差额确认归零，订单恢复普通统计口径。</p>`);
  if(v==='detail'){
    if(detailTab==='风控报告')return section('现有风控报告',`<p>保留免责声明、隐私提示、综合风险等级、基础信息和产品风控结论。样例缺失报告时显示“暂无风控数据”。</p>`);
    if(detailTab==='操作日志/备注')return section('现有操作日志/备注',`<p>保留运营备注和商户备注页签。备注去首尾空格后必填，最多200字。添加成功后按时间倒序显示，样例只保存附件名称。</p>`);
@@ -2621,7 +2621,7 @@ function modalPrd(type){
    ['调整账单','提成、GMV、返扣分别显示现有字段。无记录显示“暂无数据”，缺失字段显示“—”。']
  ]));
  if(type==='finance-manual'||type==='finance-manual-pick')return section('手工调单',`<p>归属人沿用当前销售。原订单单选、新订单多选，选择弹窗按订单编号查询。下一步校验所有订单，预览按新订单应计 GMV 合计减去原订单已计 GMV。确认新增后写入模拟调整记录。</p>`);
- if(type==='finance-queue'||type==='finance-review')return section('财务复核',`<p>关联订单确认只列出可确认或需复核的记录，显示原订单、本次计入的新单和 GMV 差额。点击「核对并确认」可查看新单、校验项、结果及依据。财务按系统差额确认计入业绩。CRM 关联变化导致试算口径变化时，标为「待复核」，再次确认前沿用上次结果。</p>`)+adjustmentPrd();
+ if(type==='finance-queue'||type==='finance-review')return section('财务复核',`<p>关联订单确认只列出待确认的记录，显示原订单、本次计入的新单和 GMV 差额。点击「核对并确认」可查看新单、校验项、结果及依据。财务按系统差额确认计入业绩。已确认后，关联变化影响试算范围或金额时，可在同一列表重新核对并确认。</p>`)+adjustmentPrd();
  if(type==='choose')return section('当前订单的发起条件',`<p>销售可从原订单或新订单发起。当前订单须未关联、为线下推广且有推荐人，履约状态须达到待收货或后续允许的状态。选择候选后，系统按创建顺序判定双方角色。</p>`)+section('候选直接过滤：不展示',fields([
  ['当前订单和已关联订单','从候选中剔除，不计入总数。已关联订单解除原关联后，可按候选条件重新选择。'],
  ['推广渠道 / 推荐人',''+key('候选订单与当前订单均须为线下推广，且为同一推荐人')+'。推荐人按 ID 匹配。'],
@@ -3068,7 +3068,7 @@ function financeScope(proposal){
   return {orderIds:lines.map(([id])=>id),key:JSON.stringify([proposal.originalCents,lines])};
 }
 function financeState(proposal,posted){
-  if(posted)return financeScope(proposal).key===posted.scopeKey?'已确认':'待复核';
+  if(posted)return financeScope(proposal).key===posted.scopeKey?'已确认':'待财务确认';
   return proposal?.deltaCents!=null?'待财务确认':'待校验';
 }
 function financeQueueRows(month){
@@ -3320,7 +3320,7 @@ function openFinanceAdjustments(month=commissionMonth){
     btn('关闭','close','','primary'),'finance-adjustments',null);
 }
 
-const canConfirmFinanceRow=row=>row.status==='待财务确认'||row.status==='待复核';
+const canConfirmFinanceRow=row=>row.status==='待财务确认';
 
 function openFinanceQueue(month){
   if(view!=='finance')return;
@@ -3361,7 +3361,7 @@ function openFinanceReview(originalId){
   const {month}=modal;
   const row=financeQueueRows(month).find(item=>item.id===originalId);
   if(!row||!canConfirmFinanceRow(row))return error('该记录暂无需确认，请刷新列表');
-  const {scope,posted,proposal,status,suggested}=row;
+  const {scope,posted,proposal,suggested}=row;
   modal={type:'finance-review',month,originalId,fingerprint:reviewFingerprint(row)};
   const amounts=`<dl class="kv"><dt>结算月份 / 销售</dt><dd>${esc(month)} / 销售甲</dd><dt>原订单</dt><dd>${esc(originalId)}</dd>
     <dt>本次计入的新单</dt><dd>${esc(scope.orderIds.join('、')||'—')}</dd>
@@ -3375,7 +3375,7 @@ function openFinanceReview(originalId){
   const snapshot=settlementSnapshot(originalId,scope.orderIds);
   const details=financeDetailTables(snapshot,suggested,month,null,'关联调单预览');
   showModal('确认关联订单',
-    amounts+qualification+(!scope.orderIds.length&&status==='待复核'?'<p class="notice">确认归零后，该组新单恢复普通统计。</p>':'')+details+audit,footer,'finance-review',null);
+    amounts+qualification+(posted&&!scope.orderIds.length?'<p class="notice">确认归零后，该组新单恢复普通统计。</p>':'')+details+audit,footer,'finance-review',null);
 }
 
 async function confirmFinanceReview(){
