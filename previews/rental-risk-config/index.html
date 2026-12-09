@@ -66,7 +66,7 @@ const groupNames={base:'基础设置',time:'时间规则',amount:'金额与品�
 function groupList(){return isPre()?['base','person']:['base','time','amount','region','person'];}
 function num(path,value,unit='',min='0',step='1',label=''){return `<input type="number" data-bind="${path}" value="${esc(value)}" min="${min}" step="${step}" aria-label="${esc(label||path)}"> ${unit}`;}
 function radios(path,value,yes='启用',no='不启用'){return `<div class="radios">${[['yes',yes],['no',no]].map(([v,t])=>`<label><input type="radio" name="${path}" data-bind="${path}" value="${v}" ${v===value?'checked':''}>${t}</label>`).join('')}</div>`;}
-function card(id,title,body,n='',action=''){const adjusted=isK()&&['channels','quota','category','time','remote','risk','ages'].includes(id)?'<span class="change-tag adjusted">本次调整</span>':'';return `<section class="card" id="rule-${id}"><header class="card-head"><h3>${n?`<span class="rule-index">${n}</span>`:''}${title}${adjusted}</h3>${action}</header><div class="card-body">${body}</div></section>`;}
+function card(id,title,body,n='',action=''){const adjusted=isK()&&['quota','category','time','remote','risk','ages'].includes(id)?'<span class="change-tag adjusted">本次调整</span>':'';return `<section class="card" id="rule-${id}"><header class="card-head"><h3>${n?`<span class="rule-index">${n}</span>`:''}${title}${adjusted}</h3>${action}</header><div class="card-body">${body}</div></section>`;}
 function policy(id,locked=false){let r=data().rules[id];let must=r.strategy==='人工审核'||r.strategy==='拒单';return `<div class="policy" data-rule="${id}"><label>风控策略<select aria-label="${ruleTitle(id)}风控策略" data-bind="rules.${id}.strategy" ${locked?'disabled':''}><option value="">请选择</option>${strategyOptions(r.strategy)}</select></label><label><span><span class="required" data-star="${id}" ${must?'':'hidden'}>*</span>审核文案</span><textarea data-bind="rules.${id}.text" aria-label="${ruleTitle(id)}审核文案" maxlength="200" placeholder="${must?'请输入命中该规则后的审核文案':'通过策略可不填写'}" ${must?'aria-required="true"':''}>${esc(r.text)}</textarea><span class="counter" data-count="${id}">${r.text.length}/200</span></label></div>`;}
 const titles={personal:'个人订单机审限额',enterprise:'企业订单机审限额',remote:'偏远地区',risk:'风控地区',category:'单设备价格超过机审限额',age:'下单人年龄限制',time:'异常时间段',phone:'下单人收货人手机号不一致',overdue:'存在当前逾期',history:'历史超30天以上',blacklist:'下单命中平台黑名单'};
 function ruleTitle(id){return titles[id]||id;}
@@ -129,14 +129,12 @@ function renderPrd(){const k=isK(),pre=isPre(),title=k?'雕马快租':pre?'雕�
 let h=`<div class="prd-focus"><span class="scope">本次变更</span><h4>${title}</h4><p>入口：运营 → 风控管理 → 雕马${k?'快':'闪'}租平台风控${k?'':' → '+(pre?'预审风控':'机审风控')}。</p></div>`;
 if(k){
 h+=prdSection('01　需求背景','<p>补齐快租规则命中后的处理策略与审核文案，并集中组织同一业务维度的配置。</p>');
-h+=prdSection('02　本次调整',`<h4>推广渠道：补充提示说明</h4><p><strong class="prd-key">标题仍为「推广渠道」，本次不改名。</strong>调整的是选择框下方提示文案：「选中渠道的订单将进入平台审核流程，再按平台风控配置进行处理。」明确<strong class="prd-key">选中后走平台审核</strong>；渠道选项和选择方式使用现有配置。</p>
-<h4>订单额度审核：总开关与两类限额合并</h4><p>「额度审核」与个人、企业订单机审限额放在同一卡片，<strong class="prd-key">开启后，两类限额及对应策略才生效</strong>；关闭时子项置灰，保留已填内容，不参与校验。重新开启恢复原值。</p>
+h+=prdSection('02　本次调整',`<h4>订单额度审核：总开关与两类限额合并</h4><p>「额度审核」与个人、企业订单机审限额放在同一卡片，<strong class="prd-key">开启后，两类限额及对应策略才生效</strong>；关闭时子项置灰，保留已填内容，不参与校验。重新开启恢复原值。</p>
 <h4>规则处理方式：补充策略与审核文案</h4><p>个人订单机审限额、企业订单机审限额、偏远地区、风控地区、单设备价格超过机审限额、下单人年龄、异常时间段，共7项补充配置。策略可选择通过、人工审核、拒单；<strong class="prd-key">人工审核、拒单均必须填写审核文案，全空格视为空</strong>。切换策略保留已输入文案。单设备限额整项共用一套策略与文案；其余规则分别配置。</p>
 <h4>下单人年龄：由单组改为多年龄段</h4><p><strong class="prd-key">由一组年龄上下限改为支持添加、修改多个年龄段</strong>，使用闪租现有配置方式。每条年龄条件分别配置风控策略与审核文案；人工审核、拒单文案均必填。弹窗确定后写入草稿，整页保存后生效。</p>`);
 h+=prdSection('03　本次新增',`<h4>下单人收货人手机号不一致</h4><p>两者手机号不一致时命中，配置独立的风控策略与审核文案。</p><h4>存在逾期订单</h4><p>按闪租现有配置分为<strong class="prd-key">存在当前逾期、历史超30天以上</strong>两条子规则，分别配置策略与审核文案，不新增自定义逾期天数。</p>`);
 h+=prdSection('04　排版调整','<p>全部配置在同页展示，按基础设置、时间规则、金额与品类、地区规则、下单人与履约排列。同维度配置集中，不使用规则分组Tab。其余原有字段和判定口径不在本次修改范围。</p>');
 h+=prdSection('05　保存与校验','<p>底部仅展示「保存配置」。保存校验当前快租页面的全部有效配置；失败不保存，并定位错误项。<strong class="prd-key">额度审核关闭时跳过个人、企业额度子项校验</strong>，其余规则仍需校验。保存成功后使用当前配置。</p>');
-h+=prdSection('06　待确认','<ul><li><strong class="prd-key">审核文案的展示对象、多规则命中优先级及文案合并方式。</strong></li><li>逾期订单关联范围、历史超过30天的判定边界。</li><li>年龄计算时点、多个年龄段重叠时的处理顺序。</li></ul>');
 }else{
 h+=prdSection('01　调整目的','<p>把同一维度的配置放在一起，便于查找与维护。</p>');
 h+=prdSection('02　本次调整',pre?'<p>预审配置按<strong class="prd-key">基础设置 → 下单人与履约</strong>分区。预审开关单独放置，年龄与平台黑名单放在同一分区；全部内容在当前页面直接展示。</p>':'<p>机审配置按<strong class="prd-key">基础设置 → 时间规则 → 金额规则 → 地区规则 → 下单人与履约</strong>重新排列。</p><ul><li>审核时间与异常时间段集中放置。</li><li>偏远地区与风控地区集中放置。</li><li>年龄、手机号不一致、逾期订单集中放置。</li></ul><p>全部内容在当前页面直接展示，不使用规则分组Tab。</p>');

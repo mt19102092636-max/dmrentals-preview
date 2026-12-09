@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-09T14:28:26+08:00",
+  "updatedAt": "2026-12-09T14:33:24+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -79,7 +79,7 @@
       "name": "风控基座 · 快租与闪租配置优化",
       "summary": "快租补齐策略与审核文案、额度联动和多年龄段配置；闪租优化排序布局，配套本次调整与新增标记及精简变更说明。",
       "path": "previews/rental-risk-config/",
-      "updatedAt": "2026-12-09T14:28:26+08:00",
+      "updatedAt": "2026-12-09T14:33:24+08:00",
       "createdAt": "2026-12-09T14:17:08+08:00"
     }
   ]
