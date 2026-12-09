@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-08T19:55:57+08:00",
+  "updatedAt": "2026-12-09T10:12:11+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -53,9 +53,9 @@
     {
       "slug": "channel-performance",
       "name": "渠道业绩统计 · 初始来源归集",
-      "summary": "按创建时间归集未取消订单，支持初始订单来源多选、归属人/部门/主播展示及相关导出，汇总、客户、订单、流水与来源日志按当前查询直接下载，配套逐页 PRD。",
+      "summary": "按创建时间归集未取消订单，支持初始订单来源多选、归属人/部门/主播展示及明细直接导出；两个客户列表保留行内来源日志入口，配套逐页 PRD。",
       "path": "previews/channel-performance/",
-      "updatedAt": "2026-12-03T14:57:12+08:00",
+      "updatedAt": "2026-12-09T10:12:11+08:00",
       "createdAt": "2026-12-02T18:50:12+08:00"
     },
     {
