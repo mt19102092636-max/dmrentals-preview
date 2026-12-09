@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-09T10:26:49+08:00",
+  "updatedAt": "2026-12-09T14:17:08+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -73,6 +73,14 @@
       "path": "previews/large-order-partial-return/",
       "updatedAt": "2026-12-04T09:29:54+08:00",
       "createdAt": "2026-12-02T20:34:21+08:00"
+    },
+    {
+      "slug": "rental-risk-config",
+      "name": "风控基座 · 快租与闪租配置优化",
+      "summary": "统一快租与闪租风控配置布局，支持额度开关联动、多年龄段、地区级联、渠道与店铺多选，配套逐字段 PRD。",
+      "path": "previews/rental-risk-config/",
+      "updatedAt": "2026-12-09T14:17:08+08:00",
+      "createdAt": "2026-12-09T14:17:08+08:00"
     }
   ]
 }
