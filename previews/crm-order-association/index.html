@@ -2549,7 +2549,7 @@ function prdFor(v){
  ['关联状态','已关联表示当前订单已与另一笔订单建立关系；未关联表示当前订单可按条件发起关联。与订单审核、付款、履约状态无关。'],
  ['关联订单','显示另一笔关联订单的数量。点击「查看关联」核对双方订单。旧版原型中用户已操作的历史关联可继续查看和解除。'],
  ['关联状态筛选','全部、已关联、未关联。点击查询生效，重置为全部；与其他筛选AND组合，一订单一行。']
- ]))+section('关联操作',`<p>销售可从原订单或新订单发起。${key('仅支持一对一关联，双方均须未关联')}。发起订单须为线下推广且有推荐人，履约状态须达到待收货或后续允许的状态。已关联订单的操作入口为「取消关联」。</p><p>选择和提交时按两笔订单各自的角色校验。结算时由运营后台财务在「关联订单确认」核对调单条件。</p>`)+section('原订单与调单',`<p>${key('两笔订单中创建较早的一笔为原订单，另一笔为新订单')}。时间相同按订单号升序。${key('原订单须履约完结且订单未结算')}。${associationStageLabel}。两笔订单均须为同一商家的线下推广订单，且推荐人一致。销售提成结算时按原订单和符合条件的新订单试算差额。</p>`)+section('取消关联',`<p>从已关联订单的操作列点击「取消关联」。${key('弹窗列出当前订单及将解除关联的订单号，并说明取消后的状态和调单影响')}，点击「确认」后解除当前订单的关联，点击「取消」或关闭弹窗时保留当前关系。</p><p>取消后双方恢复未关联。如影响已确认业绩，由财务复核后更新。</p>`)+section('查看与导出',`<p>查看关联仅保留在订单信息的“订单关联信息”区域，操作列不重复展示；点击查看关联双方，其中“查看订单”${key('新开网页，按该订单号精确筛选订单列表')}，原页面保留。导出按当前查询的全部分页，一订单一行，附原订单号、关联订单号、原因及操作信息；金额元2位。</p>`);
+ ]))+section('关联操作',`<p>销售可从原订单或新订单发起。${key('仅支持一对一关联，双方均须未关联')}。发起订单须为线下推广且有推荐人，履约状态须达到待收货或后续允许的状态。已关联订单的操作入口为「取消关联」。</p><p>选择和提交时按两笔订单各自的角色校验。结算时由运营后台财务在「关联订单确认」核对调单条件。</p>`)+section('原订单与调单',`<p>${key('两笔订单中创建较早的一笔为原订单，另一笔为新订单')}。时间相同按订单号升序。${key('原订单须履约完结且订单未结算')}。${associationStageLabel}。两笔订单均须为同一商家的线下推广订单，且推荐人一致。销售提成结算时按原订单和符合条件的新订单试算差额。</p>`)+section('取消关联',`<p>从已关联订单的操作列点击「取消关联」。${key('弹窗列出当前订单及将解除关联的订单号，并说明取消后的状态和调单影响')}，点击「确认」后解除当前订单的关联，点击「取消」或关闭弹窗时保留当前关系。</p><p>取消后双方恢复未关联。如影响已确认业绩，由财务复核后更新。</p>`)+section('查看关联',`<p>点击订单信息中的「查看关联」可查看关联双方。点击「查看订单」${key('新开网页，按该订单号精确筛选订单列表')}，原页面保留。</p>`)+section('导出订单内容新增',`<p>${key('关联订单号、关联原因、关联时间、操作人')}。</p><p>按当前查询条件导出全部分页，一笔订单一行。关联订单号取对方订单号，原因、时间和操作人取当前关联记录。未关联订单的这四项留空。关联时间按北京时间精确到秒，金额以元为单位保留两位小数。</p>`);
  if(v==='products')return section('创建订单入口','<p>在商品行点击“创建订单”填写下单信息。返回商品列表保留原查询条件。</p>');
  if(v==='create')return section('创建订单','<p>填写下单信息后，可生成商品码、H5下单码或复制商品下单链接。客户完成下单后生成独立订单，后续可在订单列表查看履约状态并发起关联。</p>');
  return section('原有列表字段',fields([
@@ -2782,12 +2782,15 @@ async function saveRelation(){
   }
 }
 function orderListURL(id){const url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('orderId',id);return url.href}
+function associationMetadata(order,related){
+  return !order.linkedAt&&related.length===1?related[0]:order;
+}
 function relationModal(id){
   const current=get(id);
   const members=groupMembers(current).sort(compareOrders);
   const related=members.filter(order=>order.id!==id);
   const original=related.length?members[0]:null;
-  const metadata=!current.linkedAt&&related.length===1?related[0]:current;
+  const metadata=associationMetadata(current,related);
   modal={type:'relation',id};
   showModal('订单关联详情',`<dl class="kv">
     <dt>当前订单</dt><dd>${esc(current.id)}</dd>
@@ -3422,7 +3425,17 @@ function commissionRows(){
 }
 function renderCommissionRows(){const isGmv=modal.tab==='GMV明细',isCommission=modal.tab==='提成明细',rows=commissionRows();$('#commissionRows').innerHTML=`<div class="table-scroll"><table style="min-width:1450px"><thead><tr>${['明细状态','修正金额','修正状态','订单号','实际结算GMV','备注','账单金额','账单号','账单类型','结算批次','结算日期','结算类型','原订单号 '+tag(),...(isCommission?['支付流水号','回款金额','示例比例','示例提成']:[])].map(n=>'<th>'+n+'</th>').join('')}</tr></thead><tbody>${rows.map(({o,r,gmv:v,remark,batch,original})=>`<tr><td>${batch?'财务已确认':'待确认'}</td><td>${batch?'—':'0.00'}</td><td>${batch?'—':'未修正'}</td><td>${esc(batch?batch.orderIds.join(' / '):o.id)}</td><td>${money(v)}</td><td>${remark}</td><td>${batch?'—':money(r?r.amount:o.total)}</td><td>${batch?'—':'BILL-'+o.id.slice(-4)}</td><td>${batch?'—':'租金'}</td><td>DEMO-${modal.month}</td><td>${modal.month}-02</td><td>${batch?'调单差额':isGmv?'GMV':'回款'}</td><td>${esc(original?.id||originalOrder(o)?.id||'—')}</td>${isCommission?`<td>${r.id}</td><td>${money(r.amount)}</td><td>4.00%</td><td>${money(Math.round(r.amount*4)/100)}</td>`:''}</tr>`).join('')||`<tr><td colspan="${isCommission?17:13}" class="empty">暂无数据（本样例未构造该类结算事件）</td></tr>`}</tbody></table></div><p style="text-align:right;font-size:13px">${isGmv?'实际结算GMV合计：￥'+money(rows.reduce((a,x)=>a+x.gmv,0)):isCommission?'回款合计：￥'+money(rows.reduce((a,x)=>a+x.r.amount,0))+'　示例提成合计：￥'+money(rows.reduce((a,x)=>a+Math.round(x.r.amount*4)/100,0)):'共 0 条'}</p>`}
 function csvDownload(name,rows){const protect=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s)&&!/^[-+]?\d+(?:\.\d+)?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const csv='\uFEFF'+rows.map(r=>r.map(protect).join(',')).join('\r\n');const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('已导出 '+(rows.length-1)+' 条模拟记录')}
-function exportOrders(){const rows=filtered();csvDownload('CRM订单关联_当前查询_20261202',[['订单编号','原订单号','下单人','商家','创建时间','订单状态','总租金(元)','订单GMV(元)','累计实收(元)','关联状态','关联订单号','关联原因','关联时间','操作人'],...rows.map(o=>[o.id,originalOrder(o)?.id||'',o.customer,o.merchant,o.created,o.status,money(o.total),money(gmv(o)),money(o.paid),relationRole(o),associatedOrders(o).map(x=>x.id).join(' / '),o.reason,o.linkedAt,o.operator])])}
+function exportOrders(){
+  const headers=['订单编号','原订单号','下单人','商家','创建时间','订单状态','总租金(元)','订单GMV(元)',
+    '累计实收(元)','关联状态','关联订单号','关联原因','关联时间','操作人'];
+  const rows=filtered().map(order=>{
+    const related=associatedOrders(order),metadata=related.length?associationMetadata(order,related):null;
+    return [order.id,originalOrder(order)?.id||'',order.customer,order.merchant,order.created,order.status,
+      money(order.total),money(gmv(order)),money(order.paid),relationRole(order),related.map(item=>item.id).join(' / '),
+      metadata?.reason||'',metadata?.linkedAt||'',metadata?.operator||''];
+  });
+  csvDownload('CRM订单关联_当前查询_20261202',[headers,...rows]);
+}
 function exportFinanceValidation(){
   if(view!=='finance'||modal?.type!=='finance-queue')return;
   const {month}=modal;
