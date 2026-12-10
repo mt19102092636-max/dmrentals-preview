@@ -16,11 +16,6 @@
 .adjustment-table{min-width:560px}
 .adjustment-table td{vertical-align:top}
 .adjustment-table td:last-child{min-width:112px}
-.finance-validation{margin:16px 0}
-.finance-validation .finance-table{min-width:540px}
-.finance-validation .finance-table th[scope="rowgroup"]{background:#fff;vertical-align:top}
-.finance-validation .finance-table small{display:block;margin-top:4px}
-.finance-validation .change-tag{margin-left:6px}
 .finance-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
 
 .finance-audit td{vertical-align:top}
@@ -2538,7 +2533,7 @@ function persist(){try{localStorage.setItem(STORE,JSON.stringify(db))}catch{toas
 function toast(t){clearTimeout(toastTimer);$('#toast').textContent=t;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,3200)}
 const section=(title,body,open=true)=>`<details ${open?'open':''}><summary>${title}</summary>${body}</details>`,fields=arr=>'<dl>'+arr.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')+'</dl>';
 function prdFor(v){
- if(v==='finance')return section('销售提成与调整订单',`<p>列表沿用运营后台财务管理的筛选、员工提成表和行内操作。从「调整订单」按结果日期选月查询，打开新增、关联确认或查看明细。</p><p>${key('预览和明细共用现有六张表')}，依次为源订单、目标订单、补账账单、调整提成账单、调整GMV账单和调整返扣账单。</p>`)+section('关联订单确认',`<p>入口为运营后台 → 财务管理 → 销售提成列表 → 调整订单。在“新增调整订单”右侧打开 ${key('关联订单确认')}，按结算月核对待处理关联组。</p><p>CRM 保存关联后，财务通过「核对并确认」查看系统试算和逐单校验表，确认后按试算的 GMV 差额更新所选月份的模拟业绩。关联与取消关联在 CRM 订单列表操作。</p>`)+section('业绩更新',`<p>按结算月和原订单保存确认记录。调整金额可为正、负或零。同一组后续确认以最新确认结果为准。</p><p>已确认后，关联变化影响试算范围或金额时，记录重新进入「关联订单确认」列表。再次确认前，业绩沿用上次结果。关联撤销后，财务可将差额确认归零，订单恢复普通统计口径。</p>`);
+ if(v==='finance')return section('销售提成与调整订单',`<p>列表沿用运营后台财务管理的筛选、员工提成表和行内操作。从「调整订单」按结果日期选月查询，打开新增、关联确认或查看明细。</p><p>${key('预览和明细共用现有六张表')}，依次为源订单、目标订单、补账账单、调整提成账单、调整GMV账单和调整返扣账单。</p>`)+section('关联订单确认',`<p>入口为运营后台 → 财务管理 → 销售提成列表 → 调整订单。在“新增调整订单”右侧打开 ${key('关联订单确认')}，按结算月核对待处理关联组。</p><p>CRM 保存关联后，财务通过「核对并确认」查看订单和 GMV 试算差额。提交时由后端校验调单规则，通过后更新所选月份的模拟业绩。关联与取消关联在 CRM 订单列表操作。</p>`)+section('业绩更新',`<p>按结算月和原订单保存确认记录。调整金额可为正、负或零。同一组后续确认以最新确认结果为准。</p><p>已确认后，关联变化影响试算范围或金额时，记录重新进入「关联订单确认」列表。再次确认前，业绩沿用上次结果。关联撤销后，财务可将差额确认归零，订单恢复普通统计口径。</p>`);
  if(v==='detail'){
    if(detailTab==='风控报告')return section('现有风控报告',`<p>保留免责声明、隐私提示、综合风险等级、基础信息和产品风控结论。样例缺失报告时显示“暂无风控数据”。</p>`);
    if(detailTab==='操作日志/备注')return section('现有操作日志/备注',`<p>保留运营备注和商户备注页签。备注去首尾空格后必填，最多200字。添加成功后按时间倒序显示，样例只保存附件名称。</p>`);
@@ -2621,7 +2616,7 @@ function modalPrd(type){
    ['调整账单','提成、GMV、返扣分别显示现有字段。无记录显示“暂无数据”，缺失字段显示“—”。']
  ]));
  if(type==='finance-manual'||type==='finance-manual-pick')return section('手工调单',`<p>归属人沿用当前销售。原订单单选、新订单多选，选择弹窗按订单编号查询。下一步校验所有订单，预览按新订单应计 GMV 合计减去原订单已计 GMV。确认新增后写入模拟调整记录。</p>`);
- if(type==='finance-queue'||type==='finance-review')return section('财务复核',`<p>关联订单确认只列出待确认的记录，显示原订单、本次计入的新单和 GMV 差额。点击「核对并确认」可查看新单、校验项、结果及依据。财务按试算的 GMV 差额确认计入业绩。已确认后，关联变化影响试算范围或金额时，可在同一列表重新核对并确认。</p>`)+adjustmentPrd();
+ if(type==='finance-queue'||type==='finance-review')return section('财务确认',`<p>列表展示待确认记录的原订单、本次计入的新单和 GMV 试算差额。「核对并确认」展示订单和账单明细。</p><p>点击「确认计入业绩」时，${key('由后端读取最新数据并校验调单规则')}。通过后写入业绩，未通过时在弹窗中显示失败原因。</p>`)+adjustmentPrd();
  if(type==='choose')return section('当前订单的发起条件',`<p>销售可从原订单或新订单发起。当前订单须未关联、为线下推广且有推荐人，履约状态须达到待收货或后续允许的状态。选择候选后，系统按创建顺序判定双方角色。</p>`)+section('候选直接过滤：不展示',fields([
  ['当前订单和已关联订单','从候选中剔除，不计入总数。已关联订单解除原关联后，可按候选条件重新选择。'],
  ['推广渠道 / 推荐人',''+key('候选订单与当前订单均须为线下推广，且为同一推荐人')+'。推荐人按 ID 匹配。'],
@@ -3023,63 +3018,42 @@ function evaluateAdjustment(source, successor, month) {
   return {status, rules};
 }
 
-function adjustmentProposal(members,month){
-  const [original,...newOrders]=members;
-  const counted=original.adjustment?.countedGMV;
-  const originalCents=Number.isFinite(counted)?toCents(counted):null;
-  const reviews=newOrders.map(order=>{
-    const review=evaluateAdjustment(original,order,month);
-    const locked=review.status==='符合前置条件'&&order.settled;
-    return {order,rules:review.rules,status:locked?'GMV已锁定':review.status,cents:toCents(eligibleGmv(order))};
-  });
-  const eligible=reviews.filter(item=>item.status==='符合前置条件');
-  const newCents=eligible.length?eligible.reduce((sum,item)=>sum+item.cents,0):null;
-  const canCalculate=originalCents!==null&&newCents!==null;
-  let status,reason='';
-  if(canCalculate){
-    status='已试算';
-    reason='计入 '+eligible.length+' 笔新单，共 '+reviews.length+' 笔组内新单。';
-  }else if(reviews.every(item=>item.status==='无需调单')){
-    status='无需调单';
-    reason='原订单在本期下单且本期完结。';
-  }else if(eligible.length||reviews.some(item=>item.status==='待补充资料')){
-    status='待补充资料';
-    reason='须具备原单历史已计GMV与新单校验资料。';
-  }else{
-    status='暂无可调新单';
-    reason='展开查看每笔新单的校验结果。';
-  }
-  return {original,reviews,eligible,originalCents,newCents,
-    deltaCents:canCalculate?newCents-originalCents:null,status,reason};
+function financeAdjustmentError(original,order,month){
+  const result=evaluateAdjustment(original,order,month);
+  if(result.status==='无需调单')return order.id+'：原订单本期下单且本期完结，无需调单';
+  const failed=result.rules.find(rule=>rule.state!=='通过');
+  if(failed)return order.id+'：'+failed.name+' · '+failed.reason;
+  return order.settled?order.id+'：GMV已锁定':'';
 }
-function adjustmentRows(month){
+
+function financeAssociations(month){
   const events=db.history.filter(event=>isAssociationEvent(event)&&!event.cancelled&&
     (event.effectiveMonth||event.at?.slice(0,7))<=month);
-  return relationComponents(events).filter(members=>members.length>1).map(members=>adjustmentProposal(members,month))
-    .sort((a,b)=>Number(b.deltaCents!==null)-Number(a.deltaCents!==null)||compareOrders(b.original,a.original));
+  const groups=relationComponents(events).filter(members=>members.length>1);
+  groups.sort(([a],[b])=>compareOrders(b,a));
+  return new Map(groups.map(([original,...newOrders])=>[original.id,newOrders]));
 }
 
 const financeRecords=month=>(db.financeReviews||[]).filter(record=>record.month===month);
 const manualFinanceRecords=month=>(db.manualAdjustments||[]).filter(record=>record.month===month);
 const bookedFinanceRecords=month=>[...financeRecords(month),...manualFinanceRecords(month)];
-function financeScope(proposal){
-  if(proposal?.deltaCents==null)return {orderIds:[],key:'无可调新单'};
-  const lines=proposal.eligible.map(item=>[item.order.id,item.cents]).sort((a,b)=>a[0].localeCompare(b[0]));
-  return {orderIds:lines.map(([id])=>id),key:JSON.stringify([proposal.originalCents,lines])};
-}
-function financeState(proposal,posted){
-  if(posted)return financeScope(proposal).key===posted.scopeKey?'已确认':'待财务确认';
-  return proposal?.deltaCents!=null?'待财务确认':'待校验';
+function financeScope(original,newOrders){
+  if(!newOrders.length)return {orderIds:[],key:'无可调新单',amountCents:0};
+  const counted=original?.adjustment?.countedGMV;
+  const originalCents=Number.isFinite(counted)?toCents(counted):null;
+  const lines=newOrders.map(order=>[order.id,toCents(eligibleGmv(order))]).sort((a,b)=>a[0].localeCompare(b[0]));
+  const amountCents=originalCents===null?null:lines.reduce((sum,[,cents])=>sum+cents,0)-originalCents;
+  return {orderIds:lines.map(([id])=>id),key:JSON.stringify([originalCents,lines]),amountCents};
 }
 function financeQueueRows(month){
-  const proposals=new Map(adjustmentRows(month).map(row=>[row.original.id,row]));
+  const associations=financeAssociations(month);
   const recorded=new Map(financeRecords(month).map(row=>[row.originalId,row]));
-  const ids=new Set([...proposals.keys(),...recorded.keys()]);
+  const ids=new Set([...associations.keys(),...recorded.keys()]);
   return [...ids].map(id=>{
-    const proposal=proposals.get(id),posted=recorded.get(id);
-    const scope=financeScope(proposal),status=financeState(proposal,posted);
-    const suggested=proposal?.deltaCents??(posted?0:null);
-    return {id,proposal,posted,scope,status,suggested};
+    const original=get(id),newOrders=associations.get(id)||[],posted=recorded.get(id);
+    const scope=financeScope(original,newOrders);
+    const needsConfirmation=posted?posted.scopeKey!==scope.key:scope.amountCents!==null;
+    return {id,original,newOrders,posted,scope,needsConfirmation};
   });
 }
 function monthlyPerformance(month){
@@ -3097,7 +3071,7 @@ const displayCents=cents=>cents===null?'—':money(cents/100);
 const signedCents=cents=>cents>0?'+'+displayCents(cents):displayCents(cents);
 
 function adjustmentPrd(){
-  return section('校验范围',`<p>${key('本期指所选结算自然月')}。使用月末前建立且当前有效的关联。创建时间较早的是原单，另一笔是新单。创建时间相同，按订单号升序判定。</p>`)+section('关联调单校验条件',fields([
+  return section('提交校验范围',`<p>${key('本期指所选结算自然月')}。使用月末前建立且当前有效的关联。创建时间较早的是原单，另一笔是新单。创建时间相同，按订单号升序判定。</p>`)+section('提交校验条件',fields([
     ['原单和新单均为线下推广','分别读取两笔订单的推广渠道，两笔均为「线下推广」才通过。'],
     ['原单和新单是同一推荐人','比较两笔订单的推荐人 ID。同名时仍以 ID 为准，缺少任一 ID 时为待补充。'],
     ['原单在本期完结','原单状态须为「已完结」「交易完成」或「已完成」，且完结时间落在所选结算月。'],
@@ -3106,7 +3080,7 @@ function adjustmentPrd(){
     ['原单不属于本期下单且本期完结','原单创建时间和完结时间都落在所选结算月时，直接判定为「无需调单」。'],
     ['新单本期付首期','读取新单的首期支付记录，须支付成功且支付时间落在所选结算月。'],
     ['新单已发货并未完结','发货时间须不晚于所选结算月末，校验时新单仍未完结且未取消。没有发货记录时该项不通过。']
-  ]))+section('校验结果与 GMV 差额',`<p>「无需调单」优先。其他记录有未通过项时为「暂不符合」，仅缺少待补充资料时为「待补充资料」。通过全部条件的新单若 GMV 已锁定，列出校验结果供核对。</p><p>${key('试算差额 = 符合条件且未锁定的新单应计 GMV − 原单历史已计 GMV')}。同一订单只计一次，原单只扣一次。财务确认后，差额计入所选月的 GMV「其他」。</p>`);
+  ]))+section('校验结果与 GMV 差额',`<p>${key('GMV 试算差额 = 新单应计 GMV − 原单历史已计 GMV')}。提交时校验调单资格、GMV 锁定状态和重复计入。通过后，差额计入所选月的 GMV「其他」。</p>`);
 }
 
 const settlementDate=month=>month+'-01 00:00:00';
@@ -3239,9 +3213,8 @@ function manualPreview(selection,month){
   if(!original||!orders.length||orders.some(order=>!order))return {error:'请选择一个原订单及至少一个新订单'};
   if(orders.some(order=>compareOrders(original,order)>=0))return {error:'原订单须为所选订单中创建最早的一笔'};
   for(const order of orders){
-    const check=evaluateAdjustment(original,order,month);
-    const failed=check.rules.find(rule=>rule.state!=='通过');
-    if(failed||order.settled)return {error:order.id+'：'+(check.status==='无需调单'?'原订单本期下单且本期完结，无需调单':failed?failed.name+' · '+failed.reason:'GMV已锁定')};
+    const failure=financeAdjustmentError(original,order,month);
+    if(failure)return {error:failure};
   }
   const counted=original.adjustment?.countedGMV;
   if(!Number.isFinite(counted))return {error:'原订单缺少历史已计GMV'};
@@ -3320,12 +3293,10 @@ function openFinanceAdjustments(month=commissionMonth){
     btn('关闭','close','','primary'),'finance-adjustments',null);
 }
 
-const canConfirmFinanceRow=row=>row.status==='待财务确认';
-
 function openFinanceQueue(month){
   if(view!=='finance')return;
   modal={type:'finance-queue',month};
-  const rows=financeQueueRows(month).filter(canConfirmFinanceRow);
+  const rows=financeQueueRows(month).filter(row=>row.needsConfirmation);
   showModal('关联订单确认',
     `<p class="notice">${esc(month)} · 确认后的差额计入销售甲当月模拟业绩。</p>
     <div class="table-scroll"><table class="adjustment-table"><thead><tr><th>原订单</th><th>本次计入的新单</th>
@@ -3333,49 +3304,34 @@ function openFinanceQueue(month){
     <tbody>${rows.map(row=>{
       const attrs=`data-id="${esc(row.id)}"`;
       const orderIds=row.scope.orderIds;
-      return `<tr><td>${esc(row.id)}</td><td>${orderIds.map(esc).join('<br>')||'—'}</td><td>${signedCents(row.suggested)}</td>
+      return `<tr><td>${esc(row.id)}</td><td>${orderIds.map(esc).join('<br>')||'—'}</td><td>${signedCents(row.scope.amountCents)}</td>
         <td>${btn('核对并确认','finance-review-confirm',attrs,'link')}</td></tr>`;
     }).join('')||'<tr><td colspan="4" class="empty">本期暂无需确认的关联订单</td></tr>'}</tbody></table></div>`,
-    btn('返回调整订单','finance-return-adjustments')+btn('导出校验明细','finance-export-validation'),'finance-queue');
+    btn('返回调整订单','finance-return-adjustments'),'finance-queue');
 }
 
 function reviewFingerprint(row){
   return JSON.stringify([row.scope.key,row.posted?.versions.length||0]);
 }
-function financeValidationTable(proposal){
-  const orderGroups=proposal.reviews.map(({order,status,cents,rules})=>`<tbody>${rules.map((rule,index)=>`<tr>
-    ${index===0?`<th scope="rowgroup" rowspan="${rules.length}">${esc(order.id)}
-      <small>${esc(status)}</small><small>应计 GMV ${displayCents(cents)} 元</small></th>`:''}
-    <td>${esc(rule.name)}</td><td>${esc(rule.state)}</td><td>${esc(rule.reason)}</td></tr>`).join('')}</tbody>`).join('');
-  return `<section class="finance-validation" aria-labelledby="financeValidationTitle">
-    <h3 id="financeValidationTitle">关联调单校验 ${tag(true)}</h3>
-    <p>原单已计 GMV ${displayCents(proposal.originalCents)} 元 · 计入试算的新单 GMV ${displayCents(proposal.newCents)} 元</p>
-    <p><strong>${esc(proposal.status)}</strong> · ${esc(proposal.reason)}</p>
-    <div class="table-scroll"><table class="finance-table" aria-labelledby="financeValidationTitle">
-      <thead><tr><th scope="col">新订单</th><th scope="col">校验项</th><th scope="col">结果</th><th scope="col">校验依据</th></tr></thead>
-      ${orderGroups}</table></div>
-  </section>`;
-}
 function openFinanceReview(originalId){
   if(view!=='finance'||modal?.type!=='finance-queue')return;
   const {month}=modal;
   const row=financeQueueRows(month).find(item=>item.id===originalId);
-  if(!row||!canConfirmFinanceRow(row))return error('该记录暂无需确认，请刷新列表');
-  const {scope,posted,proposal,suggested}=row;
+  if(!row?.needsConfirmation)return error('该记录暂无需确认，请刷新列表');
+  const {scope,posted}=row;
   modal={type:'finance-review',month,originalId,fingerprint:reviewFingerprint(row)};
   const amounts=`<dl class="kv"><dt>结算月份 / 销售</dt><dd>${esc(month)} / 销售甲</dd><dt>原订单</dt><dd>${esc(originalId)}</dd>
     <dt>本次计入的新单</dt><dd>${esc(scope.orderIds.join('、')||'—')}</dd>
-    <dt>GMV 差额</dt><dd>${signedCents(suggested)} 元</dd></dl>`;
-  const qualification=proposal?financeValidationTable(proposal):'';
+    <dt>GMV 差额</dt><dd>${signedCents(scope.amountCents)} 元</dd></dl>`;
   const audit=posted?.versions.length?`<h3>确认记录</h3><div class="table-scroll"><table class="finance-audit">
     <thead><tr><th>确认时间</th><th>财务</th><th>调整前</th><th>确认差额</th></tr></thead>
     <tbody>${[...posted.versions].reverse().map(item=>`<tr><td>${esc(item.at)}</td><td>${esc(item.actor)}</td><td>${signedCents(item.before)}</td>
       <td>${signedCents(item.amountCents)}</td></tr>`).join('')}</tbody></table></div>`:'';
   const footer=btn('返回列表','finance-return-queue')+btn('确认计入业绩','finance-review-save','','primary');
   const snapshot=settlementSnapshot(originalId,scope.orderIds);
-  const details=financeDetailTables(snapshot,suggested,month,null,'关联调单预览');
+  const details=financeDetailTables(snapshot,scope.amountCents,month,null,'关联调单预览');
   showModal('确认关联订单',
-    amounts+qualification+(posted&&!scope.orderIds.length?'<p class="notice">确认归零后，该组新单恢复普通统计。</p>':'')+details+audit,footer,'finance-review',null);
+    amounts+(posted&&!scope.orderIds.length?'<p class="notice">确认归零后，该组新单恢复普通统计。</p>':'')+details+audit,footer,'finance-review',null);
 }
 
 async function confirmFinanceReview(){
@@ -3386,12 +3342,20 @@ async function confirmFinanceReview(){
     db=latestCheckoutData();
     const {month,originalId,fingerprint}=draft;
     const row=financeQueueRows(month).find(item=>item.id===originalId);
-    if(!row||reviewFingerprint(row)!==fingerprint)return error('记录已变化，请返回列表重新核对');
-    if(!canConfirmFinanceRow(row))return error('该记录暂无需确认');
-    const {orderIds,key:scopeKey}=row.scope;
+    const reject=message=>{
+      error(message);
+      $('#modalError').scrollIntoView?.({block:'nearest'});
+    };
+    if(!row||reviewFingerprint(row)!==fingerprint)return reject('记录已变化，请返回列表重新核对');
+    if(!row.needsConfirmation)return reject('该记录暂无需确认');
+    const {orderIds,key:scopeKey,amountCents}=row.scope;
+    for(const order of row.newOrders){
+      const failure=financeAdjustmentError(row.original,order,month);
+      if(failure)return reject(failure);
+    }
+    if(amountCents===null)return reject('原订单缺少历史已计 GMV');
     const duplicate=bookedFinanceRecords(month).find(record=>(record.id||record.originalId!==originalId)&&record.orderIds.some(id=>orderIds.includes(id)));
-    if(duplicate)return error('相关新单已在原订单 '+duplicate.originalId+' 的确认范围内，请先复核该记录');
-    const amountCents=row.suggested;
+    if(duplicate)return reject('相关新单已在原订单 '+duplicate.originalId+' 的确认范围内，请先复核该记录');
     const at=now(),actor='财务甲';
     const version={at,actor,before:row.posted?.amountCents??null,amountCents,orderIds,suggestedCents:amountCents};
     const record={month,originalId,scopeKey,orderIds,amountCents,at,actor,snapshot:settlementSnapshot(originalId,orderIds),versions:[...(row.posted?.versions||[]),version]};
@@ -3422,21 +3386,6 @@ function commissionRows(tab,month){
 }
 function renderCommissionRows(){const isGmv=modal.tab==='GMV明细',isCommission=modal.tab==='提成明细',rows=commissionRows(modal.tab,modal.month);$('#commissionRows').innerHTML=`<div class="table-scroll"><table style="min-width:1450px"><thead><tr>${['明细状态','修正金额','修正状态','订单号','实际结算GMV','备注','账单金额','账单号','账单类型','结算批次','结算日期','结算类型','原订单号 '+tag(),...(isCommission?['支付流水号','回款金额','示例比例','示例提成']:[])].map(n=>'<th>'+n+'</th>').join('')}</tr></thead><tbody>${rows.map(({o,r,gmv:v,remark,batch,original})=>`<tr><td>${batch?'财务已确认':'待确认'}</td><td>${batch?'—':'0.00'}</td><td>${batch?'—':'未修正'}</td><td>${esc(batch?batch.orderIds.join(' / '):o.id)}</td><td>${money(v)}</td><td>${remark}</td><td>${batch?'—':money(r?r.amount:o.total)}</td><td>${batch?'—':'BILL-'+o.id.slice(-4)}</td><td>${batch?'—':'租金'}</td><td>DEMO-${modal.month}</td><td>${modal.month}-02</td><td>${batch?'调单差额':isGmv?'GMV':'回款'}</td><td>${esc(original?.id||originalOrder(o)?.id||'—')}</td>${isCommission?`<td>${r.id}</td><td>${money(r.amount)}</td><td>4.00%</td><td>${money(Math.round(r.amount*4)/100)}</td>`:''}</tr>`).join('')||`<tr><td colspan="${isCommission?17:13}" class="empty">暂无数据（本样例未构造该类结算事件）</td></tr>`}</tbody></table></div><p style="text-align:right;font-size:13px">${isGmv?'实际结算GMV合计：￥'+money(rows.reduce((a,x)=>a+x.gmv,0)):isCommission?'回款合计：￥'+money(rows.reduce((a,x)=>a+x.r.amount,0))+'　示例提成合计：￥'+money(rows.reduce((a,x)=>a+Math.round(x.r.amount*4)/100,0)):'共 0 条'}</p>`}
 function csvDownload(name,rows){const protect=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s)&&!/^[-+]?\d+(?:\.\d+)?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const csv='\uFEFF'+rows.map(r=>r.map(protect).join(',')).join('\r\n');const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('已导出 '+(rows.length-1)+' 条模拟记录')}
-function exportFinanceValidation(){
-  if(view!=='finance'||modal?.type!=='finance-queue')return;
-  const {month}=modal;
-  const posted=new Map(financeRecords(month).map(record=>[record.originalId,record]));
-  const rows=adjustmentRows(month).map(row=>{
-    const {original,reviews,eligible,originalCents,newCents,deltaCents,status,reason}=row;
-    const confirmed=posted.get(original.id);
-    return [month,original.id,eligible.map(item=>item.order.id).join(' / '),
-      originalCents===null?'':displayCents(originalCents),newCents===null?'':displayCents(newCents),
-      deltaCents===null?'':displayCents(deltaCents),status,reason,financeState(row,confirmed),
-      confirmed?money(confirmed.amountCents/100):'',
-      reviews.map(item=>item.order.id+' · '+item.status+' · '+item.rules.map(rule=>rule.name+' '+rule.state+' '+rule.reason).join(' / ')).join(' | ')];
-  });
-  csvDownload('关联调单校验_'+month,[['结算月份','原订单号','计入试算的新订单号','原单已计GMV(元)','新单应计GMV合计(元)','当月调单差额(元)','调单结果','处理说明','财务状态','已确认差额(元)','校验明细'],...rows]);
-}
 function exportDetail(tab,month){
   const isCommission=tab==='提成明细';
   const headers=['明细类型','明细状态','订单号','原订单号','账单号','支付流水号','账单类型','结算批次',
@@ -3453,7 +3402,6 @@ document.addEventListener('click',e=>{const navButton=e.target.closest('[data-vi
  case 'finance-adjustments-query':openFinanceAdjustments($('#financeAdjustMonth').value||commissionMonth);break;
  case 'finance-adjustments-reset':openFinanceAdjustments(commissionMonth);break;
  case 'finance-review-list':openFinanceQueue(modal.month);break;
- case 'finance-export-validation':exportFinanceValidation();break;
  case 'finance-return-adjustments':openFinanceAdjustments(modal.month);break;
  case 'finance-return-queue':openFinanceQueue(modal.month);break;
  case 'finance-review-confirm':openFinanceReview(id);break;

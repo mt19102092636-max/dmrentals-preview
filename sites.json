@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-09T19:55:30+08:00",
+  "updatedAt": "2026-12-10T09:52:57+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -61,9 +61,9 @@
     {
       "slug": "crm-order-association",
       "name": "CRM订单关联与财务确认",
-      "summary": "CRM 销售可从原单或新单发起一对一关联，确认时复核源订单完结状态。财务核对试算并确认业绩。",
+      "summary": "CRM 销售可从原单或新单发起一对一关联。财务查看 GMV 差额，提交确认时校验调单规则。",
       "path": "previews/crm-order-association/",
-      "updatedAt": "2026-12-09T19:55:30+08:00",
+      "updatedAt": "2026-12-10T09:52:57+08:00",
       "createdAt": "2026-12-02T18:50:26+08:00"
     },
     {
