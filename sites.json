@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-10T10:27:28+08:00",
+  "updatedAt": "2026-12-10T10:57:03+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -89,6 +89,14 @@
       "path": "previews/risk-scoring-extension/",
       "updatedAt": "2026-12-09T19:12:34+08:00",
       "createdAt": "2026-12-09T19:12:34+08:00"
+    },
+    {
+      "slug": "collection-auto-allocation",
+      "name": "风控基座 · 催收自动分配",
+      "summary": "线下推广逾期订单按客户整组核验，普通订单第31天、销售延期订单第46天起判恶；支持比例、数量及指定人员分配，附执行记录、导出与逐页PRD。",
+      "path": "previews/collection-auto-allocation/",
+      "updatedAt": "2026-12-10T10:57:03+08:00",
+      "createdAt": "2026-12-10T10:57:03+08:00"
     }
   ]
 }
