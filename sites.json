@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-10T15:00:10+08:00",
+  "updatedAt": "2026-12-10T15:06:49+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -84,10 +84,10 @@
     },
     {
       "slug": "risk-scoring-extension",
-      "name": "风控基座 · 评分应用扩展",
-      "summary": "快租与闪租机审新增评分分段，订单列表直显评分，评分机制补充逾期率与地区逾期率条件，配套交互及右侧 PRD。",
+      "name": "风控基座 · 策略评分与审核配置",
+      "summary": "按12月10日评审调整为策略独立评分与审核分段，业务员逾期率剔除继承单，地区指标支持周期与地区选择，取消订单列表直显分数，附逐页 PRD。",
       "path": "previews/risk-scoring-extension/",
-      "updatedAt": "2026-12-09T19:12:34+08:00",
+      "updatedAt": "2026-12-10T15:06:49+08:00",
       "createdAt": "2026-12-09T19:12:34+08:00"
     },
     {
