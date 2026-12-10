@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-10T16:01:35+08:00",
+  "updatedAt": "2026-12-10T17:12:18+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -85,9 +85,9 @@
     {
       "slug": "risk-scoring-extension",
       "name": "风控基座 · 策略评分与审核配置",
-      "summary": "基座策略独立评分及审核；内部业务指标复用省市区三级组件，订单风控过程展示具体指标、停滞原因与处理时间线，配套逐页 PRD。",
+      "summary": "策略独立评分与审核；业务指标按条件联动地区配置，产品下拉仅显示可配置项，风控过程分列展示来源与指标，配套逐页 PRD。",
       "path": "previews/risk-scoring-extension/",
-      "updatedAt": "2026-12-10T16:01:35+08:00",
+      "updatedAt": "2026-12-10T17:12:18+08:00",
       "createdAt": "2026-12-09T19:12:34+08:00"
     },
     {
