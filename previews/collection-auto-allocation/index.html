@@ -37,7 +37,7 @@ function sampleOrders(){let n=0;return seeds.flatMap(([cid,name,days,delays=[],c
 function dateMinus(n){let d=new Date(today+'T00:00:00+08:00');d.setDate(d.getDate()-n);return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(d);}
 function fresh(){return{orders:sampleOrders(),config:{enabled:false,time:'02:00',weights:[5,3,2,0],participants:[true,true,true,false],method:'weighted',channels:['线下推广'],normalDays:30,delayDays:45,version:1,updated:'2026-12-09 09:00:00'},configs:[],runs:[]};}
 let state;try{state=JSON.parse(localStorage.getItem(KEY));if(!state||!Array.isArray(state.orders))state=fresh();}catch{state=fresh();}
-const channelOptions=['线下推广','闪租线上推广','闪租线上自然'];
+const channelOptions=['线下推广','闪租线上推广','闪租线上自然','线上非家具','线上家具','合伙人推广','平台优惠券推广','合伙人商家订单','商家自营订单','本管家非自营','其他业务渠道'];
 function normalizeConfig(c){return{...c,channels:Array.isArray(c.channels)?c.channels:['线下推广'],normalDays:c.normalDays??30,delayDays:c.delayDays??45,method:c.method||'weighted',participants:members.map((m,i)=>m.active&&!!(c.participants?c.participants[i]:c.weights[i]>0))};}
 state.config=normalizeConfig(state.config);
 state.configs=state.configs.map(h=>({...h,before:normalizeConfig(h.before),after:normalizeConfig(h.after)}));
@@ -186,6 +186,43 @@ try{let w=+localStorage.getItem(KEY+'-width');if(w>=280)setPrdWidth(w);}catch{}
 $('separator').onpointerdown=e=>{dragging=true;$('separator').setPointerCapture(e.pointerId);};$('separator').onpointermove=e=>{if(dragging)setPrdWidth($('layout').getBoundingClientRect().right-e.clientX);};$('separator').onpointerup=()=>dragging=false;$('separator').onpointercancel=()=>dragging=false;$('separator').ondblclick=()=>setPrdWidth(350);$('separator').onkeydown=e=>{let w=+$('separator').getAttribute('aria-valuenow');if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setPrdWidth(w+(e.key==='ArrowLeft'?20:-20));}if(e.key==='Home'){e.preventDefault();setPrdWidth(350);}};
 $('navToggle').onclick=()=>$('appbody').classList.toggle('expanded');$('orderNav').onclick=()=>{screen='list';render();};document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{role=b.dataset.role;selectedOrders.clear();render();});$('modalClose').onclick=closeModal;document.addEventListener('keydown',e=>{if($('overlay').hidden)return;if(e.key==='Escape'){e.preventDefault();closeModal();}if(e.key==='Tab'){let all=[...$('overlay').querySelectorAll('button,input,select,textarea,a[href],[tabindex="0"]')].filter(el=>!el.disabled&&el.getClientRects().length),first=all[0],last=all.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 $('restoreSample').onclick=()=>{openModal('恢复评审样例','<p>恢复初始22笔订单、15户客户、普通＞30天/延期＞45天及5 / 3 / 2权重配置，并清空本原型的本地执行记录和修改。</p><p class="rule-note">仅影响这个HTML的模拟数据。</p>','<h3>原型工具</h3><p>用于重新走查案例，清理此原型在本浏览器保存的状态。真实业务后台没有任何变更。</p>','<button id="restoreCancel">取消</button><button class="primary" id="restoreConfirm">恢复样例</button>',false);$('restoreCancel').onclick=closeModal;$('restoreConfirm').onclick=()=>{state=fresh();draft=clone(state.config);configDirty=false;selected.clear();selectedOrders.clear();historyQuery='';queueQuery='';queueScope='全部';queuePage=1;runPage=1;listPage=1;persist();closeModal();render();toast('评审样例已恢复。');};};
+/* Review cleanup from browser comments: keep the operational path focused on rules and pending work. */
+const originalRenderAuto = renderAuto;
+const originalRenderQueue = renderQueue;
+const originalRenderPrd = renderPrd;
+function cleanupReviewChrome(){
+  document.querySelectorAll('.flow,.save-status,.footer-help').forEach(el=>el.remove());
+  document.querySelectorAll('.rule-card header .tag').forEach(el=>el.remove());
+  document.querySelectorAll('.rule-card .fixed-value').forEach(el=>{
+    if(el.innerText.includes('全部关联订单达到各自门槛才处理')) el.closest('.form-item')?.remove();
+  });
+  document.querySelectorAll('.channel-options').forEach(box=>{
+    if(box.querySelector('.channel-search'))return;
+    const search=document.createElement('input'); search.className='channel-search'; search.placeholder='搜索推广渠道（业务字典）'; search.setAttribute('aria-label','搜索推广渠道');
+    box.prepend(search);
+    search.oninput=()=>{const q=search.value.trim().toLowerCase();box.querySelectorAll('label').forEach(label=>label.hidden=!!q&&!label.innerText.toLowerCase().includes(q));};
+  });
+}
+function renderAuto(){
+  let t=totals();
+  $('view').innerHTML=`<div class="auto-heading"><div><div class="auto-title"><h1>自动分配</h1><span class="change-tag">本次新增</span></div><p class="subnote">按生效渠道与门槛核验客户，统一判定并分配</p></div><button id="backList">返回逾期订单列表</button></div><div class="phase-tabs" role="tablist"><button role="tab" aria-selected="${autoTab==='config'}" data-auto-tab="config">规则配置</button><button role="tab" aria-selected="${autoTab==='queue'}" data-auto-tab="queue">待处理预览 <span class="tag">${t.ok}</span></button></div><div id="autoContent"></div>`;
+  $('backList').onclick=()=>{screen='list';render();};
+  document.querySelectorAll('[data-auto-tab]').forEach(b=>b.onclick=()=>{autoTab=b.dataset.autoTab;renderAuto();renderPrd();});
+  if(autoTab==='config')renderConfig();else renderQueue();
+  cleanupReviewChrome();
+}
+function renderQueue(){
+  originalRenderQueue();
+  document.querySelectorAll('[data-scope="异常"],[data-scope="范围外"]').forEach(el=>el.remove());
+  document.querySelectorAll('.queue-table tbody tr').forEach(row=>{if(/异常|范围外/.test(row.innerText))row.remove();});
+  const metric=document.querySelector('.metrics .metric:last-child'); if(metric)metric.remove();
+  document.querySelectorAll('.queue-table tbody tr').forEach(row=>{if(/异常|范围外/.test(row.innerText))row.remove();});
+  cleanupReviewChrome();
+}
+function renderPrd(){
+  originalRenderPrd();
+  document.querySelectorAll('#prd h3').forEach(h=>{if(/执行记录/.test(h.innerText))h.closest('.prd-section')?.remove();});
+}
 render();
 
 </script></body></html>
