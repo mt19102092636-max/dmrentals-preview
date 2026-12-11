@@ -191,6 +191,7 @@ const baseRenderAuto = renderAuto;
 const baseRenderQueue = renderQueue;
 const baseRenderPrd = renderPrd;
 function cleanupReviewChrome(){
+  if(!document.querySelector('#reviewCleanupStyles')){const st=document.createElement('style');st.id='reviewCleanupStyles';st.textContent='.channel-select{width:100%;min-height:104px;padding:7px 9px;border:1px solid #dce3dc;border-radius:4px;background:#fff}.threshold-stack{display:flex;flex-direction:column;gap:12px}.threshold-stack>label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#6d776f}';document.head.append(st);}
   document.querySelectorAll('.flow,.save-status,.footer-help').forEach(el=>el.remove());
   document.querySelectorAll('.rule-card header .tag').forEach(el=>el.remove());
   document.querySelectorAll('.rule-card .fixed-value').forEach(el=>{
@@ -202,6 +203,20 @@ function cleanupReviewChrome(){
     box.prepend(search);
     search.oninput=()=>{const q=search.value.trim().toLowerCase();box.querySelectorAll('label').forEach(label=>label.hidden=!!q&&!label.innerText.toLowerCase().includes(q));};
   });
+  const channelBox=document.querySelector('.channel-options');
+  if(channelBox && !document.querySelector('#channelSelect')){
+    const select=document.createElement('select'); select.id='channelSelect'; select.className='channel-select'; select.multiple=true; select.size=4; select.setAttribute('aria-label','订单推广渠道（可多选）'); select.disabled=role!=='admin';
+    channelOptions.forEach(ch=>{const o=document.createElement('option');o.value=ch;o.textContent=ch;o.selected=draft.channels.includes(ch);select.append(o);});
+    channelBox.replaceWith(select); const hint=document.createElement('small');hint.textContent='支持多选，按住 Command / Ctrl 可连续选择';select.after(hint);
+    select.onchange=()=>{draft.channels=[...select.selectedOptions].map(o=>o.value);markConfig();};
+  }
+  const normal=document.querySelector('#normalDays')?.closest('.form-item'), delay=document.querySelector('#delayDays')?.closest('.form-item');
+  if(normal && delay && normal.parentElement===delay.parentElement && !normal.parentElement.classList.contains('threshold-stack')){
+    const grid=normal.parentElement, stack=document.createElement('div');stack.className='threshold-stack';grid.insertBefore(stack,normal);stack.append(normal,delay);
+  }
+  document.querySelector('#runTime')?.closest('.form-item')?.remove();
+  const lastMetric=document.querySelector('.metrics .metric:last-child');
+  if(lastMetric){lastMetric.innerHTML='<small>已分配客户 / 订单</small><b>1</b><span>户 / 1笔</span>';}
 }
 function renderAutoPatched(){
   let t=totals();
