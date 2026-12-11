@@ -187,9 +187,9 @@ $('separator').onpointerdown=e=>{dragging=true;$('separator').setPointerCapture(
 $('navToggle').onclick=()=>$('appbody').classList.toggle('expanded');$('orderNav').onclick=()=>{screen='list';render();};document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{role=b.dataset.role;selectedOrders.clear();render();});$('modalClose').onclick=closeModal;document.addEventListener('keydown',e=>{if($('overlay').hidden)return;if(e.key==='Escape'){e.preventDefault();closeModal();}if(e.key==='Tab'){let all=[...$('overlay').querySelectorAll('button,input,select,textarea,a[href],[tabindex="0"]')].filter(el=>!el.disabled&&el.getClientRects().length),first=all[0],last=all.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 $('restoreSample').onclick=()=>{openModal('恢复评审样例','<p>恢复初始22笔订单、15户客户、普通＞30天/延期＞45天及5 / 3 / 2权重配置，并清空本原型的本地执行记录和修改。</p><p class="rule-note">仅影响这个HTML的模拟数据。</p>','<h3>原型工具</h3><p>用于重新走查案例，清理此原型在本浏览器保存的状态。真实业务后台没有任何变更。</p>','<button id="restoreCancel">取消</button><button class="primary" id="restoreConfirm">恢复样例</button>',false);$('restoreCancel').onclick=closeModal;$('restoreConfirm').onclick=()=>{state=fresh();draft=clone(state.config);configDirty=false;selected.clear();selectedOrders.clear();historyQuery='';queueQuery='';queueScope='全部';queuePage=1;runPage=1;listPage=1;persist();closeModal();render();toast('评审样例已恢复。');};};
 /* Review cleanup from browser comments: keep the operational path focused on rules and pending work. */
-const originalRenderAuto = renderAuto;
-const originalRenderQueue = renderQueue;
-const originalRenderPrd = renderPrd;
+const baseRenderAuto = renderAuto;
+const baseRenderQueue = renderQueue;
+const baseRenderPrd = renderPrd;
 function cleanupReviewChrome(){
   document.querySelectorAll('.flow,.save-status,.footer-help').forEach(el=>el.remove());
   document.querySelectorAll('.rule-card header .tag').forEach(el=>el.remove());
@@ -203,7 +203,7 @@ function cleanupReviewChrome(){
     search.oninput=()=>{const q=search.value.trim().toLowerCase();box.querySelectorAll('label').forEach(label=>label.hidden=!!q&&!label.innerText.toLowerCase().includes(q));};
   });
 }
-function renderAuto(){
+function renderAutoPatched(){
   let t=totals();
   $('view').innerHTML=`<div class="auto-heading"><div><div class="auto-title"><h1>自动分配</h1><span class="change-tag">本次新增</span></div><p class="subnote">按生效渠道与门槛核验客户，统一判定并分配</p></div><button id="backList">返回逾期订单列表</button></div><div class="phase-tabs" role="tablist"><button role="tab" aria-selected="${autoTab==='config'}" data-auto-tab="config">规则配置</button><button role="tab" aria-selected="${autoTab==='queue'}" data-auto-tab="queue">待处理预览 <span class="tag">${t.ok}</span></button></div><div id="autoContent"></div>`;
   $('backList').onclick=()=>{screen='list';render();};
@@ -211,17 +211,20 @@ function renderAuto(){
   if(autoTab==='config')renderConfig();else renderQueue();
   cleanupReviewChrome();
 }
-function renderQueue(){
-  originalRenderQueue();
+function renderQueuePatched(){
+  baseRenderQueue();
   document.querySelectorAll('[data-scope="异常"],[data-scope="范围外"]').forEach(el=>el.remove());
   document.querySelectorAll('.queue-table tbody tr').forEach(row=>{if(/异常|范围外/.test(row.innerText))row.remove();});
   const metric=document.querySelector('.metrics .metric:last-child'); if(metric)metric.remove();
   document.querySelectorAll('.queue-table tbody tr').forEach(row=>{if(/异常|范围外/.test(row.innerText))row.remove();});
   cleanupReviewChrome();
 }
-function renderPrd(){
-  originalRenderPrd();
+function renderPrdPatched(){
+  baseRenderPrd();
 }
+renderAuto=renderAutoPatched;
+renderQueue=renderQueuePatched;
+renderPrd=renderPrdPatched;
 render();
 
 </script></body></html>
