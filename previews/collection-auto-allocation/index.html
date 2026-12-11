@@ -221,7 +221,6 @@ function renderQueue(){
 }
 function renderPrd(){
   originalRenderPrd();
-  document.querySelectorAll('#prd h3').forEach(h=>{if(/执行记录/.test(h.innerText))h.closest('.prd-section')?.remove();});
 }
 render();
 
