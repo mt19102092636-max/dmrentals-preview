@@ -477,7 +477,7 @@ function globalOrderLogs(o,detail,changes=[]){const last=o.revisions.at(-1),prev
 function orderFlowPage(){const s=store.bases[GLOBAL_SCORE_ID],o=activeOrder();return `<div class="between heading"><div><h1>订单评分与风控报告</h1><p class="muted">独立评分机制 → 订单匹配风控规则 → 调用产品 → 生成报告 → 数据更新自动重算</p></div><button data-action="ordersBack">返回风控基座</button></div><div class="order-steps"><span>① 产品评分标准 ${s.live?'V'+s.versions.length:'待发布'}</span><span>② 风控规则与调用产品</span><span>③ 订单数据与报告</span><span>④ 自动重算最终得分</span></div><div class="card"><div class="between"><div><h2>评分版本独立管理</h2><p>评分机制对全部产品配置；风控规则只决定本单调用哪些产品。订单锁定评分版本，后续改配置不追溯改写历史订单。</p></div><button data-action="scoreEntry">配置统一评分机制</button></div></div><div class="card"><div class="between"><h2>订单列表</h2><div class="row"><button data-action="demoRoute">建立演示风控规则</button><button class="primary" data-action="newOrder" ${!s.live?'disabled':''}>＋ 新建演示订单</button></div></div>${!s.live?'<div class="notice orange">请先在评分机制中发布首个版本，再创建订单。</div>':''}<table><thead><tr><th>订单</th><th>命中规则 / 锁定版本</th><th>自动得分</th><th>报告状态</th><th>操作</th></tr></thead><tbody>${store.orders.map(x=>`<tr><td>${E(x.id)}</td><td>${E(x.baseName)} / V${x.scoreVersion}</td><td>${x.result.total}分 · ${E(x.result.level?.name||'未匹配')}</td><td>${x.result.complete?'最终得分已生成':'待返回 / 待补齐'} · 报告 R${x.revisions.length}</td><td><button class="link" data-action="selectOrder" data-id="${E(x.id)}">查看订单与报告</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">暂无订单。可使用演示规则验证完整流程。</td></tr>'}</tbody></table></div>${o?orderDetail(o):''}`}
 function orderDetail(o){const r=o.result;return `<div class="card"><div class="between"><div><h2>${E(o.id)} · ${r.complete?'最终风控得分':'当前暂定得分'}</h2><p>命中 ${E(o.baseName)} · 风控规则快照 ${E(o.baseVersion)} · 评分机制 V${o.scoreVersion} · 报告 R${o.revisions.length}</p></div><div class="order-score">${r.total}<small>分 · ${E(r.level?.name||'未匹配')}</small></div></div><div class="notice">产品得分 ${r.base} ＋ 复合加权 ${r.extra} ＝ ${r.total} 分。${r.vetoes.length?'一票否决命中，等级强制定高风险。':''}仅数据更新触发重算，无人工加减分。</div>${r.pending.length?`<div class="notice orange">${r.pending.map(productLabel).map(E).join('、')} 尚未有效返回，当前得分为暂定。</div>`:''}${r.missing?`<p class="hint">${r.missing} 个评分字段为空，按空值不命中处理；低分不代表数据充分。</p>`:''}<details><summary>查看订单匹配过程与调用清单</summary><p>${E(o.biz)} · ${E(o.customer)} · ${E(o.category)} · ${E(o.term)} · ${E(o.quality)} · ¥${o.value}</p>${o.matchTrace.map(t=>`<p>${t.priority}. ${E(t.name)}：${t.hit?'命中':'未命中'} · ${E(t.reason)}</p>`).join('')}<p>按优先级取第一条；同优先级按规则 ID 排序。原始调用清单已锁定。</p></details><div class="row wrap"><button data-action="sampleOrderResults">填入本单已调产品的示例结果</button><button class="primary" data-action="supplementOrder">补充获取产品</button><button data-action="showOrderReport">查看最新风控报告</button></div><table><thead><tr><th>产品</th><th>数据来源</th><th>状态</th><th>产品得分</th><th>操作</th></tr></thead><tbody>${[...o.called,...o.supplemental,'p31','p32','p33','p34','p35','p36'].map(id=>`<tr><td>${E(productLabel(id))}</td><td>${o.called.includes(id)?'规则自动调用':o.supplemental.includes(id)?'报告补充获取':'内部信息'}</td><td>${E(responseStatus(o.responses[id]?.status))}</td><td>${r.products.find(p=>p.id===id)?.score||0} 分</td><td><button class="link" data-action="editOrderResult" data-id="${id}">补充 / 更新数据</button></td></tr>`).join('')}</tbody></table><details><summary>复合场景计分解释</summary>${r.compounds.map(c=>`<p>${E(c.name)}：${c.hit?'命中 +'+c.score:'未命中'}</p>`).join('')}${r.skipped.map(n=>`<p>${E(n)}：相关产品未成功获取，暂不参与</p>`).join('')}${r.vetoes.map(v=>`<p class="danger">${E(v.product)} / ${E(v.name)}：一票否决</p>`).join('')}</details></div><div class="card"><h2>本单自动重算记录</h2><table><thead><tr><th>报告版本 / 时间</th><th>触发原因</th><th>得分与差额</th><th>风险等级</th><th>数据变化</th></tr></thead><tbody>${o.revisions.slice().reverse().map(v=>`<tr><td>R${v.revision}<small>${E(v.time)}</small></td><td>${E(v.reason)}</td><td>${v.score} 分（${v.delta>=0?'+':''}${v.delta}）<small>${v.complete?'最终':'暂定'}</small></td><td>${E(v.level)}</td><td>${v.changes.map(E).join('<br>')||'初次建立快照'}</td></tr>`).join('')}</tbody></table></div>`}
 function responseStatus(s){return {success:'已返回',nodata:'明确无数据',failed:'获取失败',pending:'等待返回'}[s]||'未获取'}
-function orderResultEditor(id){const o=activeOrder(),res=o.responses[id]||{status:'pending',values:{}};modalType='orderResult';modal('更新本单结果 · '+productLabel(id),`<div class="notice">仅更新 ${E(o.id)} 的产品数据，保存后按锁定的评分版本 V${o.scoreVersion} 自动重算。</div><label>返回状态<select id="responseStatus">${['success','nodata','failed','pending'].map(s=>opt(s,responseStatus(s),res.status)).join('')}</select></label><div class="order-field-grid">${FIELDS.filter(f=>f.product===id).map(f=>`<label class="field">${E(f.name)}${f.unit?'（'+E(f.unit)+'）':''}${inputControl(f,res.values[f.id],`data-order-field="${f.id}"`,f.name,true,o.scoringSnapshot)}</label>`).join('')||'<p>此产品暂无评分字段，可记录返回状态。</p>'}</div><label class="field">更新说明（必填）<input id="orderUpdateReason" placeholder="例如：报告补调成功，返回最新结果"></label><div id="orderResultError"></div>`,'<button data-action="close">取消</button><button class="primary" data-action="saveOrderResult" data-id="'+id+'">保存结果并自动重算</button>',true)}
+function orderResultEditor(id){const o=activeOrder(),res=o.responses[id]||{status:'pending',values:{}};modalType='orderResult';modal('更新本单结果 · '+productLabel(id),`<div class="notice">仅更新 ${E(o.id)} 的产品数据，保存后按 ${E(reportProductScoreSource(o,id))} 自动重算。</div><label>返回状态<select id="responseStatus">${['success','nodata','failed','pending'].map(s=>opt(s,responseStatus(s),res.status)).join('')}</select></label><div class="order-field-grid">${FIELDS.filter(f=>f.product===id).map(f=>`<label class="field">${E(f.name)}${f.unit?'（'+E(f.unit)+'）':''}${inputControl(f,res.values[f.id],`data-order-field="${f.id}"`,f.name,true,reportProductScoreConfig(o,id))}</label>`).join('')||'<p>此产品暂无评分字段，可记录返回状态。</p>'}</div><label class="field">更新说明（必填）<input id="orderUpdateReason" placeholder="例如：报告补调成功，返回最新结果"></label><div id="orderResultError"></div>`,'<button data-action="close">取消</button><button class="primary" data-action="saveOrderResult" data-id="'+id+'">保存结果并自动重算</button>',true)}
 function reportConditionSnapshot(o){
   const c=cp(o.scoringSnapshot);
   const scope=new Set(o.result.scope||[...o.called,...o.supplemental]);
@@ -497,7 +497,7 @@ if(a==='newOrder'){modal('新建演示订单',`<div class="form-grid"><label cla
 if(a==='createOrder'){const global=store.bases[GLOBAL_SCORE_ID];if(!global.live)return toast('请先发布评分机制'),true;const o={id:$('#orderId').value.trim(),biz:$('#orderBiz').value,customer:$('#orderCustomer').value,category:$('#orderCategory').value,value:Number($('#orderValue').value),devices:Number($('#orderDevices').value),term:$('#orderTerm').value,quality:$('#orderQuality').value,created:$('#orderCreated').value};if(!o.id||store.orders.some(x=>x.id===o.id)||!o.created||!Number.isFinite(o.value)||o.value<0||!Number.isFinite(o.devices)||o.devices<0){$('#orderCreateError').textContent='请填写唯一订单号、有效创单时间及非负商品价值';return true}const route=routeOrder(o,BASES.map(b=>({...store.bases[b.id],id:b.id,name:store.bases[b.id].live?.baseInfo?.name||b.name})));if(!route.base){$('#orderCreateError').innerHTML='<div class="error">未命中已发布且启用的风控规则，请先配置条件或建立演示规则。</div>'+route.trace.map(t=>`<p>${E(t.name)}：${E(t.reason)}</p>`).join('');return true}Object.assign(o,{baseId:route.base.id,baseName:route.base.name,baseVersion:route.base.versions.length,baseSnapshot:cp(route.base.live),called:cp(route.base.live.called),scoreVersion:global.versions.length,scoringSnapshot:cp(global.live),matchTrace:route.trace,supplemental:[],responses:{},revisions:[]});store.orders.unshift(o);selectedOrder=o.id;recalcOrder(o,'订单匹配风控规则，等待产品返回');globalOrderLogs(o,'订单建立并锁定评分机制 V'+o.scoreVersion);hideModal();render();return true}
 if(a==='sampleOrderResults'){const o=activeOrder();for(const pid of [...o.called,'p31','p32','p33','p34','p35','p36']){const values={};for(const f of FIELDS.filter(f=>f.product===pid))if(SAMPLE[f.id]!==undefined)values[f.id]=SAMPLE[f.id];o.responses[pid]={status:'success',values}}recalcOrder(o,'填入已调产品的演示返回数据',['仅使用示例数据，非真实第三方调用']);globalOrderLogs(o,'演示产品返回，自动重算为 '+o.result.total+' 分');render();return true}
 if(a==='editOrderResult'){returnToReport=false;orderResultEditor(id);return true}
-if(a==='saveOrderResult'){const o=activeOrder(),status=$('#responseStatus').value,reason=$('#orderUpdateReason').value.trim(),values={},errors=[],old=o.responses[id]||{status:'pending',values:{}},changes=[];if(!reason)errors.push('请填写更新说明');document.querySelectorAll('[data-order-field]').forEach(el=>{const f=fieldOf(el.dataset.orderField);if(status==='success'&&el.value!==''){const error=valueError(f,el.value,o.scoringSnapshot);if(error)errors.push(f.name+'：'+error);values[f.id]=el.value}});if(errors.length){$('#orderResultError').textContent=errors.join('；');return true}if(old.status!==status)changes.push(productLabel(id)+' · 状态：'+responseStatus(old.status)+' → '+responseStatus(status));for(const f of FIELDS.filter(f=>f.product===id))if(String(old.values[f.id]??'')!==String(values[f.id]??''))changes.push(f.name+'：'+(old.values[f.id]??'空')+' → '+(values[f.id]??'空'));if(!changes.length){toast('数据未变化，无需重复重算');return true}o.responses[id]={status,values};recalcOrder(o,productLabel(id)+'：'+reason,changes);globalOrderLogs(o,'报告数据更新，自动重算为 '+o.result.total+' 分',changes);hideModal();render();if(returnToReport){returnToReport=false;orderAction('showOrderReport')}return true}
+if(a==='saveOrderResult'){const o=activeOrder(),status=$('#responseStatus').value,reason=$('#orderUpdateReason').value.trim(),values={},errors=[],old=o.responses[id]||{status:'pending',values:{}},changes=[];if(!reason)errors.push('请填写更新说明');document.querySelectorAll('[data-order-field]').forEach(el=>{const f=fieldOf(el.dataset.orderField);if(status==='success'&&el.value!==''){const error=valueError(f,el.value,reportProductScoreConfig(o,id));if(error)errors.push(f.name+'：'+error);values[f.id]=el.value}});if(errors.length){$('#orderResultError').textContent=errors.join('；');return true}if(old.status!==status)changes.push(productLabel(id)+' · 状态：'+responseStatus(old.status)+' → '+responseStatus(status));for(const f of FIELDS.filter(f=>f.product===id))if(String(old.values[f.id]??'')!==String(values[f.id]??''))changes.push(f.name+'：'+(old.values[f.id]??'空')+' → '+(values[f.id]??'空'));if(!changes.length){toast('数据未变化，无需重复重算');return true}o.responses[id]={status,values};recalcOrder(o,productLabel(id)+'：'+reason,changes);globalOrderLogs(o,'报告数据更新，自动重算为 '+o.result.total+' 分',changes);hideModal();render();if(returnToReport){returnToReport=false;orderAction('showOrderReport')}return true}
 if(a==='supplementOrder'){const o=activeOrder(),remaining=PRODUCTS.filter(p=>p.kind==='third'&&![...o.called,...o.supplemental].includes(p.id));modal('报告补充获取产品',`<p>补调只加入本单，不修改风控规则的调用清单；返回结果后按本单锁定版本自动评分。</p><select id="supplementProduct">${remaining.map(p=>opt(p.id,p.label,'')).join('')}</select>`,'<button data-action="close">取消</button><button class="primary" data-action="addSupplement" '+(!remaining.length?'disabled':'')+'>加入本单并填写返回结果</button>');return true}
 if(a==='addSupplement'){const o=activeOrder(),pid=$('#supplementProduct').value;if(!pid||o.supplemental.includes(pid)||o.called.includes(pid))return true;o.supplemental.push(pid);o.responses[pid]={status:'pending',values:{}};recalcOrder(o,'申请补充获取 '+productLabel(pid));globalOrderLogs(o,'本单补调 '+productLabel(pid));orderResultEditor(pid);return true}
 if(a==='showOrderReport'){const o=activeOrder();modal('订单风控报告 · '+o.id,`<div class="notice">采用你提供的最新商家版报告布局，评分与产品字段来自本单快照。原型数据不代表真实接口结果。</div><iframe id="linkedReport" title="本单风控报告" src="report-linked.html?order=${encodeURIComponent(o.id)}" style="width:100%;height:68vh;border:0"></iframe>`,'<button data-action="close">关闭报告</button>',true);if(window.REPORT_TEMPLATE)$('#linkedReport').srcdoc=window.REPORT_TEMPLATE;return true}return false}
@@ -1554,7 +1554,7 @@ const revisionDate='2026-12-10';
 const regionOptions=['广东省 / 广州市 / 全部区县','广东省 / 广州市 / 黄埔区','广东省 / 深圳市 / 全部区县','福建省 / 厦门市 / 全部区县','浙江省 / 杭州市 / 全部区县'];
 const defaultMetricScope=()=>({start:'2026-01-01',end:revisionDate,regions:[regionOptions[0]],excludeInherited:true});
 const defaultDecisions=()=>({enabled:true,rows:[{min:'',max:4,strategy:'通过',text:''},{min:5,max:14,strategy:'人工审核',text:'本策略评分命中人工审核范围，请复核。'},{min:15,max:'',strategy:'拒单',text:'本策略评分命中拒单范围。'}]});
-let strategyId='b1',metricRuntimeOrder=null;
+let strategyId='b1',metricRuntimeOrder=null,isTotalScoring=false;
 const globalTemplate=cp(store.bases[GLOBAL_SCORE_ID].live||store.bases[GLOBAL_SCORE_ID].draft);
 function strategyName(id=strategyId){const b=BASES.find(b=>b.id===id);return store.bases[id]?.draft?.baseInfo?.name||b?.name||'风控策略';}
 function strategyBusiness(id=strategyId){return store.bases[id]?.draft?.baseInfo?.biz||BASES.find(b=>b.id===id)?.biz;}
@@ -1567,12 +1567,12 @@ if(!store.strategyScoringRevision){
  for(const b of BASES){const c=cp(globalTemplate);c.called=cp(strategyCalled(b.id));c.products.forEach(p=>{if(!isSourceAllowed(p.id,c))p.rules=[];});c.compounds=c.compounds.filter(r=>leaves(r.conditions).every(n=>isSourceAllowed(n.product,c)));delete c.baseInfo;bindMetricScope(c);store.strategyScores[b.id]={draft:cp(c),live:cp(c),versions:[{time:'2026-12-10 14:03:00',note:'策略独立评分示例',config:cp(c)}],logs:[]};}
  store.strategyScoringRevision=true;
 }
-function scopedRecord(){return store.strategyScores[strategyId];}
+function scopedRecord(){return isTotalScoring ? store.totalScoring : store.strategyScores[strategyId];}
 function ensureStrategyRecord(id){if(!store.strategyScores[id]){const c=bindMetricScope(seed());c.called=cp(strategyCalled(id));c.products.forEach(p=>p.rules=[]);c.compounds=[];store.strategyScores[id]={draft:cp(c),live:null,versions:[],logs:[]};}return store.strategyScores[id];}
-function activateStrategy(id){strategyId=id;const rec=ensureStrategyRecord(id);store.bases[GLOBAL_SCORE_ID]=rec;store.activeScoreStrategy=id;return rec;}
+function activateStrategy(id){isTotalScoring=false;strategyId=id;const rec=ensureStrategyRecord(id);store.bases[GLOBAL_SCORE_ID]=rec;store.activeScoreStrategy=id;return rec;}
 activateStrategy(store.activeScoreStrategy&&store.strategyScores[store.activeScoreStrategy]?store.activeScoreStrategy:'b1');
 const priorCurrentBase=currentBase;
-currentBase=function(){return baseId===GLOBAL_SCORE_ID?{id:strategyId,name:strategyName()+' · 评分配置',biz:strategyBusiness()}:priorCurrentBase();};
+currentBase=function(){if(baseId===GLOBAL_SCORE_ID&&isTotalScoring)return {id:GLOBAL_SCORE_ID,name:'总评分配置',biz:'策略外产品'};return baseId===GLOBAL_SCORE_ID?{id:strategyId,name:strategyName()+' · 评分配置',biz:strategyBusiness()}:priorCurrentBase();};
 openGlobalScore=function(id=strategyId){activateStrategy(id);baseId=GLOBAL_SCORE_ID;config=bindMetricScope(cp(scopedRecord().draft));config.called=cp(strategyCalled(id));page='editor';baseSection='scoring';tabName='rules';search='';kind='all';status='all';expanded=new Set(['p36']);dirty=false;render();};
 const priorFirstField=firstField;
 firstField=function(pid){return isSourceAllowed(pid)?priorFirstField(pid):undefined;};
@@ -1593,7 +1593,7 @@ const priorLog=log;
 log=function(...args){priorLog(...args);const l=scopedRecord().logs[0];if(l){l.baseName=strategyName();l.scope='仅当前策略';persist();}};
 allOperationLogs=function(){return [...Object.entries(store.strategyScores).flatMap(([id,r])=>(r.logs||[]).map(l=>({...l,baseName:l.baseName||strategyName(id),actor:l.actor||'admin（原型）',module:l.module||'评分机制',stamp:l.stamp||Date.parse(l.time),changes:l.changes||[]}))),...BASES.flatMap(b=>(store.bases[b.id]?.logs||[]).map(l=>({...l,changes:l.changes||[]})))].sort((a,b)=>(b.stamp||0)-(a.stamp||0));};
 const priorPhaseBases=renderPhaseBases;
-renderPhaseBases=function(){const t=document.createElement('template');t.innerHTML=priorPhaseBases();t.content.querySelector('[data-action="scoreEntry"]')?.remove();t.content.querySelectorAll('.base-table tbody tr').forEach(tr=>{const id=tr.querySelector('[data-action="openBase"]')?.dataset.id;if(!id)return;const td=tr.lastElementChild;td.insertAdjacentHTML('afterbegin','<button class="link blue" data-strategy-score="'+id+'">评分配置 <span class="change-tag adjusted">本次调整</span></button><br>');td.insertAdjacentHTML('beforeend','<br><button class="link" data-copy-strategy="'+id+'">复制策略</button>');});return t.innerHTML;};
+renderPhaseBases=function(){const t=document.createElement('template');t.innerHTML=priorPhaseBases();const entry=t.content.querySelector('[data-action="scoreEntry"]');if(entry)entry.textContent='总评分配置';t.content.querySelectorAll('.base-table tbody tr').forEach(tr=>{const id=tr.querySelector('[data-action="openBase"]')?.dataset.id;if(!id)return;const td=tr.lastElementChild;td.insertAdjacentHTML('afterbegin','<button class="link blue" data-strategy-score="'+id+'">评分配置 <span class="change-tag adjusted">本次调整</span></button><br>');td.insertAdjacentHTML('beforeend','<br><button class="link" data-copy-strategy="'+id+'">复制策略</button>');});return t.innerHTML;};
 function scopeFields(scope,prefix){return `<div class="metric-scope" data-scope-prefix="${prefix}"><div class="form-grid"><label class="field">统计开始日期<input type="date" data-ms="${prefix}" data-mp="start" value="${E(scope.start)}" aria-label="${prefix==='rule'?'本条规则':'策略默认'}统计开始日期"></label><label class="field">统计结束日期<input type="date" data-ms="${prefix}" data-mp="end" value="${E(scope.end)}" aria-label="${prefix==='rule'?'本条规则':'策略默认'}统计结束日期"></label></div><p class="hint">两端包含；按所选周期取统计快照，统计使用的订单日期字段待确认。</p><details class="region-choices" open><summary>统计地区（可多选到省 / 市 / 区）</summary>${regionOptions.map((r,i)=>`<label><input type="checkbox" data-ms="${prefix}" data-mregion="${E(r)}" ${scope.regions.includes(r)?'checked':''}>${E(r)}</label>`).join('')}</details><p class="hint">多个地区分别统计，订单使用其收货地区对应的逾期率；不将多个地区合并成一个平均值。地区字典为演示范围。</p><div class="business-banner"><b>业务员逾期率：固定剔除继承订单</b><p>统计本单所属业务员原始负责订单；离职人员转交等继承订单同时从分子与分母剔除。</p></div></div>`;}
 function scopeFromDOM(prefix,base){const s=cp(base);for(const k of ['start','end']){const e=$('[data-ms="'+prefix+'"][data-mp="'+k+'"]');if(e)s[k]=e.value;}const els=root.querySelectorAll('[data-ms="'+prefix+'"][data-mregion]');if(els.length)s.regions=[...els].filter(e=>e.checked).map(e=>e.dataset.mregion);s.excludeInherited=true;return s;}
 const priorSyncEdit=syncEdit;
@@ -1611,17 +1611,17 @@ const priorEval=evalTree;
 evalTree=function(n,values,c){if(n.metricsScope&&metricRuntimeOrder&&metricRuntimeOrder.responses.p36?.status==='success'){const s=metricSnapshot(metricRuntimeOrder,n.metricsScope);return priorEval(n,{...values,b001:s.own.rate,b002:s.regional.rate},c);}return priorEval(n,values,c);};
 const priorOrderCalculation=orderCalculation;
 orderCalculation=function(o){bindMetricScope(o.scoringSnapshot);metricRuntimeOrder=o;if(o.metricFacts&&o.responses.p36?.status==='success'){const m=metricSnapshot(o,o.scoringSnapshot.metricDefaults);o.responses.p36.values={b001:m.own.rate,b002:m.regional.rate};}try{return priorOrderCalculation(o);}finally{metricRuntimeOrder=null;}};
-globalOrderLogs=function(o,detail,changes=[]){const rec=ensureStrategyRecord(o.baseId),last=o.revisions.at(-1);rec.logs.unshift({time:new Date().toLocaleString('sv-SE',{timeZone:'Asia/Shanghai'}),stamp:Date.now(),actor:'系统',module:'订单自动评分',action:'本单重算',baseName:o.id+' / '+o.baseName,detail,changes:[...changes,'仅按本单锁定的策略评分 V'+o.scoreVersion+' 重算；总分 '+last.score+' 分']});persist();};
+globalOrderLogs=function(o,detail,changes=[]){const rec=ensureStrategyRecord(o.baseId),last=o.revisions.at(-1);rec.logs.unshift({time:new Date().toLocaleString('sv-SE',{timeZone:'Asia/Shanghai'}),stamp:Date.now(),actor:'系统',module:'订单自动评分',action:'本单重算',baseName:o.id+' / '+o.baseName,detail,changes:[...changes,'本单策略评分 V'+o.scoreVersion+(o.result.totalScoreVersion?'，总评分 V'+o.result.totalScoreVersion:'')+'。报告分数 '+last.score+' 分']});persist();};
 if(!store.scopedOrderExamples){for(const id of store.incrementOrderIds||[]){const o=store.orders.find(o=>o.id===id);if(!o)continue;const sid=o.biz==='雕马快租'?'b1':'b2',rec=store.strategyScores[sid];o.baseId=sid;o.baseName=strategyName(sid);o.baseVersion=1;o.scoringSnapshot=bindMetricScope(cp(rec.live));o.scoreVersion=1;o.called=cp(o.scoringSnapshot.called);o.baseSnapshot=cp(store.bases[sid].live);o.salesRepId='S-A';o.salesRepName='演示业务员A';o.shippingRegion='广东省 / 广州市 / 黄埔区';o.metricFacts=syntheticFacts(['B','F'].includes(o.customer)?'zero':'normal');o.created=(['A','B','C','D'].includes(o.customer)?revisionDate:'2026-12-09')+o.created.slice(10);for(const pid of [...o.called,'p31','p32','p33','p34','p35']){if(!o.responses[pid])o.responses[pid]={status:'success',values:Object.fromEntries(FIELDS.filter(f=>f.product===pid).map(f=>[f.id,SAMPLE[f.id]??(f.type==='enum'?f.values[0]:0)]))};}if(o.customer==='B'){o.responses.p03.values.f006=12;o.responses.p09.values.f018=0;}
 if(['B','F'].includes(o.customer)){for(const f of FIELDS.filter(f=>f.product==='p09'&&f.name.includes('近1个月')))o.responses.p09.values[f.id]=0;}if(o.customer==='H'){o.scoringSnapshot.metricDefaults={...defaultMetricScope(),start:revisionDate,end:revisionDate};o.scoringSnapshot.products.find(p=>p.id==='p36').rules.forEach(r=>{r.metricsScope=cp(o.scoringSnapshot.metricDefaults);r.conditions.metricsScope=cp(r.metricsScope);});}o.revisions=[];recalcOrder(o,'策略独立评分评审样例');}store.scopedOrderExamples=true;persist();}
 const priorPaintReport=paintReport;
-paintReport=function(){priorPaintReport();const o=activeOrder();if(!o?.reviewIncrement)return;root.querySelectorAll('.business-report-meta').forEach(e=>e.remove());const s=metricSnapshot(o,o.scoringSnapshot.metricDefaults);const fmt=n=>n===null?'—':n+'%';$('#reportScoreDetail').insertAdjacentHTML('beforebegin',`<div class="business-report-meta"><b>本单策略快照</b>　${E(o.baseName)} · 评分 V${o.scoreVersion}<br><b>业务统计快照（模拟）</b>　${E(o.salesRepName)} · ${E(s.scope.start)} 至 ${E(s.scope.end)}<br>业务员逾期率：${s.own.overdue}/${s.own.total}＝${fmt(s.own.rate)}　（已剔除继承订单 ${s.excluded} 笔）<br>地区：${E(s.region||'未命中/无样本')}　地区逾期率：${s.regional.overdue}/${s.regional.total}＝${fmt(s.regional.rate)}<br><b>本策略评分审核：</b>${E(o.result.missing?'存在无有效样本的评分条件，审核处置待确认（区间结果不直接视为通过）':decisionText(o.scoringSnapshot.decisionRanges,o.result.total,o.result.complete?'final':'pending'))}<small>统计分母、逾期定义与订单日期维度仍待确认；真实0和无样本区分展示。各评分规则使用自身锁定的统计周期及地区。</small></div>`);};
+paintReport=function(){priorPaintReport();const o=activeOrder();if(!o?.reviewIncrement)return;root.querySelectorAll('.business-report-meta').forEach(e=>e.remove());const s=metricSnapshot(o,o.scoringSnapshot.metricDefaults);const fmt=n=>n===null?'—':n+'%';$('#reportScoreDetail').insertAdjacentHTML('beforebegin',`<div class="business-report-meta"><b>本单策略快照</b>　${E(o.baseName)} · 评分 V${o.scoreVersion}<br><b>业务统计快照（模拟）</b>　${E(o.salesRepName)} · ${E(s.scope.start)} 至 ${E(s.scope.end)}<br>业务员逾期率：${s.own.overdue}/${s.own.total}＝${fmt(s.own.rate)}　（已剔除继承订单 ${s.excluded} 笔）<br>地区：${E(s.region||'未命中/无样本')}　地区逾期率：${s.regional.overdue}/${s.regional.total}＝${fmt(s.regional.rate)}<br><b>本策略评分审核：</b>${E((o.result.strategyMissing??o.result.missing)?'存在无有效样本的评分条件，审核处置待确认（区间结果不直接视为通过）':decisionText(o.scoringSnapshot.decisionRanges,o.result.strategyTotal??o.result.total,(o.result.strategyComplete??o.result.complete)?'final':'pending'))}<small>统计分母、逾期定义与订单日期维度仍待确认；真实0和无样本区分展示。各评分规则使用自身锁定的统计周期及地区。</small></div>`);};
 const priorFormatCond=formatCond;
 formatCond=function(n,withProduct=false){const text=priorFormatCond(n,withProduct);return n.metricsScope?text+'；统计 '+n.metricsScope.start+' 至 '+n.metricsScope.end+(ruleUsesRegion({conditions:n})?'；地区 '+n.metricsScope.regions.join('、'):'')+'；业务员剔除继承单':text;};
-function goView(view,id){const go=()=>{edit=null;hideModal();dirty=false;if(view==='scoring')openGlobalScore(id||strategyId);else{page=view==='report'?'report':'list';if(view==='base'){baseId='b1';config=cp(store.bases.b1.draft);}if(view==='report'&&id)selectedOrder=id;render();}window.scrollTo({top:0,behavior:'auto'});};if(dirty||edit)confirmDialog('切换并放弃当前策略未发布调整？','只放弃当前策略的待发布编辑，已发布版本和其他策略均保留。',go);else go();}
+function goView(view,id){const go=()=>{edit=null;hideModal();dirty=false;if(view==='total')openTotalScoring();else if(view==='scoring')openGlobalScore(id||strategyId);else{isTotalScoring=false;page=view==='report'?'report':'list';if(view==='base'){baseId='b1';config=cp(store.bases.b1.draft);}if(view==='report'&&id)selectedOrder=id;render();}window.scrollTo({top:0,behavior:'auto'});};if(dirty||edit)confirmDialog('切换并放弃当前未发布调整？','切换后将重新加载目标配置的已保存版本。',go);else go();}
 requestPhaseView=function(view){goView(view);};
 const oldScopedAction=action;
-action=async function(a,id){if(a==='scoreEntry'){goView('scoring');return;}if(a==='addRule'&&!id){openRule(null,strategyCalled()[0]||'p36');return;}await oldScopedAction(a,id);};
+action=async function(a,id){if(a==='scoreEntry'){goView('total');return;}if(a==='addRule'&&!id){openRule(null,strategyCalled()[0]||'p36');return;}await oldScopedAction(a,id);};
 publishDialog=function(){bindMetricScope(config);const es=validateConfig(config);if(es.length){modal('本策略配置校验未通过','<div class="error">'+es.map(E).join('<br>')+'</div>');return;}modalType='publish';modal('发布本策略评分与审核',`<p>仅发布 <b>${E(strategyName())}</b> 的基础评分、复合加权、统计口径和分数审核范围。</p><p class="notice">其他策略和既有订单快照不受影响。后续匹配本策略的新订单使用新版本。</p><label class="field">本次调整说明<textarea id="publishNote" rows="3" placeholder="填写本策略的调整原因"></textarea></label>`,'<button data-action="close">取消</button><button class="primary" data-action="publishConfirm">确认发布</button>');};
 const priorPublishScoped=publishVersion;
 publishVersion=function(note,c=config){bindMetricScope(c);priorPublishScoped(note,c);store.strategyScores[strategyId]=store.bases[GLOBAL_SCORE_ID];persist();toast('仅当前策略的评分与审核已发布');};
@@ -1630,10 +1630,10 @@ root.addEventListener('change',e=>{const f=e.target;if(f.id==='scoreStrategy')go
 root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.strategyScore)goView('scoring',b.dataset.strategyScore);if(b.dataset.scopedTab){if(edit)syncEdit();tabName=b.dataset.scopedTab;render();}if(b.hasAttribute('data-add-decision')){config.decisionRanges.rows.push({min:'',max:'',strategy:'人工审核',text:''});mark();render();}if(b.dataset.drRemove!==undefined){config.decisionRanges.rows.splice(Number(b.dataset.drRemove),1);mark();render();}if(b.hasAttribute('data-test-decision')){const es=decisionErrors(config.decisionRanges);$('#decisionErrors').hidden=!es.length;$('#decisionErrors').textContent=es.join('；');$('#decisionTestResult').textContent=es.length?'请先修正配置':decisionText(config.decisionRanges,$('#decisionTest').value,$('#decisionTestState').value);}if(b.hasAttribute('data-scope-products'))modal('本策略调用产品','<p>'+E(strategyName())+'：仅以下产品可配置第三方评分。</p><ul>'+strategyCalled().map(id=>'<li>'+E(productLabel(id))+'</li>').join('')+'</ul><p>内部风险与业务统计为非收费来源，单独提供可用字段。</p>');if(b.dataset.copyStrategy){const id=b.dataset.copyStrategy;modal('复制风控策略',`<p>复制「${E(strategyName(id))}」的业务条件、调用产品、评分及审核配置，生成独立副本。</p><label class="field">新策略名称<input id="copyStrategyName" maxlength="50" value="${E(strategyName(id)+'（副本）')}"></label><div id="copyStrategyError"></div>`,`<button data-action="close">取消</button><button class="primary" data-confirm-copy="${id}">确认复制</button>`);}if(b.dataset.confirmCopy){const id=b.dataset.confirmCopy,name=$('#copyStrategyName').value.trim();if(!name||BASES.some(x=>strategyName(x.id)===name)){$('#copyStrategyError').textContent='名称必填且不能与已有策略重复。';return;}let n=1;while(store.bases['copy'+n])n++;const dest='copy'+n,base=cp(store.bases[id]);base.draft.baseInfo.name=name;if(base.live)base.live.baseInfo.name=name;base.enabled=false;base.logs=[];BASES.push({id:dest,name,biz:strategyBusiness(id),scope:'复制策略示例'});store.customBases??=[];store.customBases.push(cp(BASES.at(-1)));store.bases[dest]=base;store.strategyScores[dest]=cp(ensureStrategyRecord(id));store.strategyScores[dest].logs=[];persist();hideModal();page='list';render();toast('已创建独立副本，默认停用，请复核后启用');}});
 window.RiskScoreApp.route=(view,id)=>goView(view,id);
 window.RiskScoreApp.strategySummary=()=>BASES.filter(b=>!store.bases[b.id]?.deleted).map(b=>({id:b.id,name:strategyName(b.id),biz:strategyBusiness(b.id)}));
-const prdScopedBase=`<h3>01　12月10日评审调整</h3><p>原方案由全部策略共用一套评分，不同策略调用产品数量相差较大时，总分缺少可比性。本次调整为${K('每条风控基座策略独立配置评分与评分审核')}。</p><h3>02　入口与结构</h3><p>运营 → 风控管理 → 风控基座，在对应策略行点击${K('「评分配置」')}。移除列表顶部的全局评分入口和左侧「策略评分」快捷入口，只从对应基座策略行进入评分配置。原基座业务条件和调用产品设置保留。</p><p>每条策略评分包含：基础评分规则、复合场景加权、评分审核范围。业务统计作为内部信息指标，统一在基础评分规则内维护。界面提供当前策略、业务类型、调用产品数量、独立版本与日志。</p><h3>03　策略隔离与复制</h3><p>${K('编辑、发布及停用只作用当前策略')}。复制策略同时复制业务条件、调用产品、评分和审核设置，生成独立副本；副本默认停用，防止意外参与路由。新名称必填且不重名。此复制操作对应录音提出的基座复制需求。</p><h3>04　产品与历史订单</h3><p>第三方评分只能引用当前策略调用的产品；内部风险与业务统计作为可用内部来源保留。${K('现有订单锁定命中策略、评分快照及版本，不随新配置重算')}。</p><h3>05　范围迁移</h3><p>评分分段在本策略「评分审核范围」维护，与本策略评分统一发布；本次原型移除未调整的快租、闪租平台风控评审入口。${K('订单列表直接显示分数按录音结论取消')}，报告继续保留评分与明细。</p><h3>06　录音依据</h3><p>约11:45—15:45：策略独立评分、产品范围与审核分段；16:20—18:20：业务员逾期率剔除继承单、地区与日期；18:30—20:15：取消列表直显分值。</p><p>录音中的三要素取消、催收分配等不在本次评分调整范围。本次补齐订单风控过程明细：展示具体指标、判断条件、订单实际值、流程停滞节点和后续处理；前端仅查看事件记录，不执行真实审核。</p>`;
-const prdScopedScore=`<h3>01　需求背景与目标</h3><p>不同风控策略调用产品不同，需要${K('针对当前策略的产品独立计分、独立组合加权')}。取消共用全局评分，避免调用2—3项产品与调用多项产品使用同一总分规则。</p><h3>02　入口与页面字段</h3><p>从风控基座对应行的「评分配置」进入。<b>当前风控策略</b>绑定本次编辑对象；<b>适用业务</b>取原策略；<b>调用数量</b>取本策略第三方调用清单；<b>评分版本</b>独立递增；<b>查看调用产品</b>展示本策略清单。</p><p>切换策略时，如有未发布编辑先提示放弃确认；取消保留输入，确认加载目标策略生效配置。不同策略互不修改。</p><h3>03　基础规则与复合加权</h3><p>基础规则沿用名称、条件、整数分值、启停、产品求和/取最高与封顶。${K('仅提供当前策略调用的第三方产品')}；未调用或无可用条件字段的产品不显示在基础规则与复合条件的产品下拉中，也不能被复合条件引用。业务员逾期率、地区逾期率属于内部信息，在「业务统计指标」模块添加或编辑评分规则；统计日期随本条业务规则配置，地区仅在含地区逾期率条件时配置，不单设业务统计页。内部信息不触发第三方收费调用。</p><p>复合场景仍沿用至少两个不同来源、且/或组合和命中只计一次附加分。同策略可配置多条组合。</p><h3>04　业务员逾期率（口径纠正）</h3><p>${K('主体是本单业务员，不是下单客户')}。以其本人原始负责订单统计；离职转交等继承订单${K('从分子、分母同时剔除')}。业务员身份应取订单关联的业务员快照，正式归属字段及多次转交识别方式待确认。</p><p>演示公式：本人原始负责且发生逾期的到期订单数 ÷ 本人原始负责到期订单数 ×100%。示例2/20＝10%，另有5笔继承单已剔除。${K('到期订单分母、逾期类型/天数和日期字段仍待确认')}。</p><h3>05　地区逾期率与日期</h3><p>新增${K('统计开始日期、统计结束日期和省/市/区地区选择')}，示例支持年初至当前。在「基础评分规则 → 内部信息 → 业务统计指标」新增或编辑评分规则，直接维护本条规则的统计周期、地区、判断条件及分值；不再提供独立业务统计页签。日期两端包含，起始不得晚于结束；仅包含「地区逾期率」条件时显示并必填统计地区；仅配置业务员逾期率时不显示、不校验地区。地区复用平台风控的省市区三级多选组件，父级选择覆盖下级，支持部分选中和逐级展开。多个地区分别统计，本单使用对应地区的结果。</p><p>演示按收货地区匹配，统计期按示例订单日期过滤。${K('正式地区归属、日期维度、是否限定业务员名下、最小样本量待确认')}。</p><h3>06　数值与空值</h3><p>两个比例单位均为%，0—100，最多两位小数，${K('5表示5%，真实0与无样本分别处理')}。分母0或未命中地区返回空值，比较不命中；报告显示—。运算符沿用=、≠、大小比较和可选边界区间。业务指标分仍计入内部来源，不重复累加。</p><h3>07　发布与返回</h3><p>${K('发布本策略评分与审核')}前全量校验评分、统计日期/地区、分段重叠和审核文案，调整说明必填。成功只生成当前策略新版本并记录前后差异；已有订单保留快照。失败保留输入。返回风控基座可继续原列表操作。</p><h3>08　原型说明</h3><p>模拟数据截至2026-12-10（北京时间）；所有订单、业务员及统计值为演示。橙色「本次调整」标识策略评分改版，业务统计指标模块标题旁以红色「本次新增」统一标识新增模块。产品、业务值和评分均在本机模拟，无真实审核或收费调用。</p>`;
+const prdScopedBase=`<h3>01　12月10日评审调整</h3><p>原方案由全部策略共用一套评分，不同策略调用产品数量相差较大时，总分缺少可比性。本次调整为${K('每条风控基座策略独立配置评分与评分审核')}。</p><h3>02　入口与结构</h3><p>运营 → 风控管理 → 风控基座，在对应策略行点击${K('「评分配置」')}。在列表顶部进入「总评分配置」，维护报告补充的策略外产品评分。</p><p>每条策略评分包含：基础评分规则、复合场景加权、评分审核范围。业务统计作为内部信息指标，统一在基础评分规则内维护。界面提供当前策略、业务类型、调用产品数量、独立版本与日志。</p><h3>03　策略隔离与复制</h3><p>${K('编辑、发布及停用只作用当前策略')}。复制策略同时复制业务条件、调用产品、评分和审核设置，生成独立副本；副本默认停用，防止意外参与路由。新名称必填且不重名。此复制操作对应录音提出的基座复制需求。</p><h3>04　产品与历史订单</h3><p>第三方评分只能引用当前策略调用的产品；内部风险与业务统计作为可用内部来源保留。${K('现有订单锁定命中策略、评分快照及版本，不随新配置重算')}。</p><h3>05　范围迁移</h3><p>评分分段在本策略「评分审核范围」维护，与本策略评分统一发布；本次原型移除未调整的快租、闪租平台风控评审入口。${K('订单列表直接显示分数按录音结论取消')}，报告继续保留评分与明细。</p><h3>06　录音依据</h3><p>约11:45—15:45：策略独立评分、产品范围与审核分段；16:20—18:20：业务员逾期率剔除继承单、地区与日期；18:30—20:15：取消列表直显分值。</p><p>录音中的三要素取消、催收分配等不在本次评分调整范围。本次补齐订单风控过程明细：展示具体指标、判断条件、订单实际值、流程停滞节点和后续处理；前端仅查看事件记录，不执行真实审核。</p>`;
+const prdScopedScore=`<h3>01　需求背景与目标</h3><p>不同风控策略调用产品不同，需要${K('针对当前策略的产品独立计分、独立组合加权')}。报告补充的策略外产品由总评分配置提供计分规则。</p><h3>02　入口与页面字段</h3><p>从风控基座对应行的「评分配置」进入。<b>当前风控策略</b>绑定本次编辑对象；<b>适用业务</b>取原策略；<b>调用数量</b>取本策略第三方调用清单；<b>评分版本</b>独立递增；<b>查看调用产品</b>展示本策略清单。</p><p>切换策略时，如有未发布编辑先提示放弃确认；取消保留输入，确认加载目标策略生效配置。不同策略互不修改。</p><h3>03　基础规则与复合加权</h3><p>基础规则沿用名称、条件、整数分值、启停、产品求和/取最高与封顶。${K('仅提供当前策略调用的第三方产品')}；未调用或无可用条件字段的产品不显示在基础规则与复合条件的产品下拉中，也不能被复合条件引用。业务员逾期率、地区逾期率属于内部信息，在「业务统计指标」模块添加或编辑评分规则；统计日期随本条业务规则配置，地区仅在含地区逾期率条件时配置，不单设业务统计页。内部信息不触发第三方收费调用。</p><p>复合场景仍沿用至少两个不同来源、且/或组合和命中只计一次附加分。同策略可配置多条组合。</p><h3>04　业务员逾期率（口径纠正）</h3><p>${K('主体是本单业务员，不是下单客户')}。以其本人原始负责订单统计；离职转交等继承订单${K('从分子、分母同时剔除')}。业务员身份应取订单关联的业务员快照，正式归属字段及多次转交识别方式待确认。</p><p>演示公式：本人原始负责且发生逾期的到期订单数 ÷ 本人原始负责到期订单数 ×100%。示例2/20＝10%，另有5笔继承单已剔除。${K('到期订单分母、逾期类型/天数和日期字段仍待确认')}。</p><h3>05　地区逾期率与日期</h3><p>新增${K('统计开始日期、统计结束日期和省/市/区地区选择')}，示例支持年初至当前。在「基础评分规则 → 内部信息 → 业务统计指标」新增或编辑评分规则，直接维护本条规则的统计周期、地区、判断条件及分值；不再提供独立业务统计页签。日期两端包含，起始不得晚于结束；仅包含「地区逾期率」条件时显示并必填统计地区；仅配置业务员逾期率时不显示、不校验地区。地区复用平台风控的省市区三级多选组件，父级选择覆盖下级，支持部分选中和逐级展开。多个地区分别统计，本单使用对应地区的结果。</p><p>演示按收货地区匹配，统计期按示例订单日期过滤。${K('正式地区归属、日期维度、是否限定业务员名下、最小样本量待确认')}。</p><h3>06　数值与空值</h3><p>两个比例单位均为%，0—100，最多两位小数，${K('5表示5%，真实0与无样本分别处理')}。分母0或未命中地区返回空值，比较不命中；报告显示—。运算符沿用=、≠、大小比较和可选边界区间。业务指标分仍计入内部来源，不重复累加。</p><h3>07　发布与返回</h3><p>${K('发布本策略评分与审核')}前全量校验评分、统计日期/地区、分段重叠和审核文案，调整说明必填。成功只生成当前策略新版本并记录前后差异；已有订单保留快照。失败保留输入。返回风控基座可继续原列表操作。</p><h3>08　原型说明</h3><p>模拟数据截至2026-12-10（北京时间）；所有订单、业务员及统计值为演示。橙色「本次调整」标识策略评分改版，业务统计指标模块标题旁以红色「本次新增」统一标识新增模块。产品、业务值和评分均在本机模拟，无真实审核或收费调用。</p>`;
 const prdDecision=`<h3>01　需求内容与位置</h3><p>原快租/闪租平台级评分分段迁入${K('当前风控基座策略 → 评分配置 → 评分审核范围')}。与该策略评分配套发布，避免不同产品组合共用同一平台阈值。</p><h3>02　字段定义</h3><p><b>启用评分审核</b>：关闭时保留行、不执行本项。<b>最低分/最高分</b>：单位分、支持负整数、包含边界，留空为该侧不限；两端至少填写一端。<b>风控策略</b>：通过/人工审核/拒单。<b>审核文案</b>：人工审核、拒单必填且非空白，最多200字；通过可不填。</p><h3>03　校验与事件</h3><p>新增添加空行；删除仅改当前策略待发布配置。${K('范围不可重叠，包含边界相交也不允许')}，下限不得高于上限；允许有空档，空档沿用原流程。试算使用当前草稿，提示命中区间、策略和文案，不改变真实订单。</p><h3>04　生效与异常</h3><p>点击「发布本策略评分与审核」后仅该策略后续风控实例生效。${K('评分中不按暂定分自动通过；无有效评分不当作0分')}。原型建议失败/未评分转人工核验。完成评分后执行本单快照内分段。</p><p>本项通过不能覆盖其他拒单/人工审核规则；${K('多规则优先级、超时与回调重审时机待确认')}。本次是静态原型，保存、试算不触发线上审核。</p>`;
-setPhasePrd=function(view){$('#pagePrdTitle').textContent=view==='base'?'风控基座 · 策略独立评分':view==='report'?'风控报告 · 策略与统计快照':'策略评分 · 12月10日调整';let copy=view==='base'?prdScopedBase:view==='report'?`<h3>01　评分查看入口</h3><p>${K('从订单列表「风控报告」进入')}，列表本身不再直接展示分数。报告保留综合分、规则命中、产品分与复合附加分；返回恢复列表筛选和分页。</p><h3>02　策略快照</h3><p>展示本单命中的风控策略与该策略评分版本，评分和审核范围均取本单快照，不使用当前最新配置替换历史。</p><h3>03　业务统计</h3><p>展示本单业务员、周期、地区、分子/分母、剔除继承单数量及比例。${K('业务员逾期率固定剔除继承订单')}；统计规则按本单快照及每条规则自身周期、地区执行。分母0显示—，真实0%正常计分。</p><h3>04　模拟更新</h3><p>「更新数据」模拟回调后按锁定规则重算。业务统计依据本地模拟业务订单明细，待后端接入可信统计服务。产品结果状态可模拟等待/失败/无数据，不能因展示发起真实收费调用。</p><h3>05　待确认</h3><p>${K('订单统计日期、逾期定义、业务员归属、地区统计是否限定业务员、最低样本量待确认')}。报告分数展示在列表中的需求已取消，不再同步评分导出。</p>`:tabName==='decision'?prdDecision:prdScopedScore;$('#pagePrdContent').innerHTML='<div class="prd-copy">'+copy+'</div>';$('#phaseBreadcrumb').textContent=view==='report'?'订单管理 / 订单列表 / 风控报告':view==='scoring'?'风控管理 / 风控基座 / '+strategyName()+' / 评分配置':'风控管理 / 风控基座';$('#appModule').textContent=view==='report'?'商城':'运营';nativeDocument.querySelectorAll('[data-route]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.route===view)));};
+setPhasePrd=function(view){$('#pagePrdTitle').textContent=view==='base'?'风控基座 · 策略独立评分':view==='report'?'风控报告 · 策略与统计快照':'策略评分 · 12月10日调整';let copy=view==='base'?prdScopedBase:view==='report'?`<h3>01　评分查看入口</h3><p>${K('从订单列表「风控报告」进入')}，列表本身不再直接展示分数。报告保留综合分、规则命中、产品分与复合附加分；返回恢复列表筛选和分页。</p><h3>02　策略快照</h3><p>展示本单命中的风控策略与该策略评分版本，策略内产品评分及审核范围均取本单策略快照。报告补充的策略外产品按本报告锁定的总评分版本计算。</p><h3>03　业务统计</h3><p>展示本单业务员、周期、地区、分子/分母、剔除继承单数量及比例。${K('业务员逾期率固定剔除继承订单')}；统计规则按本单快照及每条规则自身周期、地区执行。分母0显示—，真实0%正常计分。</p><h3>04　模拟更新</h3><p>「更新数据」模拟回调后按锁定规则重算。业务统计依据本地模拟业务订单明细，待后端接入可信统计服务。产品结果状态可模拟等待/失败/无数据，不能因展示发起真实收费调用。</p><h3>05　待确认</h3><p>${K('订单统计日期、逾期定义、业务员归属、地区统计是否限定业务员、最低样本量待确认')}。报告分数展示在列表中的需求已取消，不再同步评分导出。</p>`:tabName==='decision'?prdDecision:prdScopedScore;$('#pagePrdContent').innerHTML='<div class="prd-copy">'+copy+'</div>';$('#phaseBreadcrumb').textContent=view==='report'?'订单管理 / 订单列表 / 风控报告':view==='scoring'?'风控管理 / 风控基座 / '+strategyName()+' / 评分配置':'风控管理 / 风控基座';$('#appModule').textContent=view==='report'?'商城':'运营';nativeDocument.querySelectorAll('[data-route]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.route===view)));};
 const priorModalPrdScoped=phaseModalCopy;
 phaseModalCopy=function(title){if(/发布本策略/.test(title))return '<h3>发布范围</h3><p>'+K('仅当前策略')+'的评分、业务统计口径和评分审核范围生效，其他策略和历史订单快照保留。</p><h3>调整说明</h3><p>必填，记录本次修改原因。发布前全量校验条件归属、统计范围和评分分段。失败保留输入，成功记录当前策略版本及前后变化。</p>';if(/复制风控策略/.test(title))return '<h3>复制内容</h3><p>复制选中策略的业务条件、调用产品、评分、统计口径与审核范围。'+K('副本与原策略后续分别修改、分别发布')+'。</p><h3>名称与状态</h3><p>名称必填、不重名、最多50字。副本默认停用，复核后再启用。取消不创建。</p>';return priorModalPrdScoped(title).replace(/统一产品评分机制/g,'当前策略评分').replace(/平台业务统计/g,'本策略业务统计')+((edit?.data.product==='p36'||edit?.rows?.some(n=>n.product==='p36'))?'<h3>12月10日业务口径调整</h3><p>'+K('业务员逾期率以业务员为主体，固定剔除继承订单')+'，不使用下单客户自身逾期率。统计起止日期均必填；'+K('仅当条件包含地区逾期率时，显示统计地区且至少选择一项')+'，仅配置业务员逾期率时不显示、不校验地区；地区沿用平台风控省市区三级多选组件，支持父级全选和部分选中，保存时按覆盖范围去重。本条规则保存自身统计口径，配置入口统一放在内部信息的评分规则中。</p><p>百分比0—100%，最多两位小数。'+K('分母0为空值，真实0%仍有效')+'。统计日期字段、分母与地区来源仍待业务确认。</p>':'');};
 root.querySelectorAll('[data-route="scoring"]').forEach(b=>b.textContent='策略评分');
@@ -1683,6 +1683,222 @@ const editorBeforePlatformRegion=renderRuleEditor;
 renderRuleEditor=function(){editorBeforePlatformRegion();initMetricRegionChecks();};
 root.addEventListener('change',e=>{const f=e.target;if(f.dataset.metricRegionCheck)toggleMetricRegion(f.dataset.metricRegionCheck,f.dataset.metricRegionPath,f.checked);});
 root.addEventListener('click',e=>{const b=e.target.closest('[data-metric-region-expand]');if(!b)return;const prefix=b.dataset.metricRegionExpand,path=b.dataset.metricRegionPath;if(b.dataset.metricLeaf){const checkbox=b.closest('.cascade-row').querySelector('input');toggleMetricRegion(prefix,path,!checkbox.checked);return;}const parts=path.split(' / '),p=metricRegionTree.find(p=>p.name===parts[0]);if(!p)return;const key=metricViewKey(prefix),old=metricRegionViews[key];metricRegionViews[key]=[p.name,parts[1]||p.cities[0].name];refreshMetricRegion(prefix,old?.[0]!==p.name);});
+
+// The global editor shares the original editor UI, with its own published record.
+if (!store.totalScoring) {
+  const template = cp(globalTemplate);
+  const allProducts = PRODUCTS.filter(p => p.kind === 'third').map(p => p.id);
+  const hasOriginalGlobalRecord = allProducts.every(id => template.called.includes(id));
+  const initial = bindMetricScope(hasOriginalGlobalRecord ? template : seed());
+  initial.called = allProducts;
+  initial.name = '总评分配置';
+  delete initial.baseInfo;
+  store.totalScoring = {
+    draft: cp(initial),
+    live: cp(initial),
+    versions: [{time: '2026-12-14 00:00:00', note: '总评分演示配置', config: cp(initial)}],
+    logs: []
+  };
+  persist();
+}
+
+function openTotalScoring() {
+  isTotalScoring = true;
+  baseId = GLOBAL_SCORE_ID;
+  store.bases[GLOBAL_SCORE_ID] = store.totalScoring;
+  config = bindMetricScope(cp(store.totalScoring.draft));
+  page = 'editor';
+  baseSection = 'scoring';
+  tabName = 'rules';
+  search = '';
+  kind = status = 'all';
+  expanded = new Set(['p01', 'p02', 'p10']);
+  dirty = false;
+  render();
+}
+
+const strategyScoringPage = pageScoring;
+pageScoring = function () {
+  if (!isTotalScoring) return strategyScoringPage();
+  const version = store.totalScoring.versions.length;
+  const rulesPage = renderRules().replace('本策略基础评分规则', '总基础评分规则')
+    .replace('本策略全部来源', '全部来源').replace('本策略调用的第三方产品', '第三方产品');
+  return `<header class="phase-page-head">
+    <div><h1>总评分配置 <span class="change-tag adjusted">本次调整</span></h1><p>用于风控报告补充的策略外产品 · 总评分 V${version}</p></div>
+    <button data-phase="base">返回风控基座</button>
+  </header>
+  <div class="strategy-context"><span>维护各产品的评分规则与聚合方式</span><button data-action="operationLogs">操作日志</button></div>
+  <div class="tabs phase-tabs">${[['rules','基础评分规则'],['compound','复合场景加权']].map(([id,label]) =>
+    `<button data-scoped-tab="${id}" class="${tabName===id?'on':''}">${label}</button>`).join('')}</div>
+  ${tabName==='compound'?renderCompounds():rulesPage}
+  <div class="phase-score-footer"><span id="draftState">${dirty?'有待发布调整':'生效总评分 V'+version}</span>
+    <button class="primary" data-action="publish">发布总评分</button></div>`;
+};
+
+const publishStrategyDialog = publishDialog;
+publishDialog = function () {
+  if (!isTotalScoring) return publishStrategyDialog();
+  const errors = validateConfig(bindMetricScope(config));
+  if (errors.length) return modal('总评分校验未通过', '<div class="error">'+errors.map(E).join('<br>')+'</div>');
+  modalType = 'publish';
+  modal('发布总评分', `<p>发布总评分的基础规则、复合加权与产品计分方式。首次补充策略外产品的报告将锁定此版本。</p>
+    <label class="field">本次调整说明<textarea id="publishNote" rows="3"></textarea></label>`,
+    '<button data-action="close">取消</button><button class="primary" data-action="publishConfirm">确认发布</button>');
+};
+const publishStrategyVersion = publishVersion;
+publishVersion = function (note,c=config) {
+  if (!isTotalScoring) return publishStrategyVersion(note,c);
+  priorPublishScoped(note,bindMetricScope(c));
+  store.totalScoring = store.bases[GLOBAL_SCORE_ID];
+  persist();
+};
+const recordStrategyLog = log;
+log = function (...args) {
+  if (!isTotalScoring || baseId !== GLOBAL_SCORE_ID) return recordStrategyLog(...args);
+  priorLog(...args);
+  const entry = store.totalScoring.logs[0];
+  entry.baseName = '总评分配置';
+  entry.scope = '报告补充的策略外产品';
+};
+const strategyOperationLogs = allOperationLogs;
+allOperationLogs = function () {
+  return [...strategyOperationLogs(), ...store.totalScoring.logs].sort((a,b)=>(b.stamp||0)-(a.stamp||0));
+};
+
+function isOutsideStrategy(o,id) {
+  return productOf(id)?.kind === 'third' && !o.called.includes(id);
+}
+function reportProductScoreConfig(o,id) {
+  return isOutsideStrategy(o,id) ? (o.totalScoreSnapshot || store.totalScoring.live) : o.scoringSnapshot;
+}
+function reportProductScoreSource(o,id) {
+  if (!isOutsideStrategy(o,id)) return '策略评分 V'+o.scoreVersion;
+  return o.totalScoreVersion ? '总评分 V'+o.totalScoreVersion : '总评分（待锁定版本）';
+}
+
+const calculateStrategyOrder = orderCalculation;
+orderCalculation = function (o) {
+  const outside = (o.supplemental || []).filter(id=>isOutsideStrategy(o,id));
+  if (!outside.length || !o.totalScoreSnapshot) return calculateStrategyOrder(o);
+
+  // The existing engine evaluates each set against its own rules, enums and caps.
+  const original = {...o, supplemental: []};
+  const strategy = calculateStrategyOrder(original);
+  const fallback = cp(o.totalScoreSnapshot);
+  const outsideSet = new Set(outside);
+  fallback.products.forEach(p=>{if (!outsideSet.has(p.id)) p.rules=[];});
+  fallback.compounds = fallback.compounds.filter(r=>leaves(r.conditions).every(n=>outsideSet.has(n.product)));
+  const supplemental = priorOrderCalculation({
+    scoringSnapshot: fallback, called: [], supplemental: outside, responses: o.responses
+  });
+  const total = strategy.total + supplemental.total;
+  const level = o.scoringSnapshot.levels.find(l=>(l.min===null||total>=l.min)&&(l.max===null||total<=l.max));
+  return {
+    ...strategy,
+    strategyTotal: strategy.total, strategyMissing: strategy.missing, strategyComplete: strategy.complete,
+    supplementalTotal: supplemental.total, totalScoreVersion: o.totalScoreVersion,
+    products: strategy.products.map(p=>outsideSet.has(p.id)
+      ? {...supplemental.products.find(x=>x.id===p.id),scoreSource:'总评分 V'+o.totalScoreVersion}
+      : {...p,scoreSource:'策略评分 V'+o.scoreVersion}),
+    compounds: [...strategy.compounds, ...supplemental.compounds.map(r=>({...r,name:r.name+'（总评分 V'+o.totalScoreVersion+'）'}))],
+    base: strategy.base + supplemental.base, extra: strategy.extra + supplemental.extra, total,
+    level, byScore: level, missing: strategy.missing + supplemental.missing,
+    pending: [...new Set([...strategy.pending,...supplemental.pending])],
+    skipped: [...strategy.skipped,...supplemental.skipped],
+    complete: strategy.complete && supplemental.complete,
+    scope: [...new Set([...strategy.scope,...outside])], values:{...strategy.values,...supplemental.values}
+  };
+};
+
+const recalcReportBeforeTotal = recalcOrder;
+recalcOrder = function (o,reason,changes=[]) {
+  if (o.supplemental?.some(id=>isOutsideStrategy(o,id)) && !o.totalScoreSnapshot) {
+    o.totalScoreSnapshot = cp(store.totalScoring.live);
+    o.totalScoreVersion = store.totalScoring.versions.length;
+    changes = [...changes,'锁定总评分 V'+o.totalScoreVersion];
+  }
+  recalcReportBeforeTotal(o,reason,changes);
+  if (o.result.totalScoreVersion) {
+    o.revisions.at(-1).totalScoreVersion = o.result.totalScoreVersion;
+    persist();
+  }
+};
+
+function reportProductManager() {
+  const o = activeOrder();
+  if (!o) return;
+  const existing = [...o.called,...o.supplemental];
+  const candidates = PRODUCTS.filter(p=>p.kind==='third'&&!existing.includes(p.id));
+  const version = o.totalScoreVersion || store.totalScoring.versions.length;
+  modal('风控列表管理', `<p class="notice">策略内产品按策略评分 V${o.scoreVersion} 计算。补充的策略外产品按总评分 V${version} 计算。</p>
+    <div class="table-wrap"><table><thead><tr><th>本单产品</th><th>评分来源</th><th>数据状态</th></tr></thead><tbody>
+    ${existing.map(id=>`<tr><td>${E(productLabel(id))}</td><td>${E(reportProductScoreSource(o,id))}</td><td>${E(responseStatus(o.responses[id]?.status))}</td></tr>`).join('')}
+    </tbody></table></div>
+    ${candidates.length?`<label class="field">补充策略外产品<select id="supplementProduct">
+      ${candidates.map(p=>opt(p.id,p.label,'')).join('')}</select></label>`:'<p>全部可补充产品已加入本单。</p>'}`,
+    '<button data-action="close">关闭</button>'+(candidates.length?'<button class="primary" data-action="addSupplement">加入本单并填写结果</button>':''),true);
+}
+
+const actionBeforeTotal = action;
+action = function (a,id) {
+  if (a==='supplementOrder') return reportProductManager();
+  if (a==='addRule' && !id && isTotalScoring) return openRule(null,PRODUCTS.find(p=>firstField(p.id))?.id || 'p36');
+  return actionBeforeTotal(a,id);
+};
+
+const reportPageBeforeTotal = pageReport;
+pageReport = function () {
+  const html = reportPageBeforeTotal();
+  return activeOrder()?html.replace('</header>','<button class="primary" data-action="supplementOrder">风控列表管理</button></header>'):html;
+};
+
+const paintReportBeforeTotal = paintReport;
+paintReport = function () {
+  paintReportBeforeTotal();
+  const o = activeOrder();
+  if (!o) return;
+  root.querySelectorAll('#phaseProductResults [data-action="editOrderResult"]').forEach(button=>{
+    button.closest('header').querySelector('small').insertAdjacentHTML('beforeend',' · '+E(reportProductScoreSource(o,button.dataset.id)));
+  });
+  if (!o.result.totalScoreVersion) return;
+  $('#reportScoreDetail').insertAdjacentHTML('beforebegin', `<div class="business-report-meta">
+    <b>报告评分来源</b><br>策略评分 V${o.scoreVersion}：${o.result.strategyTotal} 分<br>
+    总评分 V${o.result.totalScoreVersion}（策略外产品）：${o.result.supplementalTotal} 分<br>
+    <b>报告综合评分：${o.result.total} 分</b>
+    <small>订单机审按本单锁定的策略评分与审核范围执行。补充报告保留独立修订记录。</small>
+  </div>`);
+  const outside = o.result.products.filter(p=>p.scoreSource?.startsWith('总评分'));
+  root.querySelectorAll('.rs-product-name').forEach(cell=>{
+    const p = outside.find(x=>cell.textContent.includes(x.name.replace(/^\d+\.\s*/,'')));
+    if (p) cell.insertAdjacentHTML('beforeend','<small>'+E(p.scoreSource)+'</small>');
+  });
+};
+
+const totalScoringPrd = `<h3>使用范围</h3><p>${K('总评分用于风控报告补充的策略外产品')}。进入运营 → 风控管理 → 风控基座 → 总评分配置。订单初始执行仍采用命中策略的调用清单和评分规则。</p>
+<h3>规则与发布</h3><p>维护产品规则、条件、分值、启停、求和或取最高、产品封顶及复合加权。保存规则进入待发布配置。发布说明必填，规则校验通过后生成独立版本并记录操作日志。</p>
+<h3>计分与版本</h3><p>首次补充策略外产品时锁定当时生效的总评分版本。该报告后续补充及更新沿用该版本。策略外产品取得有效值后才匹配规则。总评分复合规则所需产品都属于本报告已补充的策略外产品、并取得有效结果时才计算。</p>
+<p>报告综合分由策略评分与策略外评分相加，分别展示分数及版本。订单机审沿用订单的策略审核快照。模拟例子可从闪租报告补充手机在网状态，填写「停机」以核对计分。</p>`;
+const reportTotalPrd = `<h3>风控列表管理与策略外评分</h3><p>在订单风控报告点击${K('「风控列表管理」')}查看本单产品、数据状态及评分来源，选择策略外产品后加入本单并在结果弹窗录入模拟数据。</p>
+<p>策略内按本单策略评分版本，策略外按本报告首次补充时锁定的总评分版本。保存有效结果后生成报告修订，显示两套版本与分数。等待或失败时对应产品暂未计分，报告标为暂定。未配置有效规则的产品按实际命中情况计分。</p>
+<p>报告补充分值用于报告综合评分。订单机审的处置仍读取策略评分与原审核快照。原型以首次补充作为版本锁定点，正式规则以业务确认口径为准。</p>`;
+const phasePrdBeforeTotal = setPhasePrd;
+setPhasePrd = function (view) {
+  phasePrdBeforeTotal(view);
+  if (view==='scoring' && isTotalScoring) {
+    $('#pagePrdTitle').textContent='总评分配置';
+    $('#phaseBreadcrumb').textContent='风控管理 / 风控基座 / 总评分配置';
+    $('#pagePrdContent').innerHTML='<div class="prd-copy">'+totalScoringPrd+'</div>';
+  }
+  if (view==='report') $('#pagePrdContent .prd-copy').insertAdjacentHTML('afterbegin',reportTotalPrd);
+};
+const modalCopyBeforeTotal = phaseModalCopy;
+phaseModalCopy = function (title) {
+  if (title==='风控列表管理') return reportTotalPrd;
+  if (title==='发布总评分') return totalScoringPrd;
+  if (title.startsWith('更新本单结果') && activeOrder()) return reportTotalPrd+modalCopyBeforeTotal(title)
+    .replaceAll('本单锁定的评分版本','本产品锁定的评分版本');
+  return modalCopyBeforeTotal(title);
+};
 
 // Read-only simulated audit events. Freeze each order's example events separately from live config.
 function auditTime(o,seconds=0){const t=Date.parse(o.created.replace(' ','T')+'+08:00');return new Date((Number.isFinite(t)?t:Date.now())+seconds*1000).toLocaleString('sv-SE',{timeZone:'Asia/Shanghai'});}
