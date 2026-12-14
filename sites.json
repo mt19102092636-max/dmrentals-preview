@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-14T10:58:55+08:00",
+  "updatedAt": "2026-12-14T11:20:29+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -85,9 +85,9 @@
     {
       "slug": "risk-scoring-extension",
       "name": "风控基座 · 策略评分与审核配置",
-      "summary": "策略独立评分与审核。风控报告可补充策略外产品，按总评分配置计分并展示评分来源与版本，配套风控过程明细和 PRD。",
+      "summary": "策略评分与总评分均可配置审核范围。风控报告补充策略外产品后，展示评分版本、综合分及总评分审核建议。",
       "path": "previews/risk-scoring-extension/",
-      "updatedAt": "2026-12-14T10:58:55+08:00",
+      "updatedAt": "2026-12-14T11:20:29+08:00",
       "createdAt": "2026-12-09T19:12:34+08:00"
     },
     {
