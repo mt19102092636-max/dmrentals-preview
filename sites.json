@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-14T18:09:06+08:00",
+  "updatedAt": "2026-12-14T19:50:15+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -93,9 +93,9 @@
     {
       "slug": "collection-auto-allocation",
       "name": "风控基座 · 催收自动分配",
-      "summary": "按推广渠道和逾期门槛整组核验，支持权重或平均分配，并提供待处理预览与逐页 PRD。",
+      "summary": "按推广渠道和逾期门槛整组核验，支持权重或平均分配，待处理预览可按客户名称、客户ID和订单编号筛选。",
       "path": "previews/collection-auto-allocation/",
-      "updatedAt": "2026-12-14T18:09:06+08:00",
+      "updatedAt": "2026-12-14T19:50:15+08:00",
       "createdAt": "2026-12-10T10:57:03+08:00"
     }
   ]
