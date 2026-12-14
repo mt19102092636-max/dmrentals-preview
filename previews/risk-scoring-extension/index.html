@@ -326,6 +326,53 @@
     right: 5px;
   }
 }
+#scoring-root .phase-report {
+  background: #fff;
+  border: 1px solid #e3e8ee;
+  border-radius: 6px;
+  padding: 14px;
+}
+#scoring-root .report-role-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  border-bottom: 1px solid #dce3eb;
+  margin-bottom: 16px;
+}
+#scoring-root .report-role-tabs button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 7px 0;
+  background: transparent;
+}
+#scoring-root .report-role-tabs button[aria-selected=true] {
+  color: #498e3e;
+  border-bottom-color: #65ae57;
+  font-weight: 600;
+}
+#scoring-root .full-report-toolbar { justify-content: space-between; padding: 0 }
+#scoring-root .report-document-icon { background: #e7f2ff; color: #3679bd; padding: 4px 8px; border-radius: 5px }
+#scoring-root .report-actions button:not(.primary) { border-color: #91c888; background: #f5fbf4 }
+#scoring-root .report-actions [data-action=reportAI] { border-color: #ecd19b; background: #fff8e9; color: #8b642e }
+#scoring-root .report-basic h2 { border-left: 3px solid #65ae57 }
+#scoring-root .report-product-group { border: 1px solid #e1e8df; border-radius: 7px; padding: 12px }
+#scoring-root .report-product-group > header { display: flex; align-items: baseline; gap: 8px; margin-bottom: 9px }
+#scoring-root .report-product-group > header h3 { margin: 0 }
+#scoring-root .report-conclusion-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); gap: 8px }
+#scoring-root .report-conclusion-grid div { display: grid; gap: 3px; padding: 8px; border: 1px solid #e9ede8; border-radius: 5px; overflow-wrap: anywhere }
+#scoring-root .report-conclusion-grid span { color: #64706a }
+#scoring-root .report-conclusion-details > summary { cursor: pointer; color: #498e3e; margin-top: 9px }
+#scoring-root .report-public-query { border: 1px solid #e9ede8; border-radius: 6px; margin-top: 12px; padding: 10px 12px }
+#scoring-root .report-public-query p { margin: 5px 0 0 }
+#scoring-root .report-fetch-footer { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+#scoring-root .report-fetch-footer span { margin-right: auto; font-size: var(--text-secondary) }
+#scoring-root .report-group-filter { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 }
+#scoring-root .report-group-filter input { flex: 1; min-width: 160px }
+#scoring-root .report-group-picker label { display: flex; gap: 7px; align-items: flex-start; border: 1px solid #e1e8df; border-radius: 5px; padding: 8px }
+#scoring-root .report-group-picker small { display: block; margin-top: 3px }
+#scoring-root .report-conclusion-details:not([open]) .hide-report-details,
+#scoring-root .report-conclusion-details[open] .show-report-details { display: none }
 </style></head><body><div id="config-root">
 <header class="top"><div class="brand"><span>雕</span><div><b>风控基座 · 策略评分与审核配置</b><div class="muted">策略独立评分 / 评分审核 / 业务逾期统计</div></div></div><div class="top-meta">需求评审原型　·　独立 HTML　·　2026.12.10</div></header>
 <div class="workspace"><aside class="rail"><div class="eyebrow">REVIEW WORKSPACE</div><strong>运营后台</strong><button data-route="base">风控基座</button><button data-route="orders">订单列表</button><p class="rail-note">风控基座 → 评分配置 → 订单报告<br>模拟数据截至 2026.12.10</p></aside>
@@ -834,13 +881,13 @@ if(a==='showOrderReport'){const o=activeOrder();modal('订单风控报告 · '+o
     const productNames = new Map(result.products.map(p => [p.id, displayProductName(p.name)]));
     const fields = snapshot.scoreFields || [];
     const groups = [];
-    const hitFirst = rows => [...rows.filter(row => row.hit), ...rows.filter(row => !row.hit)];
+
     for (const product of result.products) {
       const rows = product.rows.filter(r => r.enabled).map(rule => ({
         ...rule, veto: rule.hit && rule.veto, contribution: rule.kept ? rule.score : 0,
         explanation: rule.hit ? (rule.kept ? '' : '取最高未计入，配置 ' + points(rule.score)) : '规则未命中'
       }));
-      if (rows.length) groups.push({id: product.id, name: productNames.get(product.id), product, rows: hitFirst(rows)});
+      if (rows.length) groups.push({id: product.id, name: productNames.get(product.id), product, rows});
     }
     const compounds = result.compounds.filter(r => r.enabled).map(rule => ({
       ...rule, compound: true, contribution: rule.result, explanation: rule.hit ? '' : '规则未命中'
@@ -848,9 +895,8 @@ if(a==='showOrderReport'){const o=activeOrder();modal('订单风控报告 · '+o
     for (const rule of snapshot.unavailableCompounds || []) {
       compounds.push({...rule, compound: true, contribution: null, explanation: '未参与：所需产品未取得有效结果'});
     }
-    if (compounds.length) groups.push({id:'compound', name:'跨产品复合加权', rows:hitFirst(compounds)});
-    // Keep each product contiguous, prioritizing groups with a hit and then hit rules within each group.
-    groups.sort((a, b) => Number(b.rows.some(row => row.hit)) - Number(a.rows.some(row => row.hit)));
+    if (compounds.length) groups.push({id:'compound', name:'跨产品复合加权', rows:compounds});
+
     const scoreLabel = result.complete ? '综合总分' : '当前暂定得分';
     const pending = result.pending.map(id => productNames.get(id) || id);
     const strategy = snapshot.baseName
@@ -2099,7 +2145,7 @@ const totalScoringPrd = `<h3>使用范围</h3><p>${K('总评分用于风控报�
 <h3>规则与发布</h3><p>维护产品规则、条件、分值、启停、求和或取最高、产品封顶及复合加权。保存规则进入待发布配置。发布说明必填，规则校验通过后生成独立版本并记录操作日志。</p>
 <h3>计分与版本</h3><p>首次补充策略外产品时锁定当时生效的总评分版本。该报告后续补充及更新沿用该版本。策略外产品取得有效值后才匹配规则。总评分复合规则所需产品都属于本报告已补充的策略外产品、并取得有效结果时才计算。</p>
 <p>报告综合分由策略评分与策略外评分相加，分别展示分数及版本。报告补充策略外产品并完成评分后，以${K('报告综合分匹配锁定版本的总评分审核范围')}，展示审核建议及配置的文案。订单机审沿用订单的策略审核快照。模拟例子可从闪租报告补充手机在网状态，填写「停机」以核对计分。</p>`;
-const reportTotalPrd = `<h3>风控列表管理与策略外评分</h3><p>在订单风控报告点击${K('「风控列表管理」')}查看展示组合、产品名称、厂商、获取状态及示例费用。勾选未获取或失败的产品后补充获取，已获取产品可在报告中更新数据。</p>
+const reportTotalPrd = `<h3>风控列表管理与策略外评分</h3><p>在订单风控报告点击${K('「风控列表管理」')}查看展示组合、产品名称、厂商、获取状态及示例费用。勾选未获取或失败的产品后补充获取，在产品结论展开详情后，可更新已获取产品的模拟数据。</p>
 <p>策略内按本单策略评分版本，策略外按本报告首次补充时锁定的总评分版本。保存有效结果后生成报告修订，显示两套版本与分数。等待或失败时对应产品暂未计分，报告标为暂定。未配置有效规则的产品按实际命中情况计分。</p>
 <p>报告综合分按同一总评分快照里的审核范围匹配通过、人工审核或拒单，命中区间和审核文案显示在报告新增的「总评分审核建议」。评分未完成或有缺值时展示待补齐、待核验。未启用或分数未落入配置范围时显示对应说明。订单机审的处置读取策略评分与原审核快照。</p>`;
 const phasePrdBeforeTotal = setPhasePrd;
@@ -2129,6 +2175,8 @@ const reportControls = [
   ['reportHistory', '历史风控管理'],
   ['reportAI', 'AI 风控分析']
 ];
+const reportRoles = ['运营后台', '商家后台', 'CRM后台'];
+let reportRole = 0;
 const reportNotice = '报告使用本单提供的资料及已取得的风控结果，供审核参考。';
 
 function reportRiskHeader(o) {
@@ -2137,7 +2185,7 @@ function reportRiskHeader(o) {
   return `<div class="report-risk-banner ${tone}">
     <span class="report-risk-icon" aria-hidden="true">!</span>
     <strong>综合风险等级：${E(level)}</strong>
-    <span class="report-risk-badge" aria-hidden="true">${E(level)}</span>
+    ${tone==='pending'?'':`<span class="report-risk-badge" aria-hidden="true">${E(level)}</span>`}
   </div>`;
 }
 
@@ -2146,9 +2194,11 @@ pageReport = function () {
   const o = activeOrder();
   if (!o) return originalReportLayout();
   const time = o.revisions.at(-1)?.time || o.created || '—';
-  const toolbar = `<aside class="report-disclaimer"><b>免责声明</b><p>${reportNotice} 租赁交易的具体风险由交易双方按实际情况判断。</p></aside>
+  const toolbar = `<div class="report-role-tabs" role="tablist" aria-label="报告查看角色">
+    ${reportRoles.map((name,index)=>`<button type="button" role="tab" aria-selected="${index===reportRole}" aria-controls="reportRolePane" data-report-role="${index}">${name}</button>`).join('')}
+    </div><div id="reportRolePane" role="tabpanel" aria-label="${reportRoles[reportRole]}"><aside class="report-disclaimer"><b>免责声明</b><p>${reportNotice} 租赁交易的具体风险由交易双方按实际情况判断。</p></aside>
     <header class="report-toolbar full-report-toolbar">
-      <div class="report-title-block"><h1 class="report-title">风控报告</h1><time>${E(time)}</time></div>
+      <div class="report-title-block"><span class="report-document-icon" aria-hidden="true">▤</span><h1 class="report-title">风控报告</h1><time>${E(time)}</time></div>
       <div class="report-actions">${reportControls.map(([id,label])=>
         `<button class="${id==='supplementOrder'?'primary':''}" data-action="${id}">${label}${id==='supplementOrder'?' <span class="change-tag adjusted" aria-hidden="true">本次调整</span>':''}</button>`
       ).join('')}</div>
@@ -2156,8 +2206,8 @@ pageReport = function () {
     <p class="report-privacy">报告涉及个人隐私信息。原型仅展示脱敏模拟数据。</p>
     ${reportRiskHeader(o)}`;
   return originalReportLayout()
-    .replace('<header class="report-toolbar">', '<details class="report-demo-tools"><summary>切换示例订单</summary><header class="report-toolbar">')
-    .replace('</header>', '</header></details>'+toolbar);
+    .replace(/<header class="report-toolbar">[\s\S]*?<\/header>/,toolbar)
+    .replace(/<p class="report-meta">[\s\S]*?<\/p>/,'').replace('</article>','</div></article>');
 };
 
 function reportProductIds(o) {
@@ -2176,7 +2226,7 @@ const exampleReportFees = {p01:'0.12',p02:'0.12',p03:'0.20',p06:'0.30',p05:'0.12
 function reportManagerTable(o,ids,unassigned=false) {
   const included = reportProductIds(o);
   return `<div class="table-wrap"><table class="report-manager-table">
-    <thead><tr><th scope="col"><span class="manager-sr">勾选</span></th><th scope="col">产品名称</th><th scope="col">厂商</th><th scope="col">获取状态</th><th scope="col">费用（元）</th></tr></thead>
+    <thead><tr><th scope="col"><span class="manager-sr">勾选</span></th><th scope="col">产品名称</th><th scope="col">厂商</th><th scope="col">获取状态</th><th scope="col">费用</th></tr></thead>
     <tbody>${ids.map(id=>{
       const p = productOf(id);
       const status = included.has(id)?o.responses[id]?.status:undefined;
@@ -2200,11 +2250,10 @@ function reportProductManager() {
   modal('风控列表管理', `<div class="report-manager">
     <p class="muted">展示组合与补充获取仅作用于当前订单。费用和获取结果为模拟示例。</p>
     <p class="report-manager-tip">拖动组合标题可改变报告中的展示顺序，也可用上移、下移按钮。勾选组内未获取或失败的产品后可补充获取。</p>
-    <div class="row wrap"><button data-report-group-edit="">＋ 新增展示组合</button>
-      <button class="primary" data-report-fetch-selected>获取勾选项</button></div>
+    <button class="report-new-group" data-report-group-edit="">＋ 新增展示组合</button>
     <div id="reportGroupError" class="error" role="status" hidden></div>
     <div class="report-manager-groups">${groups.map((group,i)=>`<details class="report-manager-group" data-report-group="${E(group.id)}" open>
-      <summary draggable="true"><span aria-hidden="true" class="report-drag">⠿</span><strong>${E(group.name)}</strong><small>（${group.ids.length} 项）</small></summary>
+      <summary draggable="true"><span aria-hidden="true" class="report-drag">⠿</span><strong>${E(group.name)}</strong><small>（${group.ids.length} 项）</small>${group.visible===false?'<small>已隐藏</small>':''}</summary>
       <div class="report-group-actions">
       <button class="link" data-report-move="${E(group.id)}" data-direction="-1" ${!i?'disabled':''}>上移</button>
       <button class="link" data-report-move="${E(group.id)}" data-direction="1" ${i===groups.length-1?'disabled':''}>下移</button>
@@ -2215,18 +2264,56 @@ function reportProductManager() {
     <div class="row wrap"><select id="reportDestinationGroup" aria-label="选择展示组合">${groups.map(g=>opt(g.id,g.name,'')).join('')}</select>
     <button class="link" data-report-assign ${!groups.length||!unassigned.length?'disabled':''}>加入本单</button></div></header>
     ${reportManagerTable(o,unassigned,true)}</section></div>`,
-    '<button data-action="close">关闭</button>',true);
+    `<div class="report-fetch-footer">
+      <label><input type="checkbox" id="reportFetchAll"> 全选可获取产品</label>
+      <span id="reportFetchSummary" aria-live="polite">已选 0 项 · 已知费用 ¥0.00（仅演示，不扣费）</span>
+      <button data-action="close">取消</button><button class="primary" data-report-fetch-selected disabled>确认获取 0 项</button>
+    </div>`,true);
+  refreshFetchSelection();
 }
 
 function editReportGroup(id) {
   const groups = reportGroups(activeOrder());
   const group = groups.find(x=>x.id===id);
   const otherIds = new Set(groups.filter(x=>x!==group).flatMap(x=>x.ids));
-  modal(group?'编辑展示组合':'新增展示组合', `<label class="field">组合名称<input id="reportGroupName" maxlength="30" value="${E(group?.name||'')}"></label>
-    <div class="report-group-picker">${PRODUCTS.filter(p=>!otherIds.has(p.id)).map(p=>
-      `<label><input type="checkbox" data-report-group-product value="${E(p.id)}" ${group?.ids.includes(p.id)?'checked':''}> ${E(p.label)}</label>`
-    ).join('')}</div><div id="reportGroupError" class="error" role="status" hidden></div>`,
-    `<button data-report-manager-return>返回</button><button class="primary" data-report-group-save="${E(id)}">保存组合</button>`,true);
+  const candidates = PRODUCTS.filter(p=>!otherIds.has(p.id));
+  const vendors = [...new Set(candidates.map(p=>p.kind==='internal'?'内部':p.vendor))];
+  modal(group?'编辑展示组合':'新增展示组合', `<label class="field">展示名称<input id="reportGroupName" maxlength="50" placeholder="请输入展示名称" value="${E(group?.name||'')}"></label>
+    <label class="report-group-visibility"><input type="checkbox" id="reportGroupVisible" ${group?.visible===false?'':'checked'}> 显示</label>
+    <div class="report-group-filter"><input type="search" id="reportGroupSearch" placeholder="搜索产品、内容或指标" aria-label="搜索产品、内容或指标">
+      <select id="reportGroupVendor" aria-label="厂商"><option value="">全部厂商</option>${vendors.map(v=>opt(v,v,'')).join('')}</select></div>
+    <h3>产品及具体展示内容</h3>
+    <label><input type="checkbox" id="reportGroupSelectAll"> 全选可见产品</label>
+    <div class="report-group-picker">${candidates.map(p=>{
+      const vendor = p.kind==='internal'?'内部':p.vendor;
+      const indicators = FIELDS.filter(f=>f.product===p.id).map(f=>f.name).join('、');
+      return `<label data-report-candidate data-vendor="${E(vendor)}"><input type="checkbox" data-report-group-product value="${E(p.id)}" ${group?.ids.includes(p.id)?'checked':''}>
+        <span><b>${E(p.name)}</b> · ${E(vendor)}<small>${E(indicators)||'暂无可展示指标'}</small></span></label>`;
+    }).join('')}</div><div id="reportGroupError" class="error" role="status" hidden></div>`,
+    `<button data-report-manager-return>取消</button><button class="primary" data-report-group-save="${E(id)}">保存本单展示</button>`,true);
+}
+
+function refreshFetchSelection() {
+  const ids = selectedReportProducts('data-report-fetch');
+  const total = ids.reduce((sum,id)=>sum+Number(exampleReportFees[id]||0),0);
+  $('#reportFetchSummary').textContent=`已选 ${ids.length} 项 · 已知费用 ¥${total.toFixed(2)}（仅演示，不扣费）`;
+  const submit = $('[data-report-fetch-selected]');
+  submit.disabled = !ids.length;
+  submit.textContent = '确认获取 '+ids.length+' 项';
+  const all = $('#reportFetchAll');
+  const count = root.querySelectorAll('[data-report-fetch]:not(:disabled)').length;
+  all.disabled = !count;
+  all.checked = count>0&&ids.length===count;
+  all.indeterminate = ids.length>0&&ids.length<count;
+}
+
+function filterReportGroupCandidates() {
+  const search = $('#reportGroupSearch').value.trim().toLowerCase();
+  const vendor = $('#reportGroupVendor').value;
+  root.querySelectorAll('[data-report-candidate]').forEach(row=>{
+    row.hidden = (vendor&&row.dataset.vendor!==vendor)||!row.textContent.toLowerCase().includes(search);
+  });
+  $('#reportGroupSelectAll').checked = false;
 }
 
 function selectedReportProducts(attr) {
@@ -2304,6 +2391,11 @@ root.addEventListener('click',event=>{
   const b = event.target.closest('button');
   if (!b||page!=='report'||!activeOrder()) return;
   const o = activeOrder(), groups = reportGroups(o);
+  if (b.hasAttribute('data-report-role')) {
+    reportRole = Number(b.dataset.reportRole);
+    $('#reportRolePane').setAttribute('aria-label',reportRoles[reportRole]);
+    root.querySelectorAll('[data-report-role]').forEach(tab=>tab.setAttribute('aria-selected',String(tab===b)));
+  }
   if (b.hasAttribute('data-report-group-edit')) editReportGroup(b.dataset.reportGroupEdit);
   if (b.hasAttribute('data-report-manager-return')) reportProductManager();
   if (b.hasAttribute('data-report-group-save')) {
@@ -2311,8 +2403,9 @@ root.addEventListener('click',event=>{
     const name = $('#reportGroupName').value.trim();
     if (!name||groups.some(g=>g!==group&&g.name===name)) return reportGroupError('请填写唯一的组合名称。');
     const ids = selectedReportProducts('data-report-group-product');
-    if (group) Object.assign(group,{name,ids});
-    else groups.push({id:uid(),name,ids});
+    const visible = $('#reportGroupVisible').checked;
+    if (group) Object.assign(group,{name,ids,visible});
+    else groups.push({id:uid(),name,ids,visible});
     refreshReportManager();
   }
   if (b.hasAttribute('data-report-group-delete')) {
@@ -2345,6 +2438,22 @@ root.addEventListener('click',event=>{
   }
 });
 
+root.addEventListener('input',event=>{
+  if (event.target.id==='reportGroupSearch') filterReportGroupCandidates();
+});
+root.addEventListener('change',event=>{
+  const field = event.target;
+  if (field.id==='reportFetchAll') {
+    root.querySelectorAll('[data-report-fetch]:not(:disabled)').forEach(input=>{input.checked=field.checked;});
+    refreshFetchSelection();
+  }
+  if (field.hasAttribute('data-report-fetch')) refreshFetchSelection();
+  if (field.id==='reportGroupVendor') filterReportGroupCandidates();
+  if (field.id==='reportGroupSelectAll') {
+    root.querySelectorAll('[data-report-candidate]:not([hidden]) input').forEach(input=>{input.checked=field.checked;});
+  }
+});
+
 root.addEventListener('dragstart',event=>{
   const summary = event.target.closest('.report-manager-group summary');
   if (summary) event.dataTransfer.setData('text/plain',summary.parentElement.dataset.reportGroup);
@@ -2372,28 +2481,43 @@ paintReport = function () {
   if (sources.length) scorePanel.after(...sources);
   const existing = new Map([...results.querySelectorAll('[data-action="editOrderResult"]')].map(button=>[button.dataset.id,button.closest('section')]));
   results.replaceChildren();
-  for (const group of reportGroups(o)) {
+  for (const group of reportGroups(o).filter(g=>g.visible!==false)) {
     const cards = group.ids.filter(id=>productStatusForReport(o,id)==='success').map(id=>existing.get(id)).filter(Boolean);
     if (!cards.length) continue;
     const section = document.createElement('section');
     section.className = 'report-product-group';
-    section.innerHTML = '<h3>'+E(group.name)+'</h3>';
-    section.append(...cards);
+    const summaries = cards.map(card=>{
+      const first = [...card.querySelectorAll('dl > div')].find(field=>field.querySelector('dd')?.textContent.trim()!=='—');
+      const label = first?.querySelector('dt')?.textContent || card.querySelector('h3').textContent;
+      const value = first?.querySelector('dd')?.textContent || '已获取';
+      return `<div><span>${E(label)}</span><b>${E(value)}</b></div>`;
+    });
+    section.innerHTML = `<header><h3>${E(group.name)}</h3><small>${summaries.length}</small></header>
+      <div class="report-conclusion-grid">${summaries.join('')}</div>
+      <details class="report-conclusion-details"><summary><span class="show-report-details">展开详情</span><span class="hide-report-details">收起详情</span> · ${cards.length}</summary></details>`;
+    section.querySelector('details').append(...cards);
     results.append(section);
   }
   if (!results.children.length) results.innerHTML='<p class="empty">暂无已获取且已配置展示的产品</p>';
+  if (!results.nextElementSibling?.classList.contains('report-public-query')) {
+    results.insertAdjacentHTML('afterend', '<aside class="report-public-query"><h3>司法公开信息查询</h3><p>裁判文书与执行信息可通过对应公开平台查询。</p></aside>');
+  }
 };
 
 const reportGroupingPrd = `<h3>展示组合与获取状态</h3>
-  <p>${K('展示组合决定本单产品结论的模块和顺序')}。新增或编辑组合时选择产品，删除组合后产品归入「未配置展示的产品」。拖动标题或点击上移、下移调整顺序。</p>
-  <p>点击「加入本单」将勾选产品放进指定展示组合。勾选组内可获取的产品并点击「获取勾选项」后，返回结果合并到原展示组合。补充成功后按报告锁定的评分版本计算并生成修订。费用和状态为模拟示例。</p>`;
+  <p>${K('展示组合决定本单产品结论的模块和顺序')}。新增或编辑组合时可搜索产品和指标、按厂商筛选，并设置展示名称及显示状态，删除组合后产品归入「未配置展示的产品」。拖动标题或点击上移、下移调整顺序。</p>
+  <p>点击「加入本单」将勾选产品放进指定展示组合。在底部全选或勾选后，核对数量与示例费用并点击「确认获取」后，返回结果合并到原展示组合。补充成功后按报告锁定的评分版本计算并生成修订。费用和状态为模拟示例。</p>`;
 
 const reportPrdBeforeGrouping = setPhasePrd;
 setPhasePrd = function (view) {
   reportPrdBeforeGrouping(view);
   if (view==='report') $('#pagePrdContent .prd-copy').insertAdjacentHTML('afterbegin',`
-    <h3>报告页面结构</h3><p>按免责声明、报告工具栏、综合风险等级、基础信息、评分明细和产品结论展示。评分表保留产品名称、规则、条件、订单情况、命中结果、计入分和产品总分。</p>
-    ${reportGroupingPrd}`);
+    <h3>报告页面结构</h3><p>顶部提供运营后台、商家后台与 CRM 后台视图。报告按免责声明、工具栏、风险等级、基础信息、评分明细和产品结论展示。原型的各角色页签共用脱敏样例。评分表保留产品名称、规则、条件、订单情况、命中结果、计入分和产品总分。</p>
+    ${reportGroupingPrd}
+    <details class="report-demo-tools"><summary>原型演示工具</summary>
+      <label>示例订单 <select id="phaseOrder" aria-label="选择报告订单">${store.orders.map(o=>opt(o.id,o.id,selectedOrder)).join('')}</select></label>
+      <button data-phase-action="newReport">按本单策略最新版本生成新报告</button>
+    </details>`);
 };
 
 const reportModalPrdBeforeGrouping = phaseModalCopy;
