@@ -122,7 +122,103 @@
 .phase-tabs button .change-tag,.report-toolbar button .change-tag{margin-left:0}
 .base-table [data-strategy-score]{display:inline-flex;align-items:center;white-space:nowrap}
 .base-table [data-strategy-score] .change-tag{margin-left:5px}
-}</style></head><body><div id="config-root">
+}/* Type scale shared by the scoring and order views of the standalone prototype. */
+:is(#scoring-root, #config-root) {
+  --text-page-title: 20px;
+  --text-section-title: 16px;
+  --text-body: 14px;
+  --text-dense: 13px;
+  --text-secondary: 12px;
+  --text-badge: 11px;
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+
+:is(#scoring-root, #config-root) h1 {
+  font-size: var(--text-page-title);
+  line-height: 1.35;
+}
+
+:is(#scoring-root, #config-root) h2 {
+  font-size: var(--text-section-title);
+  line-height: 1.4;
+}
+
+:is(#scoring-root, #config-root) :is(h3, .product-title b, .prototype-board .brand, .prd-head b) {
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+
+:is(#scoring-root, #config-root) :is(.prototype-topbar strong, header.top > .brand b, .modal h2) {
+  font-size: var(--text-section-title);
+}
+
+:is(#scoring-root, #config-root) :is(
+  th, td, .order-content, .order-heading, .order-note, .customer-row,
+  .order-head-label, .phase-report dd, .phase-report dt, .business-report-meta,
+  .strategy-context, .notice, .base-filter-box label, .order-filters label,
+  .form-grid .field, .condition-part select, .condition-part input,
+  .small-label select, .small-label input, .base-actions button,
+  .base-table button, .process-overlay .modal-context-prd p
+) {
+  font-size: var(--text-dense);
+}
+
+:is(#scoring-root, #config-root) :is(
+  .phase-tabs button, .order-tabs button, .rule-toolbar input, .rule-toolbar button,
+  .report-toolbar button, .phase-page-head > button, .phase-score-footer button
+) {
+  font-size: var(--text-body);
+}
+
+:is(#scoring-root, #config-root) :is(
+  .phase-page-head p, .page-head p, .hint, .data-note, .small-label,
+  .top-meta, .rail-note, .prototype-rail p, .prototype-rail button,
+  .order-heading small, .risk-process-preview small, .process-indicator-preview,
+  .process-rules-table td small, .phase-report .report-meta,
+  .rule-id, .rule-note, .condition-note, .condition-part small
+) {
+  font-size: var(--text-secondary);
+}
+
+:is(#scoring-root, #config-root) :is(.change-tag, .tag, .order-pill, .process-state, .rs-label) {
+  font-size: var(--text-badge);
+}
+
+:is(#scoring-root, #config-root) :is(.prd-copy, .prd-content, .modal-context-prd),
+:is(#scoring-root, #config-root) :is(.prd-copy, .prd-content, .modal-context-prd) :is(p, li, dd, dt) {
+  font-size: var(--text-dense);
+  line-height: 1.75;
+}
+
+:is(#scoring-root, #config-root) :is(.prototype-prd, .modal-context-prd) h2 {
+  font-size: var(--text-section-title);
+}
+
+:is(#scoring-root, #config-root) :is(.prd-copy, .prd-content, .modal-context-prd) h3 {
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+
+:is(#scoring-root, #config-root) :is(.prd-copy, .prd-content, .modal-context-prd) h4 {
+  font-size: var(--text-dense);
+}
+
+@media (max-width: 700px) {
+  :is(#scoring-root, #config-root) {
+    --text-page-title: 18px;
+  }
+
+  #scoring-root .phase-tabs {
+    gap: 4px 8px;
+    flex-wrap: wrap;
+  }
+
+  #scoring-root .phase-tabs button {
+    flex: none;
+  }
+}
+</style></head><body><div id="config-root">
 <header class="top"><div class="brand"><span>雕</span><div><b>风控基座 · 策略评分与审核配置</b><div class="muted">策略独立评分 / 评分审核 / 业务逾期统计</div></div></div><div class="top-meta">需求评审原型　·　独立 HTML　·　2026.12.10</div></header>
 <div class="workspace"><aside class="rail"><div class="eyebrow">REVIEW WORKSPACE</div><strong>运营后台</strong><button data-route="base">风控基座</button><button data-route="orders">订单列表</button><p class="rail-note">风控基座 → 评分配置 → 订单报告<br>模拟数据截至 2026.12.10</p></aside>
 <div id="layout" class="layout"><main class="board"><header class="appbar"><span class="appmark">♧</span><b>运营后台管理系统</b><div class="modules"><span class="active">运营</span><span>商城</span><span>资产</span><span>CRM</span></div><span class="account">admin ⌄</span></header>
@@ -1608,7 +1704,7 @@ renderRuleEditor=function(){priorRuleEditor();if(!edit)return;if(edit.data.produ
 
 function decisionText(s,v,state='final',isTotal=false){if(!s.enabled)return isTotal?'总评分审核未启用':'本策略评分审核未启用';if(state!=='final')return state==='pending'?'评分中，等待完成后判断':'无有效评分，转人工核验';if(v===''||!Number.isInteger(Number(v)))return '请输入有效整数分数';const r=s.rows.find(x=>(x.min===''||v>=Number(x.min))&&(x.max===''||v<=Number(x.max)));return r?`命中 ${r.min===''?'不限':r.min}～${r.max===''?'不限':r.max} 分 → ${r.strategy}${r.text?'；'+r.text:''}`:(isTotal?'未配置覆盖此分数的审核范围':'未覆盖该分数，沿用原有审核流程');}
 function renderDecisionRanges(){const d=config.decisionRanges;const scopeLabel=isTotalScoring?'总评分':'本策略评分';return `<div class="card decision-card"><div class="between"><h2>${scopeLabel}审核 <span class="change-tag adjusted">本次调整</span></h2><label><input type="checkbox" id="decisionEnabled" ${d.enabled?'checked':''}>启用评分审核</label></div><p class="muted">与${scopeLabel}共同发布。支持负整数、包含边界，留空表示该侧不限，范围不可重叠。</p><fieldset ${d.enabled?'':'disabled'}><div class="table-wrap"><table><thead><tr><th>分数范围（分）</th><th>风控策略</th><th>审核文案</th><th>操作</th></tr></thead><tbody>${d.rows.map((r,i)=>`<tr><td><div class="range-inputs"><input type="number" step="1" data-dr="${i}" data-dp="min" aria-label="第${i+1}段最低分" value="${r.min}" placeholder="不限"><span>至</span><input type="number" step="1" data-dr="${i}" data-dp="max" aria-label="第${i+1}段最高分" value="${r.max}" placeholder="不限"></div></td><td><select data-dr="${i}" data-dp="strategy" aria-label="第${i+1}段风控策略">${['通过','人工审核','拒单'].map(x=>opt(x,x,r.strategy)).join('')}</select></td><td><textarea maxlength="200" data-dr="${i}" data-dp="text" aria-label="第${i+1}段审核文案" placeholder="人工审核、拒单必填">${E(r.text)}</textarea></td><td><button class="link danger" data-dr-remove="${i}">删除</button></td></tr>`).join('')}</tbody></table></div><button data-add-decision>＋ 添加分数范围</button></fieldset><div class="decision-test"><label>试算分数<input type="number" id="decisionTest" value="8" step="1"></label><select id="decisionTestState" aria-label="试算评分状态"><option value="final">已完成评分</option><option value="pending">评分中</option><option value="none">未评分</option></select><button data-test-decision>${isTotalScoring?'试算总评分审核':'试算当前策略'}</button><output id="decisionTestResult" role="status">仅演示本项规则，不触发真实审核</output></div><div id="decisionErrors" class="error" hidden></div></div>`;}
-pageScoring=function(){const rec=scopedRecord();return `<header class="phase-page-head"><div><h1>策略评分配置 <span class="change-tag">本次新增</span></h1><p>${E(strategyName())} · ${E(strategyBusiness())} · ${rec.live?'评分 V'+rec.versions.length:'未发布'}</p></div><button data-phase="base">返回风控基座</button></header><div class="strategy-context"><label>当前风控策略<select id="scoreStrategy" aria-label="选择评分所属策略">${BASES.filter(b=>!store.bases[b.id]?.deleted).map(b=>opt(b.id,strategyName(b.id)+' · '+strategyBusiness(b.id),strategyId)).join('')}</select></label><span>调用 ${config.called.length} 项第三方产品 · 评分与审核独立保存</span><button data-scope-products>查看调用产品</button><button data-action="operationLogs">操作日志</button></div><div class="tabs phase-tabs">${[['rules','基础评分规则'],['compound','复合场景加权'],['decision','评分审核范围']].map(([id,label])=>`<button data-scoped-tab="${id}" class="${id===tabName?'on':''}">${label}</button>`).join('')}</div>${tabName==='compound'?renderCompounds():tabName==='decision'?renderDecisionRanges():renderRules()}<div class="phase-score-footer"><span id="draftState">${dirty?'当前策略有待发布调整':'当前策略生效评分 V'+rec.versions.length}</span><button class="primary" data-action="publish">发布本策略评分与审核</button></div>`;};
+pageScoring=function(){const rec=scopedRecord();return `<header class="phase-page-head"><div><h1>策略评分配置 <span class="change-tag">本次新增</span></h1><p>${E(strategyName())} · ${E(strategyBusiness())} · ${rec.live?'评分 V'+rec.versions.length:'未发布'}</p></div><button data-phase="base">返回风控基座</button></header><div class="strategy-context"><label>当前风控策略<select id="scoreStrategy" aria-label="选择评分所属策略">${BASES.filter(b=>!store.bases[b.id]?.deleted).map(b=>opt(b.id,strategyName(b.id)+' · '+strategyBusiness(b.id),strategyId)).join('')}</select></label><span>调用 ${config.called.length} 项第三方产品 · 评分与审核独立保存</span><button data-scope-products>查看调用产品</button></div><div class="tabs phase-tabs">${[['rules','基础评分规则'],['compound','复合场景加权'],['decision','评分审核范围']].map(([id,label])=>`<button data-scoped-tab="${id}" class="${id===tabName?'on':''}">${label}</button>`).join('')}</div>${tabName==='compound'?renderCompounds():tabName==='decision'?renderDecisionRanges():renderRules()}<div class="phase-score-footer"><span id="draftState">${dirty?'当前策略有待发布调整':'当前策略生效评分 V'+rec.versions.length}</span><button class="primary" data-action="publish">发布本策略评分与审核</button></div>`;};
 function syntheticFacts(mode='normal'){const a=[];const stamp=i=>`2026-${String(2+i%9).padStart(2,'0')}-${String(1+i%20).padStart(2,'0')}`;for(let i=0;i<20;i++)a.push({id:'OWN-'+i,owner:'S-A',inherited:false,region:'广东省 / 广州市 / 黄埔区',date:stamp(i),overdue:mode==='zero'?false:i<2});for(let i=0;i<5;i++)a.push({id:'HANDOVER-'+i,owner:'S-A',inherited:true,region:'广东省 / 广州市 / 黄埔区',date:stamp(i),overdue:mode!=='zero'});for(let i=0;i<25;i++)a.push({id:'OTHER-'+i,owner:'S-B',inherited:false,region:'广东省 / 广州市 / 黄埔区',date:stamp(i),overdue:mode==='zero'?false:i<3});for(let i=0;i<20;i++)a.push({id:'SZ-'+i,owner:'S-B',inherited:false,region:'广东省 / 深圳市 / 南山区',date:stamp(i),overdue:mode==='zero'?false:i<3});return a;}
 function regionContains(path,selected){const a=path.split(' / '),b=selected.split(' / ');return b.every((v,i)=>v.startsWith('全部')||a[i]===v);}
 function metricSnapshot(o,scope){const raw=(o.metricFacts||[]).filter(f=>f.date>=scope.start&&f.date<=scope.end);const inherited=raw.filter(f=>f.owner===o.salesRepId&&f.inherited),own=raw.filter(f=>f.owner===o.salesRepId&&!f.inherited);const matched=(scope.regions||[]).find(r=>regionContains(o.shippingRegion||'',r));const regional=matched?raw.filter(f=>regionContains(f.region,matched)):[];const stat=arr=>({total:arr.length,overdue:arr.filter(f=>f.overdue).length,rate:arr.length?Math.round(arr.filter(f=>f.overdue).length/arr.length*10000)/100:null});return {own:stat(own),regional:stat(regional),excluded:inherited.length,region:matched||'',scope:cp(scope)};}
@@ -1640,7 +1736,7 @@ const prdScopedBase=`
 <p>快租、闪租等业务会按订单命中不同的风控策略，各策略调用的产品和需要关注的风险指标也不同。需要在对应策略下${K('独立配置评分规则、复合加权和评分审核范围')}，让订单按命中策略完成计分与审核。</p>
 <p>风控报告支持通过「风控列表管理」补充产品。补充的策略外产品按${K('总评分配置')}计分，报告综合分再按锁定版本的总评分审核范围生成审核建议。</p>
 <h3>02　入口与结构</h3>
-<p>进入运营 → 风控管理 → 风控基座，在对应策略行点击${K('「评分配置」')}。策略评分包含基础评分规则、复合场景加权和评分审核范围三个页签。页面展示当前策略、适用业务、调用产品数量、评分版本和操作日志。</p>
+<p>进入运营 → 风控管理 → 风控基座，在对应策略行点击${K('「评分配置」')}。策略评分包含基础评分规则、复合场景加权和评分审核范围三个页签。页面展示当前策略、适用业务、调用产品数量和评分版本。操作日志统一从风控基座列表进入。</p>
 <p>列表顶部的「总评分配置」用于维护策略外产品评分和报告审核范围。策略行的「评分配置」及页面主标题标记为「本次新增」，总评分入口标记为「本次调整」。</p>
 <h3>03　产品与历史订单</h3>
 <p>策略内第三方评分使用当前策略调用的产品，内部风险与业务统计可作为评分来源。${K('订单按已锁定的命中策略及评分快照计算')}。报告首次补充策略外产品时锁定当时生效的总评分版本。</p>`;
@@ -1756,7 +1852,6 @@ pageScoring = function () {
     <div><h1>总评分配置</h1><p>用于风控报告补充的策略外产品 · 总评分 V${version}</p></div>
     <button data-phase="base">返回风控基座</button>
   </header>
-  <div class="strategy-context"><span>维护产品计分规则及报告综合评分的审核范围</span><button data-action="operationLogs">操作日志</button></div>
   <div class="tabs phase-tabs">${[['rules','基础评分规则'],['compound','复合场景加权'],['decision','评分审核范围']].map(([id,label]) =>
     `<button data-scoped-tab="${id}" class="${tabName===id?'on':''}">${label}${id==='decision'?' <span class="change-tag" aria-hidden="true">本次新增</span>':''}</button>`).join('')}</div>
   ${content}
