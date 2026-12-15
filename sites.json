@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-14T20:31:49+08:00",
+  "updatedAt": "2026-12-15T10:37:09+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -93,9 +93,9 @@
     {
       "slug": "collection-auto-allocation",
       "name": "风控基座 · 催收自动分配",
-      "summary": "支持 CRM 销售从逾期订单列表申请延期，并联动运营配置的申请上限、整组判恶与催收分配。",
+      "summary": "补齐 CRM 逾期订单列表，销售延期默认30天，提交即生效，支持导出并联动运营判恶和催收分配规则。",
       "path": "previews/collection-auto-allocation/",
-      "updatedAt": "2026-12-14T20:31:49+08:00",
+      "updatedAt": "2026-12-15T10:37:09+08:00",
       "createdAt": "2026-12-10T10:57:03+08:00"
     }
   ]
