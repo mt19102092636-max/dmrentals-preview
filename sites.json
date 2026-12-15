@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-15T11:09:36+08:00",
+  "updatedAt": "2026-12-15T11:22:01+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -93,9 +93,9 @@
     {
       "slug": "collection-auto-allocation",
       "name": "风控基座 · 催收自动分配",
-      "summary": "支持 CRM 组织树与销售延期申请，待处理预览支持逾期天数区间筛选并展示逐单延期标识和申请天数。",
+      "summary": "支持 CRM 销售申请及调整延期，保留调整历史，待处理预览按有效申请区分普通与延期核验。",
       "path": "previews/collection-auto-allocation/",
-      "updatedAt": "2026-12-15T11:09:36+08:00",
+      "updatedAt": "2026-12-15T11:22:01+08:00",
       "createdAt": "2026-12-10T10:57:03+08:00"
     }
   ]
