@@ -79,9 +79,16 @@
 .sales-org .sales-tree-toggle,.sales-tree-spacer{width:17px;flex:0 0 17px;color:#a8abb2}
 .sales-org .sales-tree-toggle[aria-expanded=true]{transform:rotate(90deg)}
 .sales-table-pane{min-width:0}
+.sales-table-pane .table-scroll{scroll-padding-inline-end:138px}
 .table-scroll .crm-order-table{min-width:1080px}.crm-order-table td{vertical-align:top}.crm-order-table p{margin:3px 0}.crm-order-table .link{display:block;margin-bottom:5px}.crm-order-table th:last-child{width:126px}
 .crm-order-table th:last-child,.crm-order-table td:last-child:not(.empty){position:sticky;right:0;box-shadow:-3px 0 5px #20392a0d}
 .crm-order-table td:last-child:not(.empty){background:#fff}
+.crm-follow-heading{display:block;margin-top:16px}
+.crm-follow-edit{display:flex;align-items:center;gap:6px;padding:2px 0}
+.crm-follow-edit select{width:auto;min-width:90px;padding:5px 7px}
+.crm-overdue-amount{color:#e23636}
+.crm-order-table .crm-reveal{display:inline;margin:0;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.crm-lease{margin-top:6px}
 .extension-form{display:grid;gap:14px}.extension-form textarea{min-height:80px;resize:vertical}
 .sales-type-row{display:grid;grid-template-columns:124px minmax(0,1fr);gap:12px;align-items:start}
 .sales-type-row>label,.sales-type-label{padding-top:8px;text-align:right}
@@ -192,6 +199,7 @@ $('autoEntry').onclick=()=>setScreen('auto');$('queryList').onclick=()=>{let a=$
 function pager(page,pages,total,kind){return `<div class="pagination"><span>共 ${total} 条</span><span>${kind==='list'?'5':kind==='queue'?'6':'5'}条/页</span><button data-${kind}-page="${page-1}" ${page<=1?'disabled':''} aria-label="上一页">‹</button>${Array.from({length:pages},(_,i)=>`<button data-${kind}-page="${i+1}" class="${page===i+1?'current':''}">${i+1}</button>`).join('')}<button data-${kind}-page="${page+1}" ${page>=pages?'disabled':''} aria-label="下一页">›</button></div>`;}
 function bindPager(kind,cb){document.querySelectorAll(`[data-${kind}-page]`).forEach(b=>b.onclick=()=>cb(+b.dataset[kind+'Page']));}
 const salesTypes=['全部','待跟进','坏账','延期','恶意'];
+const salesDeviceStates=['无','未归还','已回收','部分收回'];
 const salesTeams=['销售一组','销售二组'];
 const salesTree=[
   {id:'all',label:'全部'},
@@ -261,15 +269,18 @@ function extensionHistory(order){
 function salesOrderFields(order){
   const index=Number(order.id.slice(-4));
   const online=order.platform==='雕马闪租';
+  const createdDaysAgo=order.day+3+index;
+  const leaseDays=365;
   return {
     ...order,orderId:order.id,customer:order.name,
     recipientPhone:'1990000'+String(index).padStart(4,'0'),
     buyerPhone:'1990001'+order.cid.slice(1).padStart(4,'0'),
+    recipientAddress:'广东省广州市示例区样例路'+index+'号',
     promoterPhone:online?'19900030002':'19900030001',
     shop:online?'闪租样例店':'快租样例店',
     company:index%4===0?'样例租赁企业':'',
     orderType:'租赁订单',source:online?'支付宝端':'线下推广',
-    createdAt:dateMinus(order.day+3+index),appType:online?'小程序':'H5',
+    createdAt:dateMinus(createdDaysAgo),leaseDays,leaseEnd:dateMinus(createdDaysAgo-leaseDays),appType:online?'小程序':'H5',
     promoter:online?'样例销售乙':'样例销售甲',team:salesTeams[index%2],orgPath:['all','group','sales-dept',online?'team-a':'team-b',online?'staff-b':'staff-a']
   };
 }
@@ -304,6 +315,14 @@ function salesFilterMarkup([name,label,kind]){
 
 const salesMaskPhone=phone=>phone.slice(0,3)+'****'+phone.slice(-4);
 const salesLine=(label,value)=>`<p>${label}：${esc(value??'—')}</p>`;
+function salesRevealLine(label,masked,value){
+  return `<p>${label}：<button type="button" class="link crm-reveal" data-sales-reveal="${esc(label)}" data-masked="${esc(masked)}" data-full="${esc(value)}" aria-label="显示完整${label}：${esc(masked)}" aria-pressed="false">${esc(masked)}</button></p>`;
+}
+
+function salesInlineSelect(orderId,field,label,current,choices){
+  return `<label class="crm-follow-edit">${label}：<select data-sales-inline="${field}" data-sales-id="${esc(orderId)}" aria-label="${label}，订单 ${esc(orderId)}">${choices.map(choice=>
+    `<option ${choice===current?'selected':''}>${esc(choice)}</option>`).join('')}</select></label>`;
+}
 
 function salesRow(order){
   const request=hasSalesExtension(order)?order.extensionRequest:null;
@@ -312,19 +331,23 @@ function salesRow(order){
     <td>${salesLine('创建时间',order.createdAt+' 10:00:00')}${salesLine('订单编号',order.id)}
       ${salesLine('平台类型',order.platform)}${salesLine('收款方式',order.appType==='小程序'?'自动代扣':'线下支付')}
       ${salesLine('推广人',order.promoter+' '+salesMaskPhone(order.promoterPhone))}${salesLine('继承人','无归属')}
-      ${salesLine('推广渠道',order.channel)}${salesLine('订单状态',order.status)}<span class="tag orange">租金逾期 ${order.day} 天</span></td>
+      ${salesLine('推广渠道',order.channel)}${salesLine('订单状态',order.status)}<span class="tag orange">租金逾期 ${order.day} 天</span>
+      <div class="crm-lease"><div>租期（${order.leaseDays}）</div><div>${order.createdAt} 至 ${order.leaseEnd}</div></div></td>
     <td>${salesLine('店铺',order.shop)}${salesLine('商品名称',order.product)}
       ${salesLine('规格','标准版 / 租完归还')}${salesLine('ID',Number(order.id.slice(-4))+5000)}${salesLine('买断价',currency(order.amount*4))}</td>
-    <td><b>收货信息</b>${salesLine('收货人',order.name)}${salesLine('收货人手机号',salesMaskPhone(order.recipientPhone))}
-      ${salesLine('收货人地址','样例收货地址')}<b>个人实名信息</b>${salesLine('姓名',order.name)}
-      ${salesLine('手机号',salesMaskPhone(order.buyerPhone))}${salesLine('风控等级','—')}${salesLine('来源渠道',order.source)}</td>
+    <td><b>收货信息</b>${salesRevealLine('收货人',order.name[0]+'**',order.name)}
+      ${salesRevealLine('收货人手机号',salesMaskPhone(order.recipientPhone),order.recipientPhone)}
+      ${salesRevealLine('收货人地址','广东省广州市示例区*******',order.recipientAddress)}<b>个人实名信息</b>${salesLine('姓名',order.name)}
+      ${salesRevealLine('手机号',salesMaskPhone(order.buyerPhone),order.buyerPhone)}${salesLine('风控等级','—')}${salesLine('来源渠道',order.source)}</td>
     <td>${salesLine('账单金额',currency(order.amount*2))}${salesLine('账单期数','12期')}${salesLine('退款金额',currency(0))}
       ${salesLine('已付金额',currency(order.amount))}${salesLine('应付金额租金',currency(order.amount))}</td>
-    <td><b>逾期信息</b>${salesLine('逾期期数','1期')}${salesLine('逾期金额',currency(order.amount))}
-      ${salesLine('逾期类型',order.type)}${salesLine('设备状态','无')}${salesLine('逾期日期',order.overdueDate)}
-      ${salesLine('催收类型','平台催收')}${salesLine('催收员',memberName(order.collector))}
-      <p class="extension-line"><span>延期申请：${extensionStatus(order)}${request?' · '+request.days+'天':''}</span><span class="change-tag extension-new">本次新增</span></p>
-      <b>最后跟进记录</b>${salesLine('时间',follow?.time)}${salesLine('状态',follow?.status)}${salesLine('备注',follow?.note)}</td>
+    <td><b>逾期信息</b>${salesLine('逾期期数','1')}<p>逾期金额：<span class="crm-overdue-amount">${currency(order.amount)}</span></p>
+      ${salesInlineSelect(order.id,'type','逾期类型',order.type,salesTypes.slice(1))}
+      ${salesInlineSelect(order.id,'device','设备状态',order.deviceState??'无',salesDeviceStates)}
+      <b class="crm-follow-heading">最后跟进记录</b>${salesLine('逾期日期',order.overdueDate+' 00:00:00')}
+      ${salesLine('催收类型','全员催收')}${salesLine('催收员',memberName(order.collector))}
+      ${salesLine('时间',follow?.time??'')}${salesLine('状态',follow?.status??'无')}${salesLine('备注',follow?.note??'')}
+      <p class="extension-line"><span>延期申请：${extensionStatus(order)}${request?' · '+request.days+'天':''}</span><span class="change-tag extension-new">本次新增</span></p></td>
     <td>${[['follow','更新跟进情况'],['type','修改逾期类型'],['log','操作记录'],['detail','查看详情']].map(([action,label])=>{
       const button=`<button class="link" data-sales-action="${action}" data-sales-id="${order.id}">${label}</button>`;
       return action==='type'?`<div class="extension-line">${button}<span class="change-tag extension-new">本次调整</span></div>`:button;
@@ -364,7 +387,7 @@ function renderSalesOrders(){
     <div class="sales-list">
       <aside class="sales-org" aria-label="组织筛选"><input id="salesOrgSearch" aria-label="输入部门名称或姓名" placeholder="输入部门名称或姓名" value="${esc(salesOrgSearch)}"><ul id="salesOrgNodes"></ul></aside>
 
-      <div class="sales-table-pane"><div class="table-scroll"><table class="crm-order-table"><thead><tr>
+      <div class="sales-table-pane"><div class="table-scroll" role="region" aria-label="CRM 逾期订单表格，可横向滚动" tabindex="0"><table class="crm-order-table"><thead><tr>
         <th>订单信息</th><th>商品信息</th><th>用户信息</th><th>账单信息</th><th>跟进情况</th><th>操作</th>
       </tr></thead><tbody>${shown.map(salesRow).join('')||'<tr><td colspan="6" class="empty">暂无符合条件的逾期订单</td></tr>'}</tbody></table></div>
       ${pager(salesPage,pages,orders.length,'sales')}</div>
@@ -409,9 +432,29 @@ function renderSalesOrders(){
   };
   $('salesOrgSearch').oninput=event=>{salesOrgSearch=event.currentTarget.value;salesOrgSearchClosed.clear();renderSalesOrgTree();};
 
-
-
-
+  document.querySelectorAll('[data-sales-reveal]').forEach(button=>button.onclick=()=>{
+    const revealed=button.getAttribute('aria-pressed')==='false';
+    const value=revealed?button.dataset.full:button.dataset.masked;
+    button.textContent=value;
+    button.setAttribute('aria-pressed',String(revealed));
+    button.setAttribute('aria-label',(revealed?'收起':'显示完整')+button.dataset.salesReveal+'：'+value);
+  });
+  document.querySelectorAll('[data-sales-inline]').forEach(select=>select.onchange=()=>{
+    const order=state.orders.find(entry=>entry.id===select.dataset.salesId);
+    if(role!=='sales'||!order) return;
+    const value=select.value;
+    if(select.dataset.salesInline==='type'){
+      select.value=order.type;
+      openSalesTypeEditor(order,value);
+      return;
+    }
+    const previous=order.deviceState??'无';
+    if(!salesDeviceStates.includes(value)||value===previous) return;
+    order.deviceState=value;
+    (order.salesChanges??=[]).push({at:now(),text:'设备状态：'+previous+' → '+value});
+    persist();
+    toast('已更新设备状态。');
+  });
   document.querySelectorAll('[data-extension]').forEach(button=>button.onclick=()=>openSalesExtension(button.dataset.extension));
   document.querySelectorAll('[data-sales-action]').forEach(button=>button.onclick=()=>openSalesOrderAction(button.dataset.salesId,button.dataset.salesAction));
   bindPager('sales',page=>{salesPage=page;renderSalesOrders();});
@@ -492,6 +535,7 @@ function openSalesExtension(orderId){
 }
 
 function openSalesTypeEditor(order,initialType=order.type){
+  const origin=document.activeElement;
   const request=hasSalesExtension(order)?order.extensionRequest:null;
   const adjusting=Boolean(request);
   const block=extensionBlockReason(order,adjusting);
@@ -512,15 +556,15 @@ function openSalesTypeEditor(order,initialType=order.type){
     </div>
     <div class="sales-type-row"><span id="salesSyncLabel" class="sales-type-label">同步逾期类型</span><div>
       <details id="salesSyncOrders" class="sales-type-sync"><summary id="salesSyncSummary" aria-labelledby="salesSyncLabel salesSyncSummary">请选择订单号</summary>
-        <div class="sales-type-options">${related.length?related.map(entry=>`<label><input type="checkbox" name="sync" value="${esc(entry.id)}">${esc(entry.id)}</label>`).join(''):'<span class="rule-note">暂无可同步的关联订单</span>'}</div></details>
-      <input id="salesSyncDisabled" aria-labelledby="salesSyncLabel" value="延期申请按单笔订单提交" disabled hidden>
+        <div class="sales-type-options">${related.length?related.map(entry=>`<label><input type="checkbox" name="sync" value="${esc(entry.id)}">${esc(entry.id)} <small>逾期 ${entry.day} 天</small></label>`).join(''):'<span class="rule-note">暂无可同步的关联订单</span>'}</div></details>
+      <p id="salesSyncExtensionNote" class="rule-note" hidden>勾选的订单将与当前订单使用相同的申请延期天数和原因。</p>
     </div></div>
     <div id="salesTypeError" class="errors" role="alert" hidden></div>
     </form>`,
     `<h3>修改逾期类型 · 弹窗说明</h3><h4>一、字段与入口</h4>
      <p>选择「延期」后，在逾期类型下方填写${key('申请延期天数')}和原因。首次默认30天，运营上限低于30天时预填上限。调整预填当前生效天数，可调增或调减。提交按生效上限校验，天数为正整数，原因必填且最多200字。</p>
-     <h4>二、同步逾期类型</h4><p>原型按同客户逾期订单演示普通类型同步。选择「延期」时，申请及调整均只作用于当前订单。</p>
-     <h4>三、提交与判恶边界</h4><p>${key('一期提交即生效')}，调整保留历史且需要改变天数。系统按原逾期日持续累计，存在有效申请的订单逾期超过45天后进入判恶核验。</p>`,
+     <h4>二、同步逾期类型</h4><p>可选择同客户的其他逾期订单。选「延期」时，已选订单使用相同的申请天数和原因。提交逐单校验，有订单不符合条件时整笔提交暂停，并提示对应订单。</p>
+     <h4>三、提交与判恶边界</h4><p>${key('一期提交即生效')}，各订单分别保留申请与调整历史。天数相同的生效申请沿用原记录。系统按原逾期日持续累计，存在有效申请的订单逾期超过45天后进入判恶核验。</p>`,
     '<button type="button" id="salesTypeCancel">取 消</button><button class="primary" id="salesTypeConfirm" type="submit" form="salesTypeForm">确 定</button>',false);
   const form=$('salesTypeForm');
   const showError=error=>{
@@ -530,8 +574,7 @@ function openSalesTypeEditor(order,initialType=order.type){
   const updateFields=()=>{
     const isExtension=$('salesType').value==='延期';
     $('salesExtensionFields').hidden=!isExtension;
-    $('salesSyncOrders').hidden=isExtension;
-    $('salesSyncDisabled').hidden=!isExtension;
+    $('salesSyncExtensionNote').hidden=!isExtension||!related.length;
     $('salesTypeConfirm').disabled=isExtension&&Boolean(block);
     showError('');
   };
@@ -548,22 +591,35 @@ function openSalesTypeEditor(order,initialType=order.type){
     const data=new FormData(form),type=data.get('type'),at=now();
     const isExtension=type==='延期';
     if(!choices.includes(type)) return;
+    const syncIds=new Set(data.getAll('sync'));
+    const orders=[order,...related.filter(entry=>syncIds.has(entry.id))];
+    const scroll=document.querySelector('.sales-table-pane .table-scroll')?.scrollLeft??0;
     if(isExtension){
       const days=Number(data.get('days')),reason=String(data.get('reason')??'').trim();
       const currentLimit=state.config.maxExtensionDays;
       let error=extensionBlockReason(order,adjusting);
       if(!error&&adjusting&&order.extensionRequest!==request) error='申请已更新，请重新打开后再调整。';
       if(!error&&(!Number.isInteger(days)||days<1||days>currentLimit)) error=`请输入 1–${currentLimit} 天的整数。`;
-      if(!error&&adjusting&&days===request.days) error='延期天数未变化，请填写调整后的天数。';
+      const updates=orders.filter(entry=>extensionDays(entry)!==days||entry.type!==type);
+      if(!error&&!updates.length) error='延期天数未变化，请填写调整后的天数。';
       if(!error&&(!reason||reason.length>200)) error='请填写原因，最多200字。';
       if(error){showError(error);return;}
-      if(adjusting) (order.extensionHistory??=[]).push(clone(request));
-      order.extensionRequest={days,reason,submittedAt:at,effectiveAt:at,applicant:SALES_SAMPLE_ACCOUNT,overdueDays:order.day};
-      order.delay=true;
-      order.type=type;
+      for(const entry of orders.slice(1)){
+        const reason=extensionBlockReason(entry,hasSalesExtension(entry));
+        if(reason){showError(entry.id+'：'+reason);return;}
+      }
+      updates.forEach(entry=>{
+        if(extensionDays(entry)!==days){
+          if(hasSalesExtension(entry)) (entry.extensionHistory??=[]).push(clone(entry.extensionRequest));
+          entry.extensionRequest={days,reason,submittedAt:at,effectiveAt:at,applicant:SALES_SAMPLE_ACCOUNT,overdueDays:entry.day};
+        }else{
+          (entry.salesChanges??=[]).push({at,text:'逾期类型：'+entry.type+' → '+type});
+        }
+        entry.delay=true;
+        entry.type=type;
+      });
     }else{
-      const syncIds=new Set(data.getAll('sync'));
-      [order,...related.filter(entry=>syncIds.has(entry.id))].forEach(entry=>{
+      orders.forEach(entry=>{
         if(entry.type===type) return;
         (entry.salesChanges??=[]).push({at,text:'逾期类型：'+entry.type+' → '+type});
         entry.type=type;
@@ -572,9 +628,12 @@ function openSalesTypeEditor(order,initialType=order.type){
     persist();
     closeModal();
     renderSalesOrders();
-    const row=Array.from(document.querySelectorAll('[data-sales-action="type"]')).find(button=>button.dataset.salesId===order.id);
-    row?.focus();
-    toast(isExtension?(adjusting?'延期调整已生效。':'延期申请已生效。'):'已更新逾期类型。');
+    const table=document.querySelector('.sales-table-pane .table-scroll');
+    if(table) table.scrollLeft=scroll;
+    const trigger=origin?.matches('[data-sales-inline="type"]')?'[data-sales-inline="type"]':'[data-sales-action="type"]';
+    const row=Array.from(document.querySelectorAll(trigger)).find(control=>control.dataset.salesId===order.id);
+    row?.focus({preventScroll:true});
+    toast(isExtension?(orders.length>1?`已同步 ${orders.length} 笔订单的延期申请。`:adjusting?'延期调整已生效。':'延期申请已生效。'):'已更新逾期类型。');
   };
 }
 
@@ -784,9 +843,9 @@ function renderPrd(){let h=psec('01 · 需求背景',`<p>当前由运营每天�
 h+=psec('02 · 需求内容与本次批注调整',`<p>① 普通订单默认${key('逾期＞30天，第31天起')}，已生效销售延期订单固定${key('逾期＞45天，第46天起')}。</p><p>② 由只读说明改为${key('可配置推广渠道、普通门槛和销售申请延期上限')}，保存后生效。销售从 CRM 逾期订单列表的「修改逾期类型」发起申请，申请天数使用已保存的上限。</p><p>③ 分配方式支持${key('按权重分配 / 平均分配')}；单次批量另外保留数量及指定人员。</p><p>④ 新配置、批量分配和人员选择${key('只展示启用的有效催收员')}，停用账号不占行。历史归属与执行记录保留。</p><p>⑤ 同一下单人${key('全部有效履约关联订单达标才处理')}保留为必选校验，不提供关闭选项，以确保本次多订单剔除规则。</p><p>当前生效V${state.config.version}：${esc(state.config.channels.join('、'))}；${esc(ruleText())}；${modeName(state.config.method)}。销售单次申请上限${state.config.maxExtensionDays}天。样例保持2026-12-09截止日。</p>`);
 if(role==='sales'){
   $('prdTitle').textContent='CRM 逾期订单列表 · PRD';
-  h+=psec('03 · 销售申请延期入口',`<p>路径：CRM → 订单管理 → 逾期订单列表 → 操作列 ${key('修改逾期类型')} → 选择「延期」。弹窗在「逾期类型」与「同步逾期类型」之间显示申请延期天数和原因。每次针对当前一笔订单。</p><p>原型可申请范围为未结清逾期1–45天、尚无有效生效申请和催收归属、逾期类型为待跟进等可申请状态。查不到有效生效申请或有效申请天数时，按未申请处理。</p><p>${key('一期提交即生效')}，当前逾期类型更新为「延期」，原订单行显示「已生效」及申请天数，经「查看申请」或「操作记录」可回看。</p><p><b>调整规则（原型建议）：</b>已有生效记录时，仅原申请销售可在未结清逾期1–45天、未分配催收员且未转恶意或坏账的情况下调整。第46天起、已还清、已取消、已完结、已进入催收处置或无权限时仅查看历史。</p><p>更新后的订单进入「延期」页签。跟进情况中的「延期申请」、操作列的「查看申请」以及弹窗新增字段标记「本次新增」。「修改逾期类型」标记「本次调整」。「查看申请」中的「调整延期」返回同一弹窗。</p>`);
-  h+=psec('04 · 列表、查询与操作',`<p>已按 CRM 原列表补齐16项筛选、组织筛选、创建时间排序、逾期类型页签，以及订单、商品、用户、账单、跟进、操作六列。左侧组织树默认显示「全部」与集团节点，点击箭头展开下级部门或人员。搜索支持部门名称或姓名，点击节点筛选该节点及下级所辖订单。文本按包含关系匹配，下拉按选项匹配，范围含两端，条件叠加。查询、重置和切换组织或状态回到第1页。</p><p>原行操作保留「更新跟进情况、修改逾期类型、操作记录、查看详情」的样例交互。选择其他逾期类型时可选关联订单同步类型。选择「延期」时按单笔提交并记录此次申请。组织、订单、人员、手机号和金额均使用模拟数据。</p>`);
-  h+=psec('05 · 与催收规则联动',`<p>弹窗默认30天，若运营已保存的${key('销售申请延期上限')}低于30天则默认该上限。当前上限 ${state.config.maxExtensionDays} 天 / 次，首次及调整提交都重新校验。调整可增可减，须填写原因并改变天数。调整后的天数作为当前值，历史记录保留。</p><p>生效时保留原逾期日期，${key('持续逾期超过45天进入判恶核验')}，同客户关联订单按整组规则处理。调整保留原逾期日期和45天边界。申请到期的后续处置口径待确认。</p>`);
+  h+=psec('03 · 销售申请延期入口',`<p>路径：CRM → 订单管理 → 逾期订单列表 → 操作列 ${key('修改逾期类型')} → 选择「延期」。跟进情况中的逾期类型下拉也可进入同一弹窗。选择「延期」后显示申请延期天数和原因，并可通过「同步逾期类型」勾选同客户其他逾期订单。</p><p>原型可申请范围为未结清逾期1–45天、尚无有效生效申请和催收归属、逾期类型为待跟进等可申请状态。查不到有效生效申请或有效申请天数时，按未申请处理。</p><p>${key('一期提交即生效')}，当前逾期类型更新为「延期」，当前及勾选订单应用相同天数和原因，逐单校验、分别留痕。任一订单未通过校验，整次提交暂停并提示订单原因。生效订单在「最后跟进记录」显示申请状态与天数，经「查看申请」或「操作记录」可回看。</p><p><b>调整规则（原型建议）：</b>已有生效记录时，仅原申请销售可在未结清逾期1–45天、未分配催收员且未转恶意或坏账的情况下调整。第46天起、已还清、已取消、已完结、已进入催收处置或无权限时仅查看历史。</p><p>更新后的订单进入「延期」页签。最后跟进记录末尾的「延期申请」、操作列的「查看申请」以及弹窗新增字段标记「本次新增」。「修改逾期类型」标记「本次调整」。「查看申请」中的「调整延期」返回同一弹窗。</p>`);
+  h+=psec('04 · 列表、查询与操作',`<p>已按 CRM 原列表补齐16项筛选、组织筛选、创建时间排序、逾期类型页签，以及订单、商品、用户、账单、跟进、操作六列。左侧组织树默认显示「全部」与集团节点，点击箭头展开下级部门或人员。搜索支持部门名称或姓名，点击节点筛选该节点及下级所辖订单。文本按包含关系匹配，下拉按选项匹配，范围含两端，条件叠加。查询、重置和切换组织或状态回到第1页。</p><p>订单信息补齐租期天数和起止日期。用户信息中的收货人、收货人手机号、收货地址及实名信息手机号默认脱敏，点击可查看完整样例，再次点击收起。正式系统沿用原有查看权限。逾期信息内的两个下拉支持编辑逾期类型和设备状态；前者打开统一修改弹窗，后者直接保存，并写入操作记录。逾期日期、催收类型、催收员、时间、状态、备注沿用后台顺序放在「最后跟进记录」，延期申请追加在末尾。原行操作保留「更新跟进情况、修改逾期类型、操作记录、查看详情」。组织、订单、人员、手机号、地址和金额均使用模拟数据。</p>`);
+  h+=psec('05 · 与催收规则联动',`<p>弹窗默认30天，若运营已保存的${key('销售申请延期上限')}低于30天则默认该上限。当前上限 ${state.config.maxExtensionDays} 天 / 次，首次及调整提交都重新校验。调整可增可减，须填写原因。同步提交时，天数未变的生效申请沿用原记录。每笔新申请或实际调整分别记录当前值与历史。</p><p>生效时保留原逾期日期，${key('持续逾期超过45天进入判恶核验')}，同客户关联订单按整组规则处理。调整保留原逾期日期和45天边界。申请到期的后续处置口径待确认。</p>`);
   h+=psec('06 · 导出与上线后观察',`<p>导出当前组织、筛选和页签命中的全部订单，每单一行，保留当前排序。订单信息包括订单编号、客户ID、客户名称、组织、推广人、推广渠道、当前逾期天数和逾期类型。</p><p>延期字段包括申请状态、申请天数、申请时逾期天数、申请账号、北京时间的提交与生效时间、申请原因及调整次数。导出以当前版本为准，历史可从查看申请回溯。没有明细的字段用「—」。</p><p>上线后按申请时间拉数，观察申请订单数、申请占比及按销售分布。样例记录存于当前浏览器。申请量偏高时再评估审批流。</p>`);
 }else if(screen==='list'){
 $('prdTitle').textContent='逾期订单列表 · PRD';h+=psec('03 · 原有页面上的新增位置',`<p>路径：商城 → 订单管理 → 逾期订单列表。沿用后台黑色顶栏、业务导航、筛选、逾期类型页签与订单信息结构。</p><p>在列表上方新增${key('「自动分配」按钮')}，点击进入同模块子页面；面包屑同步追加「自动分配」。返回时保留原查询条件、类型页签、分页和勾选。</p><p>「批量修改催收」是原有入口，保留按选中订单修改归属的演示；新增自动流程从独立按钮进入。</p>`);
@@ -808,7 +867,7 @@ h+=psec('04 · 查询、重试与幂等',`<p>批次编号搜索，查询回到�
 h+=psec('05 · 导出执行明细逐字段',`<p>导出${key('当前批次搜索结果的全部记录，跨页，一行一订单')}；批次弹窗导出仅该批次。按执行批次时间倒序、客户及订单号升序。同一客户多笔订单分别一行，可按客户ID去重统计户数。</p><p>列顺序及含义：</p><ol style="padding-left:18px;color:#6a776b"><li>执行批次：唯一批次主键。</li><li>执行时间（北京时间）：首次执行时间。</li><li>触发方式：系统定时 / 按生效规则执行 / 手动批量；原型覆盖后两种。</li><li>操作者：账号，定时任务记系统账号。</li><li>规则版本：执行时生效版本Vn。</li><li>分配方式：按权重分配 / 平均分配 / 按数量 / 指定人员；旧记录保留按比例标识。</li><li>客户ID：稳定下单人ID。</li><li>下单人：客户展示名。</li><li>订单编号：唯一订单主键。</li><li>逾期天数：执行时持续逾期整数天。</li><li>延期申请：是 / 否。</li><li>判恶结果：变更为恶意 / 保持恶意。</li><li>催收员账号：本批次目标接收人账号。</li><li>催收员名称：目标接收人展示名，失败时不代表归属已生效。</li><li>分配结果：该客户当前批次成功 / 失败。</li><li>失败原因：服务或校验错误说明，成功为—。</li><li>尝试次数：初次为1，实际重试累计。</li><li>最近重试时间（北京时间）：未重试显示—。</li></ol><p>CSV使用UTF-8 BOM；空值「—」。导出权限须单独控制，线上敏感字段遵守原系统脱敏权限。</p>`);
 }
 h+=psec('待确认 · 上线前需统一的口径',`<p>1. ${key('多订单核验范围')}：建议纳入同一下单人全部有效履约订单；已结清、已取消、已完结是否排除？是否跨平台、商家、渠道？</p><p>2. ${key('销售延期的到期处理')}：一期提交即生效。申请期限到期后的处置、跨销售调整权限及长期调整频次待确认，原型按原申请销售可调整演示。持续逾期第46天起按已确认的边界核验。</p><p>3. ${key('普通与延期混合订单')}：建议各自满足＞30 / ＞45天后整组处理；是否采用统一客户门槛？</p><p>4. ${key('按户还是按订单分配及轮转规则')}：原型建议按客户户数配置比例/数量，同客户订单不拆分；按权重/平均的余数顺序、客户优先顺序及连续批次是否轮转需确认。</p><p>5. ${key('已分配、已恶意与首次历史存量')}：原型保留已有归属，对已恶意未分配补分配；是否改派及首次上线追溯范围待确认。</p><p>6. 任务执行时点、补跑、无人员告警、失败自动重试、人工覆盖优先级和权限角色映射，需与开发及业务共同确认。</p>`);
-h+=`<details open class="prd-section"><summary>原型操作与评审标记</summary><p>左侧切换管理员 / 催收员 / CRM 销售。CRM 销售可从订单行「修改逾期类型」选择「延期」，发起或调整延期申请。主流程：原逾期订单列表 → 自动分配 → 配置并保存规则与分配方式 → 待处理预览 → 查看客户订单 → 批量分配或按生效规则执行 → 确认 → 查看记录及导出。</p><p>红色${key('「本次新增」仅为评审标记')}：原列表在新增按钮内标一次；新页面在主标题标一次；新弹窗在标题标一次，原有弹窗的新增字段在字段旁标注。</p><p>右侧可收起 / 展开；分隔条可拖动、左右键微调，双击或Home恢复默认，宽度保存在本地；窄屏PRD排到内容下方。</p><p>${key('本HTML未接入真实后台')}；全部订单、人员、金额、任务和版本均为评审样例，截止2026-12-09（北京时间）。保存仅影响浏览器本地，恢复样例会清除该原型的本地修改，原后台不受影响。</p></details>`;
+h+=`<details open class="prd-section"><summary>原型操作与评审标记</summary><p>左侧切换管理员 / 催收员 / CRM 销售。CRM 销售可从订单行的逾期类型下拉或「修改逾期类型」发起或调整延期，并按需同步关联订单。主流程：原逾期订单列表 → 自动分配 → 配置并保存规则与分配方式 → 待处理预览 → 查看客户订单 → 批量分配或按生效规则执行 → 确认 → 查看记录及导出。</p><p>红色${key('「本次新增」仅为评审标记')}：原列表在新增按钮内标一次；新页面在主标题标一次；新弹窗在标题标一次，原有弹窗的新增字段在字段旁标注。</p><p>右侧可收起 / 展开；分隔条可拖动、左右键微调，双击或Home恢复默认，宽度保存在本地；窄屏PRD排到内容下方。</p><p>${key('本HTML未接入真实后台')}；全部订单、人员、金额、任务和版本均为评审样例，截止2026-12-09（北京时间）。保存仅影响浏览器本地，恢复样例会清除该原型的本地修改，原后台不受影响。</p></details>`;
 $('prd').innerHTML=h;}
 $('prdToggle').onclick=()=>{let on=$('layout').classList.toggle('collapsed');$('prdToggle').textContent=on?'展开 PRD':'收起';};
 let dragging=false;function setPrdWidth(n){n=Math.max(280,Math.min(560,n));document.documentElement.style.setProperty('--prd',n+'px');$('separator').setAttribute('aria-valuenow',n);try{localStorage.setItem(KEY+'-width',n);}catch{}}
