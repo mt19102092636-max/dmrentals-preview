@@ -89,6 +89,7 @@
 .crm-overdue-amount{color:#e23636}
 .crm-order-table .crm-reveal{display:inline;margin:0;text-align:left;white-space:normal;overflow-wrap:anywhere}
 .crm-lease{margin-top:6px}
+:is(.prd-content,.modal-context-prd) :is(b,strong):not(.prd-key){color:#2f4438;font-weight:700}
 .extension-form{display:grid;gap:14px}.extension-form textarea{min-height:80px;resize:vertical}
 .sales-type-row{display:grid;grid-template-columns:124px minmax(0,1fr);gap:12px;align-items:start}
 .sales-type-row>label,.sales-type-label{padding-top:8px;text-align:right}
@@ -562,9 +563,9 @@ function openSalesTypeEditor(order,initialType=order.type){
     <div id="salesTypeError" class="errors" role="alert" hidden></div>
     </form>`,
     `<h3>修改逾期类型 · 弹窗说明</h3>
-     <p>首次默认30天，运营上限较低时默认上限。调整预填当前天数。申请天数必须为上限以内的正整数，原因必填且最多200字。</p>
-     <p>同步订单使用相同天数和原因。逐单核对条件，任一订单不符合时整次提交暂停并提示对应订单。</p>
-     <p>实际改动才生成新记录。第46天起、已结清、已转坏账或恶意、已有催收归属的申请仅供查看。调整限原申请销售。</p>`,
+     <p><strong>首次默认30天</strong>，运营上限较低时默认上限。调整预填当前天数。申请天数必须为上限以内的正整数，<strong>原因必填且最多200字</strong>。</p>
+     <p>同步订单使用相同天数和原因。逐单核对条件，${key('任一订单不符合时整次提交暂停')}并提示对应订单。</p>
+     <p>实际改动才生成新记录。${key('第46天起')}、已结清、已转坏账或恶意、已有催收归属的申请仅供查看。<strong>调整限原申请销售</strong>。</p>`,
     '<button type="button" id="salesTypeCancel">取 消</button><button class="primary" id="salesTypeConfirm" type="submit" form="salesTypeForm">确 定</button>',false);
   const form=$('salesTypeForm');
   const showError=error=>{
@@ -807,8 +808,8 @@ function orderLog(id){let rows=state.runs.flatMap(r=>r.details.filter(d=>d.order
 function legacyBatch(){let orders=state.orders.filter(o=>selectedOrders.has(o.id));openModal('批量修改催收',`<p>当前选择 ${orders.length} 笔订单。</p><label class="form-item">催收员<select id="legacyMember">${members.filter(m=>m.active).map(m=>`<option value="${m.id}">${m.name} / ${m.account}</option>`).join('')}</select></label><p class="rule-note">原有逐订单修改催收入口，不触发自动判恶规则。</p>`, '<h3>原有功能范围</h3><p>保留原「批量修改催收」入口，样例仅演示修改已选订单催收员。本次自动分配从新增按钮进入，原功能业务规则由现有后台负责。</p>', '<button id="legacyCancel">取消</button><button class="primary" id="legacyConfirm">确定修改</button>',false);$('legacyCancel').onclick=closeModal;$('legacyConfirm').onclick=()=>{let m=$('legacyMember').value;orders.forEach(o=>o.collector=m);persist();closeModal();renderList();toast(`已修改${orders.length}笔订单催收员（本地模拟）。`);};}
 function openAllocation(ids,source,legacy=false){if(!canWrite())return;if(legacy){legacyBatch();return;}let valid=groups().filter(g=>g.eligible&&ids.includes(g.cid)).map(g=>g.cid);if(!valid.length){toast('当前没有可处理客户，请重新核验。');return;}let err=configErrors(state.config);if(source==='auto'&&err){toast('生效配置异常：'+err);return;}allocationDraft={ids:valid,source,mode:state.config.method,weights:clone(state.config.weights),participants:clone(state.config.participants),counts:members.map(()=>0),member:members.find(m=>m.active)?.id||''};let initial=ratioPlan(valid,allocationWeights(state.config));if(initial)allocationDraft.counts=initial.map(p=>p.count);showAllocation();}
 function allocPrd(auto){
-  if(auto) return `<h3>按生效规则立即执行 · PRD</h3><p>本弹窗显示所用规则版本及本批次客户范围。生成预览后核对分配结果，确认时再次校验规则版本、客户资格和人员状态。</p>`;
-  return `<h3>批量分配 · PRD</h3><p>权重分配按期望户数向下取整，剩余按小数余数从大到小补足，同余数按人员顺序。平均分配视为权重相同。</p><p>按数量填写每人接收户数，合计等于选中客户数。指定人员将本批客户交给一人。</p><p>本批方案仅在确认后执行，自动分配的生效配置保留。</p>`;
+  if(auto) return `<h3>按生效规则立即执行 · PRD</h3><p>本弹窗显示所用<strong>规则版本及本批次客户范围</strong>。生成预览后核对分配结果，确认时<strong>再次校验规则版本、客户资格和人员状态</strong>。</p>`;
+  return `<h3>批量分配 · PRD</h3><p><strong>权重分配</strong>按期望户数向下取整，剩余按小数余数从大到小补足，同余数按人员顺序。<strong>平均分配</strong>视为权重相同。</p><p>按数量填写每人接收户数，${key('合计等于选中客户数')}。指定人员将本批客户交给一人。</p><p>本批方案仅在确认后执行，自动分配的生效配置保留。</p>`;
 }
 function showAllocation(){let a=allocationDraft,gs=groups().filter(g=>a.ids.includes(g.cid)),auto=a.source==='auto';let cfg={method:a.mode,participants:a.participants,weights:a.weights},shares=previewShares(cfg);
 openModal(auto?'按生效规则立即执行':'批量分配催收员',`<div class="summary-grid"><div><small>客户数</small><b>${gs.length}户</b></div><div><small>目标订单数</small><b>${gs.reduce((n,g)=>n+targetCount(g),0)}笔</b></div><div><small>待变更恶意</small><b>${gs.reduce((n,g)=>n+targetOrders(g).filter(o=>o.type!=='恶意').length,0)}笔</b></div></div>${auto?`<div class="callout info">生效配置V${state.config.version} · ${modeName(a.mode)}。${esc(ruleText())}。覆盖全量可处理客户。${configDirty?'未保存草稿不参与执行。':''}</div>`:`<div class="switches">${[['weighted','按权重分配'],['average','平均分配'],['count','按数量'],['manual','指定人员']].map(([id,n])=>`<button data-alloc-mode="${id}" class="${a.mode===id?'active':''}">${n}</button>`).join('')}</div>`}
@@ -846,26 +847,26 @@ function renderPrd(){
   let title,content;
   if(role==='sales'){
     title='CRM 逾期订单列表 · PRD';
-    content=psec('列表调整',`<p>补齐租期及起止日期。收货人、收货人手机号、收货地址和实名手机号默认脱敏，点击可查看完整样例。</p><p>跟进情况支持行内编辑逾期类型和设备状态。「最后跟进记录」末尾新增延期状态和申请天数，操作列新增「查看申请」。</p>`)
-      +psec('申请与调整入口',`<p>从行内逾期类型或「修改逾期类型」选择「延期」，在同一弹窗填写并提交。已有申请可从「查看申请」回看历史，并在符合条件时重新进入调整。</p><p>一期提交即生效，订单进入「延期」页签。申请到期后的处理、跨销售调整和调整频次待确认。</p>`)
-      +psec('导出与上线观察',`<p>按当前组织、筛选、页签和排序跨页导出，一行一单。新增申请状态、天数、申请时逾期天数、账号、提交与生效时间、原因及调整次数。</p><p>上线后观察申请订单数、申请占比和按销售分布，再评估是否引入审批。</p>`);
+    content=psec('列表调整',`<p>补齐<strong>租期及起止日期</strong>。收货人、收货人手机号、收货地址和实名手机号默认脱敏，点击可查看完整样例。</p><p>跟进情况支持行内编辑逾期类型和设备状态。「最后跟进记录」末尾新增<strong>延期状态和申请天数</strong>，操作列新增「查看申请」。</p>`)
+      +psec('申请与调整入口',`<p>从行内逾期类型或<strong>「修改逾期类型」选择「延期」</strong>，在同一弹窗填写并提交。已有申请可从「查看申请」回看历史，并在符合条件时重新进入调整。</p><p>${key('一期提交即生效')}，订单进入「延期」页签。申请到期后的处理、跨销售调整和调整频次待确认。</p>`)
+      +psec('导出与上线观察',`<p>按当前组织、筛选、页签和排序<strong>跨页导出，一行一单</strong>。新增申请状态、天数、申请时逾期天数、账号、提交与生效时间、原因及调整次数。</p><p>上线后观察申请订单数、申请占比和按销售分布，再评估是否引入审批。</p>`);
   }else if(screen==='list'){
     title='逾期订单列表 · PRD';
-    content=psec('需求背景',`<p>运营每天手动筛选逾期订单、标记恶意并分配催收员。订单量增加后，逐单处理耗时，也容易漏查同一客户的其他订单。</p>`)
-      +psec('需求内容',`<p>新增自动判定与分配。同一客户有多笔订单时，全部关联订单达到各自门槛后才整组处理。运营可配置判定范围和分配方式，CRM 销售可申请或调整延期。</p>`)
-      +psec('本页调整',`<p>列表新增「自动分配」入口，默认打开规则配置。返回时保留查询、页签、分页与勾选。「查看客户订单」可核对关联订单，自动处理结果写入原订单的操作记录。</p>`);
+    content=psec('需求背景',`<p>运营每天手动筛选逾期订单、标记恶意并分配催收员。订单量增加后，<strong>逐单处理耗时，也容易漏查同一客户的其他订单</strong>。</p>`)
+      +psec('需求内容',`<p>新增<strong>自动判定与分配</strong>。同一客户有多笔订单时，${key('全部关联订单达到各自门槛后才整组处理')}。运营可配置判定范围和分配方式，CRM 销售可申请或调整延期。</p>`)
+      +psec('本页调整',`<p>列表新增<strong>「自动分配」入口</strong>，默认打开规则配置。返回时保留查询、页签、分页与勾选。<strong>「查看客户订单」</strong>可核对关联订单，自动处理结果写入原订单的操作记录。</p>`);
   }else if(autoTab==='config'){
     title='规则配置 · PRD';
-    content=psec('判定规则',field('推广渠道','沿用渠道字典，可多选，默认线下推广，至少选一项。全部有效履约订单参与关联核验，所选渠道的订单才会变更和分配。')
-      +field('普通逾期门槛','默认超过30天，第31天起达标。门槛和销售申请上限均填写 1–365 的整数。')
-      +field('销售申请延期上限','默认45天每次，用于 CRM 申请校验。该上限与判恶门槛分别计算。存在有效延期申请的订单按原逾期天数超过45天核验，无有效申请天数走普通门槛。'))
-      +psec('自动执行与分配',`<p>启用后由后端统一调度。按客户分配，同一客户的目标订单交给同一人。仅启用且有权限的催收员可参与，至少选一人。</p><p>支持权重和平均分配。权重填写 1–10000 的整数，占比按参与人权重计算。平均模式隐藏权重，按参与人数均分。</p>`)
-      +psec('生效与历史',`<p>渠道、门槛、上限、启停和分配方式保存后生效。撤销恢复已保存版本，配置历史可查看变更前后值。已完成的判恶和分配保留。</p><p>有效履约订单范围、分配余数轮转与定时任务补跑口径待确认。</p>`);
+    content=psec('判定规则',field('推广渠道','沿用渠道字典，可多选，默认线下推广，至少选一项。全部有效履约订单参与关联核验，<strong>所选渠道的订单才会变更和分配</strong>。')
+      +field('普通逾期门槛',`默认${key('超过30天，第31天起达标')}。门槛和销售申请上限均填写 1–365 的整数。`)
+      +field('销售申请延期上限',`<strong>默认45天每次</strong>，用于 CRM 申请校验。该上限与判恶门槛分别计算。存在有效延期申请的订单按原逾期天数${key('超过45天核验')}，无有效申请天数走普通门槛。`))
+      +psec('自动执行与分配',`<p>启用后由后端统一调度。<strong>按客户分配，同一客户的目标订单交给同一人</strong>。仅启用且有权限的催收员可参与，至少选一人。</p><p>支持<strong>权重和平均分配</strong>。权重填写 1–10000 的整数，占比按参与人权重计算。平均模式隐藏权重，按参与人数均分。</p>`)
+      +psec('生效与历史',`<p>渠道、门槛、上限、启停和分配方式${key('保存后生效')}。撤销恢复已保存版本，配置历史可查看变更前后值。已完成的判恶和分配保留。</p><p>有效履约订单范围、分配余数轮转与定时任务补跑口径待确认。</p>`);
   }else{
     title='待处理预览 · PRD';
-    content=psec('统计与核验结果',`<p>三张卡片分别显示整池核验量、可处理量和已分配量。列表区分可处理、暂缓和已分配，并展示每户的核验笔数、目标笔数和核验原因。</p><p>有有效销售延期申请时，逐笔显示延期标识、订单编号及申请天数。「查看订单」可查每笔的原逾期天数和核验结果。</p>`)
-      +psec('筛选与导出',`<p>客户名称、客户ID、订单编号分开筛选。逾期天数支持单边和双边范围，包含端点。订单编号和天数同时填写时，须由同一笔关联订单命中。</p><p>筛选仅影响展示和导出。导出当前筛选与状态命中的跨页结果，每户一行。</p>`)
-      +psec('分配操作',`<p>「批量分配」只处理已勾选的可处理客户，可按权重、平均、数量或指定人员分配。「按生效规则立即执行」覆盖全量可处理客户，使用已保存配置。</p><p>确认前展示人员及客户分配结果，提交时再次校验资格。</p>`);
+    content=psec('统计与核验结果',`<p>三张卡片分别显示整池核验量、可处理量和已分配量。列表区分<strong>可处理、暂缓和已分配</strong>，并展示每户的核验笔数、目标笔数和核验原因。</p><p>有有效销售延期申请时，逐笔显示<strong>延期标识、订单编号及申请天数</strong>。「查看订单」可查每笔的原逾期天数和核验结果。</p>`)
+      +psec('筛选与导出',`<p>客户名称、客户ID、订单编号分开筛选。逾期天数支持单边和双边范围，包含端点。订单编号和天数同时填写时，${key('须由同一笔关联订单命中')}。</p><p>筛选仅影响展示和导出。导出当前筛选与状态命中的跨页结果，每户一行。</p>`)
+      +psec('分配操作',`<p><strong>「批量分配」只处理已勾选的可处理客户</strong>，可按权重、平均、数量或指定人员分配。<strong>「按生效规则立即执行」</strong>${key('覆盖全量可处理客户')}，使用已保存配置。</p><p>确认前展示人员及客户分配结果，提交时再次校验资格。</p>`);
   }
   if($('prdTitle').textContent!==title) $('prdPanel').scrollTop=0;
   $('prdTitle').textContent=title;

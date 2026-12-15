@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-15T17:08:05+08:00",
+  "updatedAt": "2026-12-15T17:31:21+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -95,7 +95,7 @@
       "name": "风控基座 · 催收自动分配",
       "summary": "运营配置逾期判定和催收分配规则，CRM 销售可同步关联订单的延期申请。需求概览集中在商城逾期订单列表，其他页面提供各自的 PRD。",
       "path": "previews/collection-auto-allocation/",
-      "updatedAt": "2026-12-15T17:08:05+08:00",
+      "updatedAt": "2026-12-15T17:31:21+08:00",
       "createdAt": "2026-12-10T10:57:03+08:00"
     }
   ]
