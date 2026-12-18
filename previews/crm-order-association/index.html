@@ -2991,8 +2991,6 @@ function evaluateAdjustment(source, successor, month) {
   const successorChannel = promotionChannel(successor);
   const sourceReferrer = referrerLabel(source);
   const successorReferrer = referrerLabel(successor);
-  const commissionSettled = source.adjustment?.commissionSettled;
-  const sourceBills = source.detail?.bills;
   const samePeriod = inPeriod(source.created) && isCompletedOrder(source) && inPeriod(completedAt);
   const rules = [];
   const evaluate = (name, pass, reason) => rules.push({name, state:pass===null?'待补充':pass?'通过':'未通过', reason});
@@ -3006,11 +3004,6 @@ function evaluateAdjustment(source, successor, month) {
   evaluate('原单在本期完结',
     isCompletedOrder(source) ? (completedAt ? inPeriod(completedAt) : null) : false,
     completedAt ? '完结时间 '+completedAt : isCompletedOrder(source) ? '缺少完结时间' : '当前状态 '+source.status);
-  evaluate('原单存在已结算提成', commissionSettled ?? null,
-    commissionSettled==null ? '缺少提成结算记录' : commissionSettled ? '存在已结算提成' : '暂无已结算提成');
-  const pendingBills = sourceBills?.filter(bill => bill.status==='等待支付' || bill.status==='待支付');
-  evaluate('原单存在等待支付的账单', pendingBills ? pendingBills.length>0 : null,
-    pendingBills?.length ? '待支付账单 '+pendingBills.map(bill=>bill.id).join('、') : sourceBills ? '暂无等待支付的账单' : '缺少账单状态记录');
   evaluate('原单不属于本期下单且本期完结', !samePeriod,
     samePeriod ? '命中免调单规则' : '下单时间 '+source.created+' / 完结时间 '+(completedAt || '—'));
   evaluate('新单本期付首期', payment?.at ? payment.success===true && inPeriod(payment.at) : null,
@@ -3082,8 +3075,6 @@ function adjustmentPrd(){
     ['原单和新单均为线下推广','分别读取两笔订单的推广渠道，两笔均为「线下推广」才通过。'],
     ['原单和新单是同一推荐人','比较两笔订单的推荐人 ID。同名时仍以 ID 为准，缺少任一 ID 时为待补充。'],
     ['原单在本期完结','原单状态须为「已完结」「交易完成」或「已完成」，且完结时间落在所选结算月。'],
-    ['原单存在已结算提成','读取原单的销售提成结算记录，须存在已结算提成。订单结算状态属于另一项记录。'],
-    ['原单存在等待支付的账单','检查原单名下的账单明细，至少有一张状态为「等待支付」或「待支付」。'],
     ['原单不属于本期下单且本期完结','原单创建时间和完结时间都落在所选结算月时，直接判定为「无需调单」。'],
     ['新单本期付首期','读取新单的首期支付记录，须支付成功且支付时间落在所选结算月。'],
     ['新单已发货并未完结','发货时间须不晚于所选结算月末，校验时新单仍未完结且未取消。没有发货记录时该项不通过。']
@@ -3155,7 +3146,7 @@ function openFinanceDetail(id,manual){
 
 function openManualAdjustment(month,selection={originalId:'',orderIds:[]}){
   modal={type:'finance-manual',month,selection};
-  const rules=['原订单与新订单均为线下推广，且推荐人一致。','原订单须在本期完结，存在已结算提成及待支付账单。本期下单且本期完结无需调单。','新订单须在本期付首期，已发货且未完结。'];
+  const rules=['原订单与新订单均为线下推广，且推荐人一致。','原订单须在本期完结。本期下单且本期完结无需调单。','新订单须在本期付首期，已发货且未完结。'];
   showModal('新增调整订单',`<div class="finance-manual-form">
     <label class="field"><span><b class="prd-key">*</b> 归属人</span><input value="销售甲" readonly></label>
     <div class="field"><span>原订单号</span>${btn(esc(selection.originalId||'请选择订单'),'finance-manual-pick','data-target="source"','finance-pick-field')}</div>
