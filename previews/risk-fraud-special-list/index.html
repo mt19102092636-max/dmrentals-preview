@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>风控报告 · 团伙欺诈排查与特殊名单验证</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#303133;font:14px/1.5 "Helvetica Neue",Helvetica,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;-webkit-font-smoothing:antialiased}button,select{font:inherit;color:inherit;cursor:pointer}button{background:none;border:0}button:hover{color:#277ac6}button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #409eff;outline-offset:2px}button:disabled{cursor:default}h1,h2,h3,p{margin:0}b,strong{font-weight:600}[hidden]{display:none!important}
+.tools{border-bottom:1px solid #e6eaf1;background:#fff;position:sticky;top:0;z-index:12}
+.tools>div,.preview{width:min(1120px,calc(100% - 40px));margin:auto}
+.tools>div,.flex{display:flex;align-items:center;gap:10px}.tools>div{min-height:60px;flex-wrap:wrap;padding:10px 0;font-size:13px;gap:12px}
+.tools h1{font-size:15px;font-weight:600;display:flex;align-items:center;gap:9px}.tools svg{color:#408ce2}.grow{flex:1}.seg{background:#f1f4f8;padding:3px;display:flex;border-radius:6px}.seg button{padding:4px 13px;color:#606b7b}.seg [aria-pressed=true]{background:#fff;color:#246fc9;font-weight:600;border-radius:4px;box-shadow:0 1px 3px #163c6c22}.tools select,.tools .outline{font-size:13px;border:1px solid #dce2eb;border-radius:5px;height:33px;background:white;padding:0 10px}.tools .outline:hover,.tools select:hover{border-color:#87bcf7}.tools .link{color:#287bcc;padding:4px 0 4px 5px}.tools label{color:#778393;display:flex;align-items:center;gap:7px}.tools select{color:#394354}
+.preview{margin:18px auto 32px}.details{border:1px dashed #d9ecff;background:linear-gradient(#f7faff,white 20px);border-radius:10px;padding:14px}
+.card{position:relative;padding:14px 16px 14px 22px;border:1px solid #ebeef5;border-radius:10px;background:white;box-shadow:0 1px 4px #00000008;--accent:#409eff;min-width:0}.card+.card{margin-top:12px}
+.card.danger{background:#fff8f8;border-color:#ffc9c9;--accent:#ff212d}.card:before{content:"";position:absolute;width:3px;left:0;top:14px;bottom:14px;border-radius:0 2px 2px 0;background:linear-gradient(#409eff,#79bbff)}
+.danger:before{background:linear-gradient(#ff7875,#ff212d)}
+h2{position:relative;font-size:15px;padding-left:14px;line-height:17.25px;font-weight:700;margin:0 0 12px}.danger h2{color:#cf1322}h2:before{content:"";width:6px;height:6px;left:0;top:calc(50% - 3px);border-radius:50%;position:absolute;background:var(--accent);box-shadow:0 0 0 3px #ecf5ff}.danger h2:before{box-shadow:0 0 0 3px #ffdedf}
+.kv{display:grid;gap:8px 20px;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 0 6px;align-items:center}.gang .kv{grid-template-columns:repeat(4,minmax(0,200px))}.kv>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px;font-weight:600;line-height:22px}
+.label{font-size:13px;background:#f4f4f5;color:#606266;border-radius:4px;padding:0 8px;font-weight:400}
+.red{color:#e0202c;font-weight:500}.kv .red{font-weight:600}.grey{color:#909399}.soft{color:#606266}.green{color:#539932}.grouptitle{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin:14px 0 9px}
+h3{font-size:13px;line-height:16px;font-weight:500;color:#606266;padding-left:12px;position:relative}h3:before{content:"";position:absolute;width:4px;height:4px;top:6px;left:0;background:#909399;border-radius:50%}.note{color:#7c828c;font-size:12px}.card h2+.grouptitle{margin-top:0}
+.tablebox{background:#fff;border:1px solid #e6ecf5;border-radius:8px;overflow:auto;box-shadow:0 1px 4px #00000005}
+table{width:100%;border-spacing:0;table-layout:fixed;text-align:left;font-size:14px;color:#606266;line-height:1.6;font-variant-numeric:tabular-nums}th,td{padding:9px 12px;font-weight:400;overflow-wrap:anywhere}tr>*+*,.subhead th:first-child,.indent>td:first-child{border-left:1px solid #f0f2f5}thead th{background:linear-gradient(#ecf4ff,#f6faff);color:#303133;font-weight:600;font-size:13px;border-bottom:1px solid #d9e8fa;padding:10px 12px}tr+tr>*{border-top:1px solid #f0f2f5}thead .subhead th{border-top:0;background:#f5f9ff}thead:has(.subhead) th{padding:7px 12px}
+tbody tr:nth-child(odd){background:#f9fafc}tbody tr:hover{background:#ecf5ff}tbody th[rowspan]{background:#f8fafd;color:#464d57;font-weight:500;vertical-align:middle}th[colspan]{text-align:center}.riskTable,.statTable{text-align:center}.riskTable td,.statTable td,.riskTable tbody th,.statTable tbody th{padding:7px 8px}.riskTable{min-width:700px}.statTable{min-width:630px}.legacy{min-width:890px}.legacy td,.court td{padding:10px 12px}.legacy.court{min-width:760px}.court{min-width:400px}.empty{border:1px solid #ebeef5;border-radius:8px;padding:25px 12px;background:linear-gradient(#f8fafc,white);text-align:center;color:#818892}.empty.error{color:#ae6512}.sep{color:#b6bac2;margin:0 4px}.subtext{font-size:12px;line-height:19px;color:#858a95;font-weight:400}
+dialog{border:0;border-radius:12px;padding:0;width:min(760px,95vw);color:#303133;max-height:86vh;box-shadow:0 8px 46px #0002}dialog::backdrop{background:#13203066}dialog header{display:flex;align-items:center;justify-content:space-between;background:white;position:sticky;top:0;padding:14px 23px;border-bottom:1px solid #ebeef5;font-size:16px;z-index:2}dialog header button{font-size:23px;color:#67768a}dialog article{padding:0 24px 24px;line-height:1.8}dialog h4{margin:18px 0 5px;font-size:15px}dialog p{color:#515b67}dialog table{font-size:13px}dialog .tablebox{margin:10px 0}code{font:12px/1.5 Menlo,monospace;color:#34516e;overflow-wrap:anywhere}dialog li{margin:5px 0}dialog ul{padding-left:19px;margin:6px 0}
+.context{max-width:1200px;margin:12px auto 20px;border:1px solid #e6ebf5;background:white;padding:20px}.context .result{padding:16px 18px 18px;border:1px solid #ebeef5;border-radius:10px;box-shadow:0 2px 8px #0000000a,0 1px 2px #00000005}.tabs{border-bottom:2px solid #e4e7ed;display:flex;gap:40px;height:40px;align-items:center}.tabs b{height:40px;line-height:40px;border-bottom:2px solid #5ac56c;color:#5ac56c;font-weight:500}.warn{background:linear-gradient(120deg,#fdf5ea,#fcf0dc);padding:12px 18px;color:#996831;border:1px solid #f1d7b5;margin-top:26px;font-size:12px;line-height:21px;border-radius:10px;display:flex;gap:10px}.reporthead{font-size:17px;margin:16px 0 12px}.reporthead span{color:#4cad54;border:1px solid #55b963;background:#f0f9eb;border-radius:3px;font-size:12px;padding:6px 15px}.reporthead span:nth-last-child(2){background:#55bf64;color:white}.reporthead span:last-child{background:#fdf6ec;color:#e6a23c;border-color:#f5dab1}.privacy{font-size:13px;background:#fdf6e6;color:#aa7838;padding:9px 16px}.rank{padding:14px 18px;display:flex;align-items:center;background:#fef0f0;border:1px solid #fbc4c4;margin:14px 0 16px;color:#f56c6c;font-size:16px;font-weight:700;border-radius:12px;position:relative}.rank span{font-size:22px;background:#fde2e2;border-radius:10px;width:40px;text-align:center;line-height:40px;margin-right:16px}.stamp{position:absolute;right:6%;top:10px;border:4px solid #f33b46;color:#f33b46;width:150px;height:150px;border-radius:50%;transform:rotate(12deg);text-align:center;font-size:16px;display:grid;place-items:center;line-height:1.2;opacity:.92}.stamp b{font-size:43px;white-space:nowrap;background:white;border:4px solid;border-radius:8px;padding:3px 17px;position:relative;left:-27px;width:196px}.stamp i{font-style:normal;width:142px;text-align:center;letter-spacing:6px}
+.box{border:1px solid #dcdfe6;border-radius:9px;margin-top:16px;overflow:hidden}.cap{padding:10px 14px;border-bottom:1px solid #eee;font-weight:600}.cap:before,.ld:before{content:"";display:inline-block;vertical-align:-2px;height:14px;border-radius:3px;width:3px;background:#67c23a;margin-right:10px}.base{display:grid;grid-template-columns:repeat(4,1fr)}.base div{padding:10px 18px;border-right:1px solid #eee;font-size:12px;color:#909399}.base div:nth-child(n+5){border-top:1px solid #eee}.base strong{display:block;color:#303133;font-size:14px;margin-top:4px;font-weight:500}
+.scoring{overflow:auto}.scoring table{min-width:770px;font-size:12px}.scoring thead th{background:#f6f9f4;font-size:12px;font-weight:400;color:#606266}.scoring td{vertical-align:top;padding:14px 12px;height:115px;border-bottom:1px solid #e0e3e6;background:white}.scoring td:first-child,.scoring td:last-child{background:#f9fbfc;color:#303133}.scoring td:first-child{padding:24px 20px}.scoring td:last-child,.scoring th:last-child{text-align:right}.scoring small{display:block;font-size:12px;color:#909399;margin-top:10px}.right{text-align:right}.total{font-size:12px;padding:14px 16px}.total b{font-size:14px}.ld{font-size:14px;font-weight:bold;margin-bottom:12px}.ld:before{background:#409eff;height:16px;width:4px;margin-right:8px}.num,#toggle{background:#ecf5ff;border-radius:18px;color:#409eff;font-weight:500;font-size:12px;padding:3px 8px}.conclusion{border:1px solid #ebeef5;border-radius:8px;overflow:hidden}.conclusion>div{display:grid;align-items:center;grid-template-columns:42% 1fr;min-height:50px;padding:12px}.conclusion>div+div{border-top:1px solid #f0f2f5;background:#f9fafc}.conclusion span:before{content:"ⓘ";color:#b7b8bd;margin-right:5px}.tag{font-size:13px;line-height:24px;justify-self:start;border:1px solid #ffa39e;background:#fff1f0;color:#cf1322;border-radius:3px;font-weight:400;padding:0 9px}.tag.ok{border-color:#c2e7b0;color:#529635;background:#f0f9eb}#toggle{margin:10px 0 12px;font-size:13px;padding:3px 12px}#toggle b{font-size:12px;padding:1px 4px;background:#fff;border-radius:12px}.original{scroll-margin-top:76px}.jump{scroll-margin-top:74px}
+@media(max-width:940px){.context{padding:10px}.context .result{padding:12px}.gang .kv{grid-template-columns:repeat(2,1fr)}.tools>div{gap:7px}.tools h1{font-size:14px}.reporthead{flex-wrap:wrap}.stamp{display:none}.details{padding:10px}.card{padding:14px 12px 14px 18px}.tools>div,.preview{width:calc(100% - 20px)}.tools label{font-size:0;gap:0}}
+@media(max-width:680px){.tools h1{width:100%}.tools{position:static}.tools .grow{display:none}.tools>div{gap:6px}.tools .seg button,.tools .outline,.tools select{padding:4px 7px;font-size:12px}.tools .link{margin-left:auto}.card{padding:12px}.gang .kv{gap:6px}.kv>div{gap:4px}.label{padding:0 5px}.preview{margin:10px auto}.details{padding:5px}.card+.card{margin-top:8px}.context,.context .result{padding:5px}.base{grid-template-columns:1fr 1fr}.conclusion>div{grid-template-columns:65% 1fr}.tools label{margin-left:auto}.jump,.original{scroll-margin-top:8px}.tablebox table{font-size:13px}.tablebox th,.tablebox td{padding:8px}.reporthead span{display:none}.tabs{gap:20px}}
+@media print{.tools,dialog{display:none!important}body{background:white}.preview,.context{width:100%;margin:0;padding:0;border:0}.details{padding:0;border:0}.tablebox{break-inside:avoid;overflow:visible}table{min-width:0!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.grouptitle,h2{break-after:avoid}@page{size:A4;margin:10mm}}
+</style>
+</head>
+<body>
+<nav class="tools" aria-label="原型预览工具"><div>
+<h1><svg width="19" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 2h9l5 5v11H3zM12 2v5h5M6 14l3-3 2 2 3-3"/></svg>风控报告 · 产品详情</h1>
+<div class="grow"></div>
+<div class="seg"><button id="new" aria-pressed="true">新版</button><button id="old" aria-pressed="false">原版</button></div>
+<label id="selector">名单示例<select id="scene" aria-label="示例数据"><option value="mixed">部分命中</option><option value="doc">开发文档样例</option><option value="clear">查询成功，未命中</option><option value="none">未匹配</option><option value="lack">信息不足</option><option value="error">系统异常</option></select></label>
+<span class="soft" id="reportHint" hidden>报告示例 · 特殊名单未匹配</span><button class="outline" id="context">在报告中查看</button><button class="link" id="info">字段说明</button>
+</div></nav>
+<main id="focus" class="preview"></main>
+<main id="full" class="context" hidden>
+<div class="tabs"><b>运营后台</b>商家后台<span>CRM后台</span></div>
+<div class="warn"><span>ⓘ</span><div><b>免责声明</b><p>本风控报告基于用户提交的信息及平台可获取的数据分析生成，旨在为商家决策提供参考信息。报告内容不代表平台对用户信用、履约能力的任何形式的保证、承诺。商家应结合自身经营策略、风险偏好及实际情况独立判断并做出最终决策。租赁交易的具体风险由商家与用户自行承担。</p></div></div>
+<div class="flex reporthead"><strong>风控报告</strong><div class="grow"></div><span>获取完整风控报告</span><span>获取对应策略风控报告</span><span>风控列表管理</span><span>AI 风控分析</span></div>
+<div class="privacy">ⓘ　风控报告涉及用户的个人隐私信息，不能向任何第三方透露（包含租户），否则会构成侵权及侵害个人信息，严重者将承担法律责任。</div>
+<div class="rank"><span>!</span>综合风险等级：高风险<div class="stamp" aria-hidden="true"><i>★ ★ ★</i><b>高风险</b><i>★ ★ ★</i></div></div>
+<div class="box"><div class="cap">基础信息</div><div class="base"><div>姓名<strong>—</strong></div><div>年龄<strong>—</strong></div><div>手机号<strong>—</strong></div><div>手机归属地<strong>—</strong></div><div>身份证号<strong>—</strong></div><div>运营商<strong>—</strong></div><div>户籍<strong>—</strong></div><div>定位信息<strong>—</strong></div></div></div>
+<div class="box scoring"><div class="cap flex">风控评分 <span style="font-weight:400">示例评分方案</span><div class="grow"></div><span class="soft" style="font-size:12px;font-weight:400">综合总分 <b style="font-size:21px;line-height:1;color:#59bc56">0</b> 分</span></div>
+<table><colgroup><col style="width:18%"><col style="width:14%"><col style="width:22%"><col style="width:12%"><col style="width:10%"><col><col></colgroup><thead><tr><th>产品名称</th><th>评分规则名称</th><th>判断条件</th><th>订单情况</th><th>是否命中</th><th class="right">计入分</th><th>产品总分</th></tr></thead>
+<tbody><tr><td>特殊名单验证 | 百融<small>计分方式</small>求和</td><td colspan="5"></td><td><b>0 分</b></td></tr><tr><td>用户名下在租设备 | 内部<small>计分方式</small>求和</td><td style="background:#f6f9f4">在租情况示例</td><td><b>在租笔数</b> 等于 3<div style="margin:6px 0;padding:4px 0;border-block:1px solid #eee;color:#67c23a">且</div><b>在租设备总价值</b> 大于 5000</td><td>1<br><br><br><br>1200</td><td class="grey">未命中</td><td class="right"><b>0 分</b><div class="grey">未命中</div></td><td><b>0 分</b></td></tr></tbody></table><div class="right total">产品得分　<b>0</b>　 复合附加分　<b>0</b>　 综合总分　<b class="green">0</b> 分</div></div>
+<div class="tabs original" style="margin:6px 0 20px"><b>产品风控结论</b></div>
+<section class="result"><div class="ld">ld&nbsp; <span class="num">2</span></div>
+<div class="conclusion"><div><span>团伙欺诈风险</span><b class="tag">高风险</b></div><div><span>银行、非银行风险</span><b class="tag ok">未命中</b></div></div>
+<button id="toggle" aria-expanded="true" aria-controls="products">⌃&nbsp; 收起详情 <b>2</b></button>
+<div id="slot"></div></section></main>
+<section id="products" class="details jump" aria-label="产品详情"></section>
+<dialog id="guide" aria-label="字段说明"><header><strong>字段说明</strong><button aria-label="关闭" onclick="this.closest('dialog').close()">×</button></header><article>
+<h4>预览范围</h4>
+<p>仅调整「特殊名单验证」详情。团伙欺诈排查沿用原版的风险等级和团伙规模。示例数据和版本切换仅用于名单评审，报告视图使用模拟数据，仅演示展示效果，未接入真实查询和评分服务。</p>
+<h4>特殊名单验证</h4>
+<p>以下字段均位于 <code>SpecialList_c</code>。身份证与手机号分别读取 <code>id</code>、<code>cell</code>，按近 6、12、36 个月展示，三个周期分别取值。各周期有重叠，不能累加。</p>
+<div class="tablebox"><table><colgroup><col style="width:34%"><col></colgroup><thead><tr><th>展示项</th><th>对应字段</th></tr></thead><tbody>
+<tr><td>银行、非银行风险</td><td><code>m{6,12,36}_{bank,nbank}_{risk,overdue,bad}</code><br>依次为中高风险、中风险、高风险。中高风险直接取值，不由其余两列推算。</td></tr>
+<tr><td>金融机构风险统计</td><td><code>m{6,12,36}_{all_risk,abnormal}_{cnt,orgnum}</code><br>分别为综合风险、异常行为的命中次数和机构数。</td></tr>
+<tr><td>法院被执行人、法院失信人</td><td>仅按身份证查询<br><code>id.m{6,12,36}_{court_executed,court_bad}</code></td></tr>
+</tbody></table></div>
+<h4>「中高风险」取值说明</h4>
+<p>百融 SpecialList_c V3.0.1 将「中高风险」作为独立的命中标识。以近 6 个月为例，身份证查询读取 <code>SpecialList_c.id.m6_bank_risk</code>，手机号查询读取 <code>SpecialList_c.cell.m6_bank_risk</code>。非银行对应 <code>m6_nbank_risk</code>。近 12、36 个月分别用 <code>m12_</code>、<code>m36_</code> 前缀。</p>
+<div class="tablebox"><table><thead><tr><th>银行风险指标</th><th>旧版 V2.1</th><th>新版 V3.0.1（近6个月）</th></tr></thead><tbody>
+<tr><td>一般风险</td><td><code>bank_overdue</code></td><td>无对应字段</td></tr>
+<tr><td>中高风险</td><td>无对应字段</td><td><code>m6_bank_risk</code></td></tr>
+<tr><td>中风险</td><td><code>bank_bad</code></td><td><code>m6_bank_overdue</code></td></tr>
+<tr><td>高风险</td><td><code>bank_lost</code></td><td><code>m6_bank_bad</code></td></tr>
+</tbody></table></div>
+<h4>返回状态与历史报告</h4>
+<ul><li>产品输出标识与风险命中分开判断。<code>Flag.specialList_c</code> 为 1 表示成功，0 表示未匹配，98 表示信息不足，99 表示系统异常。</li><li>特殊名单成功返回时，命中标识 1 显示“命中”，空值显示“未命中”。整段数据缺失显示“—”。统计值为 0 保留 0，空值显示“—”。</li><li>旧版名单的风险次数、距今年数和非银子类没有新版等价字段。新报告不补零，历史快照保留原有展示。</li></ul>
+</article></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const periods=[6,12,36], channels={id:'身份证',cell:'手机号'};
+const fields=['bank_risk','bank_overdue','bank_bad','nbank_risk','nbank_overdue','nbank_bad','all_risk_cnt','all_risk_orgnum','abnormal_cnt','abnormal_orgnum'];
+const escapeHTML=x=>String(x??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const red=x=>'<span class="red">'+escapeHTML(x)+'</span>';
+const val=x=>x===null||x===undefined||x===''?'<span class="grey">—</span>':escapeHTML(x);
+const badge=(source,key)=>source==null?'—':String(source[key])==='1'?red('命中'):(source[key]==null||source[key]===''?'未命中':'—');
+const card=(title,body,danger=false,extra='')=>'<article class="card '+(danger?'danger ':'')+extra+'"><h2>'+title+'</h2>'+body+'</article>';
+const kv=items=>'<div class="kv">'+items.map(([k,v])=>'<div><span class="label">'+k+'</span><span>'+v+'</span></div>').join('')+'</div>';
+const heading=(title,note='')=>'<div class="grouptitle"><h3>'+title+'</h3>'+(note?'<span class="note">'+note+'</span>':'')+'</div>';
+const cells=(items,t='td')=>items.map(v=>'<'+t+'>'+v+'</'+t+'>').join('');
+const grid=(name,cls,heads,rows)=>'<div class="tablebox"><table aria-label="'+name+'" class="'+cls+'"><thead><tr>'+heads+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+const row=items=>'<tr>'+cells(items)+'</tr>';
+const gangTitle='团伙欺诈排查（通用版）',specialTitle='特殊名单验证';
+const empty=(s,product)=>'<div class="empty '+(['98','99'].includes(String(s))?'error':'')+'">'+({'0':'查询成功，未查询到'+product+'相关信息','98':'输入信息不足，无法完成查询','99':'系统异常，暂时无法获取查询结果'}[s]||'暂无返回数据')+'</div>';
+function gang(){
+ return card(gangTitle,kv([['风险等级','6'],['团伙规模','1-50人']]),true,'gang');
+}
+function periodGrid(data,stats){
+ const title=stats?'金融机构风险统计':'银行、非银行风险详情';
+ const headers=stats?['命中次数（次）','机构数（家）','命中次数（次）','机构数（家）']:['中高风险','中风险','高风险','中高风险','中风险','高风险'];
+ const n=stats?2:3;
+ const heads='<th rowspan="2" style="width:14%">统计周期</th><th rowspan="2" style="width:14%">查询方式</th><th colspan="'+n+'">'+(stats?'综合风险':'银行')+'</th><th colspan="'+n+'">'+(stats?'异常行为':'非银行')+'</th></tr><tr class="subhead">'+cells(headers,'th');
+ const rows=periods.map(p=>Object.entries(channels).map(([key,label],i)=>{
+   const d=data[key], values=fields.slice(stats?6:0,stats?10:6).map(f=>{
+     const path='m'+p+'_'+f;
+     return stats?val(d?.[path]):badge(d,path);
+   });
+   return (i?'<tr class="indent">':'<tr><th scope="rowgroup" rowspan="2">近'+p+'个月</th>')+cells([label,...values])+'</tr>';
+ }).join('')).join('');
+ return heading(title)+grid(title,stats?'statTable':'riskTable',heads,rows);
+}
+function special(response){
+ const status=response.Flag?.specialList_c, data=response.SpecialList_c;
+ if(String(status)!=='1'||!data)return card(specialTitle,empty(status,specialTitle));
+ const {id,cell,is}=data;
+ if(!id&&!cell&&!is)return card(specialTitle,empty(undefined,specialTitle));
+ const hit=[id?.flag,cell?.flag,is?.mid_risk,is?.high_risk].some(v=>String(v)==='1');
+ const court='法院失信 / 被执行人';
+ const courtHtml=heading(court,'仅按身份证查询')+grid(court,'court',cells(['名单类型',...periods.map(n=>'近'+n+'个月')],'th'),[['法院被执行人','executed'],['法院失信人','bad']].map(([label,suffix])=>row([label,...periods.map(p=>badge(id,'m'+p+'_court_'+suffix))])).join(''));
+ return card(specialTitle,periodGrid(data,false)+periodGrid(data,true)+courtHtml,hit);
+}
+function legacy(full){
+ const a='命中银行、非银行风险详情',b='命中法院失信/执行人',one=red(1)+' / '+red(1);
+ const financial=full?empty(0,specialTitle):grid(a,'legacy',cells(['','一般风险命中(次数)','一般风险距今(年)','中风险命中(次数)','中风险距今(年)','高风险命中(次数)','高风险距今(年)'],'th'),['非银(含全部非银类型)','非银-其他'].map(x=>row([x,'0 / 0','0 / 0',one,one,'0 / 0','0 / 0'])).join(''));
+ return card(specialTitle,heading(a)+financial+heading(b)+grid(b,'legacy court',cells(['','通过id查询法院失信人','通过id查询法院失信人命中次数','通过id查询法院失信人距今时间(年)'],'th'),['法院被执行人','法院失信人'].map(x=>row([x,'- / -','0 / 0','0 / 0'])).join('')),!full);
+}
+// 仅切换特殊名单验证样例。示例不发起任何外部请求。
+function example(mode){
+ const fail={none:'0',lack:'98',error:'99'}[mode];
+ if(fail)return {Flag:{specialList_c:fail}};
+ if(mode==='clear'){
+   const blank=()=>Object.fromEntries(periods.flatMap(m=>fields.slice(6).map(f=>['m'+m+'_'+f,'0'])));
+   return {Flag:{specialList_c:'1'},SpecialList_c:{id:blank(),cell:blank(),is:{}}};
+ }
+ const doc=mode==='doc';
+ const data={id:{flag:'1'},cell:{flag:'1'},is:{mid_risk:'1',high_risk:doc?'1':''}};
+ for(const m of periods){
+   for(const ch of Object.keys(channels)){
+     const isID=ch==='id',long=m===36;
+     const numbers=isID?(long?[5,3,2,2]:m===12?[3,2,1,1]:[1,1,0,0]):(long?[2,2,1,1]:m===12?[1,1,0,0]:[0,0,0,0]);
+     const bank=isID&&long,nbank=isID||m>=12;
+     const values=[bank,bank,false,nbank,nbank,false,...numbers];
+     fields.forEach((f,i)=>data[ch]['m'+m+'_'+f]=doc?'1':i<6?(values[i]?'1':''):String(values[i]));
+     data[ch].m36_rej_high_risk=doc?'1':'';
+   }
+   data.id['m'+m+'_court_executed']=doc||m===36?'1':'';
+   data.id['m'+m+'_court_bad']=doc?'1':'';
+ }
+ return {Flag:{specialList_c:mode==='report'?'0':'1'},
+ SpecialList_c:mode==='report'?undefined:data};
+}
+let old=false,full=false;
+function expand(open){
+ $('products').hidden=!open;$('toggle').setAttribute('aria-expanded',String(open));$('toggle').innerHTML=(open?'⌃&nbsp; 收起详情':'⌄&nbsp; 展开详情')+' <b>2</b>';
+}
+function display(){
+ $('new').setAttribute('aria-pressed',String(!old));$('old').setAttribute('aria-pressed',String(old));
+ $('reportHint').hidden=!full;$('selector').hidden=old||full;$('context').textContent=full?'仅看两张详情':'在报告中查看';
+ $('full').hidden=!full;$('focus').hidden=full;
+ const sample=example(full?'report':$('scene').value);
+ $(full?'slot':'focus').append($('products'));
+ $('products').innerHTML=gang()+(old?legacy(full):special(sample));
+ expand(true);
+ if(full)document.querySelector('.original').scrollIntoView({block:'start'});else window.scrollTo(0,0);
+}
+$('old').onclick=()=>{old=true;display()};$('new').onclick=()=>{old=false;display()};
+$('scene').onchange=display;$('context').onclick=()=>{full=!full;display()};
+$('toggle').onclick=()=>{expand($('products').hidden);document.querySelector('.original').scrollIntoView({block:'start'})};
+$('info').onclick=()=>$('guide').showModal();
+$('guide').onclick=e=>{if(e.target===$('guide')&&(e.clientX<$('guide').getBoundingClientRect().left||e.clientX>$('guide').getBoundingClientRect().right))$('guide').close()};
+display();
+</script></body></html>
