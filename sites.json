@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-23T11:13:56+08:00",
+  "updatedAt": "2026-12-23T11:22:17+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -101,9 +101,9 @@
     {
       "slug": "risk-fraud-special-list",
       "name": "风控报告 · 团伙欺诈排查与特殊名单验证",
-      "summary": "保留团伙风险等级和规模，对比特殊名单新旧版，按近 6、12、36 个月查看银行、非银行及法院风险明细。",
+      "summary": "对比特殊名单新旧版，按近 6、12、36 个月查看风险明细，点击结果核对接口字段、返回值和含义。",
       "path": "previews/risk-fraud-special-list/",
-      "updatedAt": "2026-12-23T11:13:56+08:00",
+      "updatedAt": "2026-12-23T11:22:17+08:00",
       "createdAt": "2026-12-23T11:13:56+08:00"
     }
   ]

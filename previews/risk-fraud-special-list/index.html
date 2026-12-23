@@ -29,6 +29,11 @@ dialog{border:0;border-radius:12px;padding:0;width:min(760px,95vw);color:#303133
 @media(max-width:940px){.context{padding:10px}.context .result{padding:12px}.gang .kv{grid-template-columns:repeat(2,1fr)}.tools>div{gap:7px}.tools h1{font-size:14px}.reporthead{flex-wrap:wrap}.stamp{display:none}.details{padding:10px}.card{padding:14px 12px 14px 18px}.tools>div,.preview{width:calc(100% - 20px)}.tools label{font-size:0;gap:0}}
 @media(max-width:680px){.tools h1{width:100%}.tools{position:static}.tools .grow{display:none}.tools>div{gap:6px}.tools .seg button,.tools .outline,.tools select{padding:4px 7px;font-size:12px}.tools .link{margin-left:auto}.card{padding:12px}.gang .kv{gap:6px}.kv>div{gap:4px}.label{padding:0 5px}.preview{margin:10px auto}.details{padding:5px}.card+.card{margin-top:8px}.context,.context .result{padding:5px}.base{grid-template-columns:1fr 1fr}.conclusion>div{grid-template-columns:65% 1fr}.tools label{margin-left:auto}.jump,.original{scroll-margin-top:8px}.tablebox table{font-size:13px}.tablebox th,.tablebox td{padding:8px}.reporthead span{display:none}.tabs{gap:20px}}
 @media print{.tools,dialog{display:none!important}body{background:white}.preview,.context{width:100%;margin:0;padding:0;border:0}.details{padding:0;border:0}.tablebox{break-inside:avoid;overflow:visible}table{min-width:0!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.grouptitle,h2{break-after:avoid}@page{size:A4;margin:10mm}}
+.fieldValue{display:inline-block;font:inherit;line-height:inherit;color:inherit;padding:0 4px;border-radius:4px;min-width:32px;cursor:pointer}
+.fieldValue:hover,.fieldValue:focus-visible,.fieldValue[aria-expanded=true]{background:#e1efff;color:#1a69b2;text-decoration:underline;text-underline-offset:3px}
+#fieldTip{position:fixed;z-index:20;width:min(326px,calc(100vw - 24px));border-radius:9px;background:white;border:1px solid #dce5f0;box-shadow:0 4px 24px #193e6429;padding:13px 15px;color:#4c5868;font-size:13px;line-height:1.65}
+#fieldTip strong{font-size:14px;color:#303133}#fieldTip code{display:block;background:#f2f6fb;border-radius:4px;padding:6px;margin:8px 0}#fieldTip button{float:right;font-size:18px;line-height:20px;color:#657589;padding:0 2px 0 8px}#fieldTip p{margin-top:4px}#fieldTip .note{display:block;margin-top:4px;color:#626e7b}
+@media print{#fieldTip,.fieldHint{display:none!important}}
 </style>
 </head>
 <body>
@@ -36,7 +41,7 @@ dialog{border:0;border-radius:12px;padding:0;width:min(760px,95vw);color:#303133
 <h1><svg width="19" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 2h9l5 5v11H3zM12 2v5h5M6 14l3-3 2 2 3-3"/></svg>风控报告 · 产品详情</h1>
 <div class="grow"></div>
 <div class="seg"><button id="new" aria-pressed="true">新版</button><button id="old" aria-pressed="false">原版</button></div>
-<label id="selector">名单示例<select id="scene" aria-label="示例数据"><option value="mixed">部分命中</option><option value="doc">开发文档样例</option><option value="clear">查询成功，未命中</option><option value="none">未匹配</option><option value="lack">信息不足</option><option value="error">系统异常</option></select></label>
+<label id="selector">名单示例<select id="scene" aria-label="示例数据"><option value="doc" selected>最新接口样例</option><option value="mixed">部分命中</option><option value="clear">查询成功，未命中</option><option value="none">未匹配</option><option value="lack">信息不足</option><option value="error">系统异常</option></select></label>
 <span class="soft" id="reportHint" hidden>报告示例 · 特殊名单未匹配</span><button class="outline" id="context">在报告中查看</button><button class="link" id="info">字段说明</button>
 </div></nav>
 <main id="focus" class="preview"></main>
@@ -56,10 +61,12 @@ dialog{border:0;border-radius:12px;padding:0;width:min(760px,95vw);color:#303133
 <button id="toggle" aria-expanded="true" aria-controls="products">⌃&nbsp; 收起详情 <b>2</b></button>
 <div id="slot"></div></section></main>
 <section id="products" class="details jump" aria-label="产品详情"></section>
+<aside hidden id="fieldTip" aria-label="字段取值" role="region"></aside>
 <dialog id="guide" aria-label="字段说明"><header><strong>字段说明</strong><button aria-label="关闭" onclick="this.closest('dialog').close()">×</button></header><article>
 <h4>预览范围</h4>
 <p>仅调整「特殊名单验证」详情。团伙欺诈排查沿用原版的风险等级和团伙规模。示例数据和版本切换仅用于名单评审，报告视图使用模拟数据，仅演示展示效果，未接入真实查询和评分服务。</p>
 <h4>特殊名单验证</h4>
+<p>默认展示最新接口样例。点击新版表格中的命中结果或数字，可核对对应字段、原始值和含义。银行与非银行风险、金融机构统计为预测结果，法院名单仅按身份证查询。</p>
 <p>以下字段均位于 <code>SpecialList_c</code>。身份证与手机号分别读取 <code>id</code>、<code>cell</code>，按近 6、12、36 个月展示，三个周期分别取值。各周期有重叠，不能累加。</p>
 <div class="tablebox"><table><colgroup><col style="width:34%"><col></colgroup><thead><tr><th>展示项</th><th>对应字段</th></tr></thead><tbody>
 <tr><td>银行、非银行风险</td><td><code>m{6,12,36}_{bank,nbank}_{risk,overdue,bad}</code><br>依次为中高风险、中风险、高风险。中高风险直接取值，不由其余两列推算。</td></tr>
@@ -73,6 +80,14 @@ dialog{border:0;border-radius:12px;padding:0;width:min(760px,95vw);color:#303133
 <tr><td>中高风险</td><td>无对应字段</td><td><code>m6_bank_risk</code></td></tr>
 <tr><td>中风险</td><td><code>bank_bad</code></td><td><code>m6_bank_overdue</code></td></tr>
 <tr><td>高风险</td><td><code>bank_lost</code></td><td><code>m6_bank_bad</code></td></tr>
+</tbody></table></div>
+<h4>仅供核对的返回字段</h4>
+<p>以下 6 项保留在接口中，不在报告中单独展示。标识值为 1 表示命中，空值表示未命中。</p>
+<div class="tablebox"><table><thead><tr><th>含义</th><th>字段</th></tr></thead><tbody>
+<tr><td>预测命中任一风险行为</td><td><code>id.flag</code>、<code>cell.flag</code></td></tr>
+<tr><td>近36个月预测命中拒绝高风险</td><td><code>id.m36_rej_high_risk</code><br><code>cell.m36_rej_high_risk</code></td></tr>
+<tr><td>近36个月是否需关注</td><td><code>is.mid_risk</code></td></tr>
+<tr><td>近36个月是否需特别关注</td><td><code>is.high_risk</code></td></tr>
 </tbody></table></div>
 <h4>返回状态与历史报告</h4>
 <ul><li>产品输出标识与风险命中分开判断。<code>Flag.specialList_c</code> 为 1 表示成功，0 表示未匹配，98 表示信息不足，99 表示系统异常。</li><li>特殊名单成功返回时，命中标识 1 显示“命中”，空值显示“未命中”。整段数据缺失显示“—”。统计值为 0 保留 0，空值显示“—”。</li><li>旧版名单的风险次数、距今年数和非银子类没有新版等价字段。新报告不补零，历史快照保留原有展示。</li></ul>
@@ -97,19 +112,41 @@ const empty=(s,product)=>'<div class="empty '+(['98','99'].includes(String(s))?'
 function gang(){
  return card(gangTitle,kv([['风险等级','6'],['团伙规模','1-50人']]),true,'gang');
 }
+const fieldReference={
+  "bank_risk": "预测近{period}个月内，命中银行中高风险行为",
+  "nbank_risk": "预测近{period}个月内，命中非银中高风险行为",
+  "bank_bad": "预测近{period}个月内，命中银行高风险",
+  "bank_overdue": "预测近{period}个月内，命中银行中风险",
+  "nbank_bad": "预测近{period}个月内，命中非银高风险",
+  "nbank_overdue": "预测近{period}个月内，命中非银中风险",
+  "all_risk_cnt": "预测近{period}个月内，命中金融机构综合风险的次数",
+  "abnormal_cnt": "预测近{period}个月内，命中金融机构异常行为的次数",
+  "all_risk_orgnum": "预测近{period}个月内，命中金融机构综合风险的机构数",
+  "abnormal_orgnum": "预测近{period}个月内，命中金融机构异常行为的机构数",
+  "court_bad": "近{period}个月内，命中法院失信人",
+  "court_executed": "近{period}个月内，命中法院被执行人"
+};
+function resultCell(data,channel,period,field){
+ const source=data[channel],key='m'+period+'_'+field;
+ const raw=source?.[key],number=/_(cnt|orgnum)$/.test(field);
+ const result=number?val(raw):badge(source,key);
+ const value=source==null?'未返回该查询方式':raw==null||raw===''?'空':String(raw);
+ const path='SpecialList_c.'+channel+'.'+key;
+ const desc=fieldReference[field].replace('{period}',period);
+ const label=channels[channel]+' · 近'+period+'个月';
+ const rule=number?'整数表示'+(field.endsWith('orgnum')?'机构数（家）':'命中次数（次）')+'，空值显示“—”':'1 表示命中，空值表示未命中';
+ return '<button type="button" class="fieldValue" aria-expanded="false" aria-controls="fieldTip" data-path="'+path+'" data-label="'+label+'" data-value="'+escapeHTML(value)+'" data-desc="'+escapeHTML(desc)+'" data-rule="'+rule+'">'+result+'</button>';
+}
 function periodGrid(data,stats){
  const title=stats?'金融机构风险统计':'银行、非银行风险详情';
  const headers=stats?['命中次数（次）','机构数（家）','命中次数（次）','机构数（家）']:['中高风险','中风险','高风险','中高风险','中风险','高风险'];
  const n=stats?2:3;
  const heads='<th rowspan="2" style="width:14%">统计周期</th><th rowspan="2" style="width:14%">查询方式</th><th colspan="'+n+'">'+(stats?'综合风险':'银行')+'</th><th colspan="'+n+'">'+(stats?'异常行为':'非银行')+'</th></tr><tr class="subhead">'+cells(headers,'th');
  const rows=periods.map(p=>Object.entries(channels).map(([key,label],i)=>{
-   const d=data[key], values=fields.slice(stats?6:0,stats?10:6).map(f=>{
-     const path='m'+p+'_'+f;
-     return stats?val(d?.[path]):badge(d,path);
-   });
+   const values=fields.slice(stats?6:0,stats?10:6).map(f=>resultCell(data,key,p,f));
    return (i?'<tr class="indent">':'<tr><th scope="rowgroup" rowspan="2">近'+p+'个月</th>')+cells([label,...values])+'</tr>';
  }).join('')).join('');
- return heading(title)+grid(title,stats?'statTable':'riskTable',heads,rows);
+ return heading(title,stats?'预测结果':'预测结果<span class="fieldHint"> · 点击结果查看字段</span>')+grid(title,stats?'statTable':'riskTable',heads,rows);
 }
 function special(response){
  const status=response.Flag?.specialList_c, data=response.SpecialList_c;
@@ -118,7 +155,7 @@ function special(response){
  if(!id&&!cell&&!is)return card(specialTitle,empty(undefined,specialTitle));
  const hit=[id?.flag,cell?.flag,is?.mid_risk,is?.high_risk].some(v=>String(v)==='1');
  const court='法院失信 / 被执行人';
- const courtHtml=heading(court,'仅按身份证查询')+grid(court,'court',cells(['名单类型',...periods.map(n=>'近'+n+'个月')],'th'),[['法院被执行人','executed'],['法院失信人','bad']].map(([label,suffix])=>row([label,...periods.map(p=>badge(id,'m'+p+'_court_'+suffix))])).join(''));
+ const courtHtml=heading(court,'仅按身份证查询')+grid(court,'court',cells(['名单类型',...periods.map(n=>'近'+n+'个月')],'th'),[['法院被执行人','executed'],['法院失信人','bad']].map(([label,suffix])=>row([label,...periods.map(p=>resultCell(data,'id',p,'court_'+suffix))])).join(''));
  return card(specialTitle,periodGrid(data,false)+periodGrid(data,true)+courtHtml,hit);
 }
 function legacy(full){
@@ -151,11 +188,41 @@ function example(mode){
  return {Flag:{specialList_c:mode==='report'?'0':'1'},
  SpecialList_c:mode==='report'?undefined:data};
 }
+let activeResult=null;
+function closeField(){
+ if(!activeResult)return;
+ activeResult.setAttribute('aria-expanded','false');
+ $('fieldTip').hidden=true;
+ activeResult=null;
+}
+function positionField(){
+ if(!activeResult)return;
+ const tip=$('fieldTip'),box=activeResult.getBoundingClientRect();
+ tip.style.left=Math.max(12,Math.min(innerWidth-tip.offsetWidth-12,box.left+box.width/2-tip.offsetWidth/2))+'px';
+ tip.style.top=Math.max(8,box.bottom+tip.offsetHeight+16<=innerHeight?box.bottom+6:box.top-tip.offsetHeight-6)+'px';
+}
+document.addEventListener('click',event=>{
+ const btn=event.target.closest('.fieldValue'),tip=$('fieldTip');
+ if(tip.contains(event.target)&&!event.target.closest('button'))return;
+ const last=activeResult;
+ closeField();
+ if(!btn||btn===last){if(tip.contains(event.target))last?.focus({preventScroll:true});return;}
+ const {label,desc,path,value,rule}=btn.dataset;
+ activeResult=btn;
+ btn.setAttribute('aria-expanded','true');
+ tip.innerHTML='<button aria-label="关闭字段取值">×</button><strong>'+escapeHTML(label)+'</strong><p>'+escapeHTML(rule.startsWith('1 ')?desc.replace('命中','是否命中'):desc)+'</p><code>'+escapeHTML(path)+'</code><div>返回值　<b>'+escapeHTML(value)+'</b>　显示为　<b>'+escapeHTML(btn.textContent)+'</b></div><span class="note">'+escapeHTML(rule)+'</span>';
+ tip.hidden=false;
+ positionField();
+});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&activeResult){const current=activeResult;closeField();current.focus({preventScroll:true})}});
+document.addEventListener('scroll',closeField,true);
+window.addEventListener('resize',closeField);
 let old=false,full=false;
 function expand(open){
  $('products').hidden=!open;$('toggle').setAttribute('aria-expanded',String(open));$('toggle').innerHTML=(open?'⌃&nbsp; 收起详情':'⌄&nbsp; 展开详情')+' <b>2</b>';
 }
 function display(){
+ closeField();
  $('new').setAttribute('aria-pressed',String(!old));$('old').setAttribute('aria-pressed',String(old));
  $('reportHint').hidden=!full;$('selector').hidden=old||full;$('context').textContent=full?'仅看两张详情':'在报告中查看';
  $('full').hidden=!full;$('focus').hidden=full;
