@@ -34,6 +34,12 @@ dialog{border:0;border-radius:12px;padding:0;width:min(760px,95vw);color:#303133
 #fieldTip{position:fixed;z-index:20;width:min(326px,calc(100vw - 24px));border-radius:9px;background:white;border:1px solid #dce5f0;box-shadow:0 4px 24px #193e6429;padding:13px 15px;color:#4c5868;font-size:13px;line-height:1.65}
 #fieldTip strong{font-size:14px;color:#303133}#fieldTip code{display:block;background:#f2f6fb;border-radius:4px;padding:6px;margin:8px 0}#fieldTip button{float:right;font-size:18px;line-height:20px;color:#657589;padding:0 2px 0 8px}#fieldTip p{margin-top:4px}#fieldTip .note{display:block;margin-top:4px;color:#626e7b}
 @media print{#fieldTip,.fieldHint{display:none!important}}
+.summary .kv{grid-template-columns:minmax(120px,1fr) minmax(185px,1fr) minmax(253px,1.2fr);padding:3px 0 4px}
+.summary .kv>div{flex-wrap:nowrap;white-space:nowrap}
+.summary .fieldValue{text-align:left;padding:0;min-width:0}
+.summary{container-type:inline-size}
+@container(max-width:620px){.summary .kv{grid-template-columns:1fr 1fr;gap:8px 12px}.summary .kv>div:nth-child(3),.summary .kv>div:nth-child(6){grid-row:3}}
+@container(max-width:535px){.summary .kv{grid-template-columns:1fr}.summary .kv>div:nth-child(3),.summary .kv>div:nth-child(6){grid-row:auto}}
 </style>
 </head>
 <body>
@@ -66,7 +72,7 @@ dialog{border:0;border-radius:12px;padding:0;width:min(760px,95vw);color:#303133
 <h4>预览范围</h4>
 <p>仅调整「特殊名单验证」详情。团伙欺诈排查沿用原版的风险等级和团伙规模。示例数据和版本切换仅用于名单评审，报告视图使用模拟数据，仅演示展示效果，未接入真实查询和评分服务。</p>
 <h4>特殊名单验证</h4>
-<p>默认展示最新接口样例。点击新版表格中的命中结果或数字，可核对对应字段、原始值和含义。银行与非银行风险、金融机构统计为预测结果，法院名单仅按身份证查询。</p>
+<p>默认展示最新接口样例。点击新版摘要或表格中的结果，可核对对应字段、原始值和含义。银行与非银行风险、金融机构统计为预测结果，法院名单仅按身份证查询。</p>
 <p>以下字段均位于 <code>SpecialList_c</code>。身份证与手机号分别读取 <code>id</code>、<code>cell</code>，按近 6、12、36 个月展示，三个周期分别取值。各周期有重叠，不能累加。</p>
 <div class="tablebox"><table><colgroup><col style="width:34%"><col></colgroup><thead><tr><th>展示项</th><th>对应字段</th></tr></thead><tbody>
 <tr><td>银行、非银行风险</td><td><code>m{6,12,36}_{bank,nbank}_{risk,overdue,bad}</code><br>依次为中高风险、中风险、高风险。中高风险直接取值，不由其余两列推算。</td></tr>
@@ -81,8 +87,8 @@ dialog{border:0;border-radius:12px;padding:0;width:min(760px,95vw);color:#303133
 <tr><td>中风险</td><td><code>bank_bad</code></td><td><code>m6_bank_overdue</code></td></tr>
 <tr><td>高风险</td><td><code>bank_lost</code></td><td><code>m6_bank_bad</code></td></tr>
 </tbody></table></div>
-<h4>仅供核对的返回字段</h4>
-<p>以下 6 项保留在接口中，不在报告中单独展示。标识值为 1 表示命中，空值表示未命中。</p>
+<h4>特殊名单摘要</h4>
+<p>身份证和手机号分别展示查询结果和近36个月拒绝高风险的命中情况。需关注、需特别关注两项分别取值，1 显示“是”，空值显示“否”。</p>
 <div class="tablebox"><table><thead><tr><th>含义</th><th>字段</th></tr></thead><tbody>
 <tr><td>预测命中任一风险行为</td><td><code>id.flag</code>、<code>cell.flag</code></td></tr>
 <tr><td>近36个月预测命中拒绝高风险</td><td><code>id.m36_rej_high_risk</code><br><code>cell.m36_rej_high_risk</code></td></tr>
@@ -135,7 +141,27 @@ function resultCell(data,channel,period,field){
  const desc=fieldReference[field].replace('{period}',period);
  const label=channels[channel]+' · 近'+period+'个月';
  const rule=number?'整数表示'+(field.endsWith('orgnum')?'机构数（家）':'命中次数（次）')+'，空值显示“—”':'1 表示命中，空值表示未命中';
+ return fieldButton(path,label,value,desc,rule,result);
+}
+function fieldButton(path,label,value,desc,rule,result){
  return '<button type="button" class="fieldValue" aria-expanded="false" aria-controls="fieldTip" data-path="'+path+'" data-label="'+label+'" data-value="'+escapeHTML(value)+'" data-desc="'+escapeHTML(desc)+'" data-rule="'+rule+'">'+result+'</button>';
+}
+function riskSummary(data){
+ const items=[
+  ['身份证查询','id','flag','预测命中任一风险行为'],
+  ['近36个月需关注','is','mid_risk','近36个月内是否需关注'],
+  ['近36个月拒绝高风险（身份证）','id','m36_rej_high_risk','预测近36个月内，命中拒绝高风险'],
+  ['手机号查询','cell','flag','预测命中任一风险行为'],
+  ['近36个月需特别关注','is','high_risk','近36个月内是否需特别关注'],
+  ['近36个月拒绝高风险（手机号）','cell','m36_rej_high_risk','预测近36个月内，命中拒绝高风险']
+ ];
+ return '<div class="summary">'+kv(items.map(([label,group,key,desc])=>{
+  const source=data[group],raw=source?.[key],attention=group==='is';
+  const value=source==null?'未返回该组数据':raw==null||raw===''?'空':String(raw);
+  const result=attention?(source==null?'—':String(raw)==='1'?red('是'):raw==null||raw===''?'否':'—'):badge(source,key);
+  const rule=attention?'1 表示是，空值表示否':'1 表示命中，空值表示未命中';
+  return [label,fieldButton('SpecialList_c.'+group+'.'+key,label,value,desc,rule,result)];
+ }))+'</div>';
 }
 function periodGrid(data,stats){
  const title=stats?'金融机构风险统计':'银行、非银行风险详情';
@@ -156,7 +182,7 @@ function special(response){
  const hit=[id?.flag,cell?.flag,is?.mid_risk,is?.high_risk].some(v=>String(v)==='1');
  const court='法院失信 / 被执行人';
  const courtHtml=heading(court,'仅按身份证查询')+grid(court,'court',cells(['名单类型',...periods.map(n=>'近'+n+'个月')],'th'),[['法院被执行人','executed'],['法院失信人','bad']].map(([label,suffix])=>row([label,...periods.map(p=>resultCell(data,'id',p,'court_'+suffix))])).join(''));
- return card(specialTitle,periodGrid(data,false)+periodGrid(data,true)+courtHtml,hit);
+ return card(specialTitle,riskSummary(data)+periodGrid(data,false)+periodGrid(data,true)+courtHtml,hit);
 }
 function legacy(full){
  const a='命中银行、非银行风险详情',b='命中法院失信/执行人',one=red(1)+' / '+red(1);
