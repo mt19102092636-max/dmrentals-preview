@@ -123,12 +123,19 @@ h3 i{font-style:normal;color:#26765b;font-size:12px}.prd-content p,.modal-contex
 .version{display:inline-block;font-size:12px;vertical-align:2px;margin-left:10px;background:#e8f5ee;color:#176a50;font-weight:600;border-radius:4px;padding:3px 7px}
 #compare{border-color:#a7d0bd;color:#17694f;background:#f6fbf8}
 .crumb .change-tag{margin-left:6px}.appnav .navlinks .selected{font-size:12px;padding-left:16px}
-.cross{margin:14px 0 0;border-block:1px solid var(--line);padding:10px 1px;display:grid;gap:6px}
+.cross{margin:14px 0 0;border-block:1px solid var(--line)}
+.cross .dimension.tab{padding:5px 1px 0}
+.results-panel>.dimension.mode{padding:7px 1px 8px;border-bottom:1px solid var(--line)}
 .dimension,.dimension>div,.dimension button,.applied{display:flex;align-items:center}
 .dimension>div{gap:5px;flex-wrap:wrap}.dimension{gap:10px}.dimension b{white-space:nowrap;font-size:13px;font-weight:550;color:#56635e;margin-right:4px}.dimension button{font-weight:500;font-size:13px;border:1px solid transparent;padding:4px 9px;gap:5px;border-radius:4px;color:#515c58}
 .dimension button span{font-size:12px;font-weight:450;opacity:.85;font-variant-numeric:tabular-nums}
 .dimension button[aria-pressed="true"]{background:#eaf6e9;color:#397d37;border-color:#cce7c9;font-weight:650}
 .dimension button:hover{background:#f1f6f2;color:#27783a}
+.dimension.tab>div{flex-wrap:nowrap;min-width:0;overflow-x:auto;scrollbar-width:thin}
+.dimension.tab [role="tab"]{border:0;border-bottom:2px solid transparent;border-radius:0;padding-block:8px;scroll-margin-inline:4px}
+.dimension.tab [role="tab"][aria-selected="true"]{color:#347836;border-bottom-color:#62aa54;font-weight:650;background:transparent}
+.dimension.tab [role="tab"]:focus-visible{outline-offset:-2px}
+
 .tools .watch{color:#437f54;padding-inline:3px;font-size:12px}
 .ncount{color:#63716b;margin-right:3px}.ncount b{color:#2e4138;font-size:14px}
 .applied{padding:7px 10px;margin:0 0 10px;gap:9px;background:#f0f7f4;color:#366751;justify-content:space-between;font-size:12px;overflow-wrap:anywhere}
@@ -580,9 +587,19 @@ function orderRow(order){
  const cells=listFields.map(group=>`<td class="group-${group.id}">${groupContent(group,order,entry,true)}</td>`).join('');
  return `<tr data-id="${order.id}">${checkbox}${cells}${operations(order)}</tr>`;
 }
-function dimension(k,label,names,values){
- const sample=rows(k),field=k==='mode'?'mode':'type';
- return `<div class="dimension ${k}" role="group" aria-label="${label}"><b>${label}</b><div>${['全部',...names].map((t,i)=>`<button data-key="${k}" data-val="${i}" aria-pressed="${view[k]===i}">${t}<span>${sample.filter(o=>!i||o[field]===values[i-1]).length}</span></button>`).join('')}</div></div>`
+function dimension(k,label,options){
+ const sample=rows(k);
+ const field=k==='mode'?'mode':'type';
+ const isTab=k==='tab';
+ const buttons=['全部',...options].map((text,index)=>{
+   const active=view[k]===index;
+   const semantics=isTab
+     ?`role="tab" aria-selected="${active}" aria-controls="overduePanel" tabindex="${active?0:-1}"`
+     :`aria-pressed="${active}"`;
+   const count=sample.filter(order=>index===0||order[field]===text).length;
+   return `<button type="button" id="filter-${k}-${index}" data-key="${k}" data-val="${index}" ${semantics}>${text}<span>${count}</span></button>`;
+ }).join('');
+ return `<div class="dimension ${k}"><b id="label-${k}">${label}</b><div role="${isTab?'tablist':'group'}" aria-labelledby="label-${k}">${buttons}</div></div>`;
 }
 function results(){
  const list=rows(),pages=Math.max(1,Math.ceil(list.length/view.size)),batch=role==='admin';
@@ -590,8 +607,10 @@ function results(){
  const groups=[types[view.tab-1],modes[view.mode-1]].filter(Boolean);
  const extras=Object.keys(view.filter).filter(k=>view.filter[k]&&view.filter[k]!=='全部');
  $('results').innerHTML=`<div class="cross">
- ${dimension('tab','逾期类型',types,types)}
- ${dimension('mode','催收类型',modes,modes)}</div>
+
+ ${dimension('tab','逾期类型',types)}</div>
+ <section class="results-panel" id="overduePanel" role="tabpanel" aria-labelledby="filter-tab-${view.tab}">
+ ${dimension('mode','催收类型',modes)}
  <div class="tools"><span class="ncount">共 <b>${list.length}</b> 笔</span>
  ${batch?`<button id="batch">批量修改催收</button><span class="muted" id="selected"></span>`:''}
  <button class="link watch" id="todayChanges">今日新增</button>
@@ -606,7 +625,7 @@ function results(){
  ${group.label}${group.id==='recovery'?'<span class="change-tag">本次新增</span>':''}</th>`).join('')}
  <th scope="col" class="ops">操作</th></tr></thead><tbody>${shown.map(orderRow).join('')}</tbody></table>
  ${list.length?'':'<div class="empty">暂无符合条件的订单，请调整筛选条件。<br><button class="link" id="emptyReset">重置筛选</button></div>'}</div>
- <div class="pag"><span>共 ${list.length} 条</span><select id="size" aria-label="每页条数">${opts([5,10,20,50].map(n=>n+' 条/页'),view.size+' 条/页')}</select><button data-p="${view.page-1}" ${view.page===1?'disabled':''}>‹</button>${Array.from({length:pages},(_,i)=>`<button data-p="${i+1}" aria-current="${i+1===view.page}">${i+1}</button>`).join('')}<button data-p="${view.page+1}" ${view.page===pages?'disabled':''}>›</button></div>`;
+ <div class="pag"><span>共 ${list.length} 条</span><select id="size" aria-label="每页条数">${opts([5,10,20,50].map(n=>n+' 条/页'),view.size+' 条/页')}</select><button data-p="${view.page-1}" ${view.page===1?'disabled':''}>‹</button>${Array.from({length:pages},(_,i)=>`<button data-p="${i+1}" aria-current="${i+1===view.page}">${i+1}</button>`).join('')}<button data-p="${view.page+1}" ${view.page===pages?'disabled':''}>›</button></div></section>`;
 
  const grid=$('grid');
  grid.scrollTo(view.x,view.y);
@@ -615,7 +634,25 @@ function results(){
  $('sort').selectedIndex=view.sort;$('sort').onchange=e=>{view.sort=e.target.selectedIndex;first()};
  all('[data-p]').forEach(b=>b.onclick=()=>{view.page=+b.dataset.p;view.y=0;selected.clear();results()});
 
- all('[data-key]').forEach(b=>b.onclick=()=>{view[b.dataset.key]=+b.dataset.val;first()});
+ function selectFilter(key,index){
+   view[key]=index;
+   first();
+   const active=$('filter-'+key+'-'+index);
+   active?.focus({preventScroll:true});
+   if(key==='tab')active?.scrollIntoView({block:'nearest',inline:'nearest'});
+ }
+ all('[data-key]',$('results')).forEach(button=>{
+   const {key,val}=button.dataset;
+   const index=Number(val);
+   button.onclick=()=>selectFilter(key,index);
+   if(key==='tab')button.onkeydown=event=>{
+     const tabCount=types.length+1;
+     const next={ArrowLeft:(index+tabCount-1)%tabCount,ArrowRight:(index+1)%tabCount,Home:0,End:tabCount-1}[event.key];
+     if(next===undefined)return;
+     event.preventDefault();
+     selectFilter(key,next);
+   };
+ });
  if($('clearAll'))$('clearAll').onclick=()=>$('reset').click();
  if($('emptyReset'))$('emptyReset').onclick=()=>$('reset').click();
  $('todayChanges').onclick=()=>{
@@ -980,7 +1017,7 @@ function info(o){
 
 const differences=[
  ['业务入口','订单管理和催收管理分别进入','订单管理下一个菜单，一张表'],
- ['定位订单','分别按逾期分类或平台、商家查找','催收类型与逾期类型交叉筛选，每个订单只占一行'],
+ ['定位订单','分别按逾期分类或平台、商家查找','逾期类型用页签，催收类型在当前页签内筛选，两项共同决定结果'],
  ['列表字段','逾期订单和催收字段分开查看','沿用逾期订单列表原有五列，直接新增一列追回情况'],
  ['催收员分配','从逾期订单侧批量分配','在筛选结果中单笔或批量分配，立即刷新归属和数量'],
  ['跟进与历史','两个入口共用一份记录','当前行更新跟进、复查历史，合并前来源保留'],
@@ -999,15 +1036,18 @@ function prd(){
  $('prd').innerHTML=`<h2>${origin()} · 合并版</h2><div class="prd-focus">沿用逾期订单列表。订单、商品、用户、账单和跟进信息直接显示在每一行，新增一列「追回情况」。</div>`+
  part(1,'需求背景与目的',p('业务反馈，订单分配后无法持续更新跟进情况。运营与催收员还要跨菜单核对处理进度和追回金额。合并后可在一处完成处理并追溯全过程。'))+
  part(2,'两个列表怎么合并',field('统一入口','商城 → 订单管理 → '+key('逾期订单列表')+'。原催收管理下保留应收支付单列表。'),
- field('交叉筛选','第一行是逾期类型，沿用逾期订单列表的查单维度。第二行是催收类型，包含全员、平台和商家。'+key('两行可按任意顺序选择，查询结果取交集')+'。例如“待跟进 × 平台催收”同时满足两个条件，选项数量也按另一行条件更新。'),
- field('与业务分配的区别','逾期类型用于标记订单的逾期分类，催收类型用于确定催收归属。可以先看逾期分类，再按实际归属修改催收类型。'+key('修改任一字段时保留另一字段的原值')+'。如需按逾期分类自动分配催收归属，规则待业务确认。'),
+ field('两种类型的关系',key('逾期类型和催收类型是同层级业务字段')+'。逾期类型描述订单分类，包括正常、待跟进、坏账、延期、恶意。催收类型描述处理归属，包括全员、平台、商家。同一逾期类型下可同时存在多种催收类型，同一催收类型也可跨多个逾期分类。'),
+ field('页签与筛选顺序','逾期类型用页签组织列表，催收类型放在当前页签下作为筛选项。建议先打开逾期页签，再按催收归属缩小范围，两项也可以任意先选。'+key('列表显示两个条件的交集')+'。例如选择“待跟进”页签和“平台催收”，只显示同时符合的订单。'),
+ field('与业务分配的关系','切换页签或筛选项只影响查看结果。实际归属通过订单行的“修改催收类型”调整，任一字段修改后保留另一字段的原值。按逾期分类自动分配催收归属的规则待业务确认。'),
 
  field('原有列','按原顺序显示订单信息、商品信息、用户信息、账单信息和跟进情况。每个订单占一行，逾期金额、当前催收员和最新跟进集中在原“跟进情况”列。'),
  field('新增列','在跟进情况与操作之间新增'+key('追回情况')+'，逐项展示已追回账单金额、已追回设备价值、已追回其他金额。统一显示最新登记的累计值，单位为元。'),
  field('固定操作','操作列固定在右侧。商家催收订单可更新跟进、查看操作记录，修改催收类型和修改追回金额按催收类型隐藏。'),
  field('共用字段','催收列表的逾期账单数使用逾期期数，收货地址使用收货人地址。平台、推广渠道、店铺、跟进状态等共用字段沿用原分栏。'),
  field('统一结果','按订单唯一标识关联账单、当前催收归属、最新跟进和追回数据。'+key('每单一行')+'，不按客户合单，多条跟进不重复计数。'))+
- part(3,'需求内容',field('分配与转派','通过“修改催收类型”进入，选择平台催收时需指定催收员，已分配订单可在此转派。'+key('商家催收不支持单笔或批量分配')+'，列表隐藏催收员姓名、账号及修改催收类型入口。'),
+ part(3,'需求内容',field('何时可以修改催收类型',key('当前是全员催收或平台催收，且操作人为商城运营（管理员）')+'时显示入口。任一逾期页签中都适用。商家催收订单隐藏单笔入口和催收员字段，批量修改时不可勾选。催收员角色无此修改权限。'),
+ field('如何修改与转派','单笔点“修改催收类型”，同页也可勾选符合条件的订单后点“批量修改催收”。目标可选全员、平台或商家。选择平台催收时必须指定催收员，也可在平台催收下转派。选择全员或商家催收时清空指定催收员。'),
+ field('修改后的影响','保存后更新催收类型和人员，保留逾期类型及原跟进记录。本条操作写入操作记录，当前页不再匹配的订单会移出并提示。'),
  field('更新跟进',key('分配后仍可更新')+'。选择状态并填写可选备注。每次确定追加记录，同状态也保留，当前行同步展示最新一次。'),
  field('追回登记','平台催收订单可由管理员修改三项追回金额。商家催收的追回情况可查看，修改入口隐藏。'),
  field('行内编辑','在跟进情况列通过下拉修改逾期类型和设备状态。确认后刷新该行并追加操作记录，取消保留原值。'),
@@ -1020,8 +1060,8 @@ function prd(){
  p('商品、用户、账单等字段随订单行直接展示。表格可横向滚动，右侧操作列固定。'),
  p('顶部“方案对比”可查看两版差异。“本次新增”标在追回情况列标题，用于指出合并新增的列。可拖动分隔条，双击或按 Home 恢复。'),
  p('模拟数据截至 '+db.cutoff+'（北京时间），未连接后台。'+(localOK?'当前浏览器保存模拟操作，恢复样例会重置本页记录。':'当前浏览器不支持本地存储，关闭后模拟修改丢失。')+' 未纳入本次评审的菜单仅展示入口。'))+
- part(5,'查询、计数与保存',field('组合条件','两行各选一项，任意顺序都得到相同结果，点击立即查询并回到第 1 页。“全部”仅解除本行条件。上方条件点查询生效，重置清空所有筛选。'),
- field('数量','每个选项按当前权限、已提交查询条件和另一行选项统计去重订单数，含全部分页。总笔数按两行交集计算。'),
+ part(5,'查询、计数与保存',field('组合条件','默认两项均为“全部”。切换任何一项会立即查询并回到第 1 页，同时保留另一项。选“全部”仅解除本项限制，上方表单以点击“查询”为准，“重置”清空所有条件。'),
+ field('数量','页签数量受当前催收类型影响，催收类型数量受当前页签影响。两组数量均应用可见权限和已提交的查询条件，按订单去重并包含所有分页。总笔数取当前两项交集。'),
  field('跟进情况','按有无成功跟进记录区分已跟进和未跟进。“跟进状态”只对最新记录匹配。'+key('逾期类型“待跟进”和是否已有跟进记录独立')+'。'),
  field('提交后','刷新当前行最新记录和两组计数。订单不再匹配时移出结果并提示。保留查询、排序、页码与表格滚动位置，末页为空则回退。'))+
  part(6,'权限与上线待确认',p(key('菜单合并不得扩大权限')+'。建议按原入口授权合并可见订单，逐单校验查看、跟进、分配、追回、风控导出权限。统计和导出遵守相同范围。'),
