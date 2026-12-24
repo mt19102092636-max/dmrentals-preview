@@ -61,6 +61,7 @@ const shops=['俏机租赁旗舰店'];
 const categories=['手机 / 智能手机 / 单屏','电脑设备 / 台式机 / 游戏台式机','电脑设备 / 笔记本 / 轻薄笔记本','平板设备 / 平板电脑'];
 const NO_REPORT_MANUAL='人工审核（不调取第三方风控报告）';
 const STRATEGIES=['通过','人工审核',NO_REPORT_MANUAL,'拒单'];
+function strategyLabel(strategy){return strategy==='人工审核'?'人工审核（调取第三方风控报告）':strategy;}
 const rule=(strategy,text)=>({strategy,text});
 function requiresReviewText(strategy){return ['人工审核',NO_REPORT_MANUAL,'拒单'].includes(strategy);}
 function strategyEffect(strategy){return strategy==='人工审核'?'调取第三方风控报告，转人工审核并返回审核文案。':strategy===NO_REPORT_MANUAL?'不调取第三方风控报告，转人工审核并返回审核文案。':'';}
@@ -86,9 +87,9 @@ function closeSelects(except=''){for(const type of ['channels','shops']){if(type
 function openSelect(type){closeSelects(type);$('options-'+type).hidden=false;$('input-'+type).setAttribute('aria-expanded','true');$('multi-'+type).classList.add('is-open');$('input-'+type).focus();}
 function refreshSelect(type){$('tags-'+type).innerHTML=multiTags(type);const input=$('input-'+type);input.placeholder=data()[type].length?'':type==='shops'?'输入店铺名称':'请选择';$('options-'+type).innerHTML=multiOptions(type,input.value);}
 function toggleSelectValue(type,value){const items=data()[type];data()[type]=items.includes(value)?items.filter(x=>x!==value):[...items,value];$('input-'+type).value='';mark();refreshSelect(type);$('input-'+type).focus();}
-function strategyOptions(value){return STRATEGIES.map(t=>`<option ${value===t?'selected':''}>${t}</option>`).join('');}
+function strategyOptions(value){return STRATEGIES.map(t=>`<option value="${esc(t)}" ${value===t?'selected':''}>${esc(strategyLabel(t))}</option>`).join('');}
 function orderLimitFields(id,type,withStatuses=false){return `<div class="field-row"><label>${type}订单押金总额超</label><span>${num(id,data()[id],'万元','0.0001','0.0001',ruleTitle(id))}</span></div><p class="hint">${type}${withStatuses?'用户待审核、待发货、待收货、租用中订单的':'订单'}押金总额超过配置金额时，执行下方策略。</p>${policy(id)}`;}
-function ageRulesCard(){const d=data(),pre=isPre();return card('ages',pre?'预审下单人年龄风控设置':'下单人年龄风控设置',`<div class="table-scroll"><table><thead><tr><th>年龄条件</th><th>风控策略</th><th>审核文案</th><th>操作</th></tr></thead><tbody>${d.ages.map((r,i)=>`<tr><td style="white-space:nowrap">下单人年龄 ${esc(r.op)} ${r.age} 岁<br><small>（${esc(r.boundary)}）</small></td><td style="white-space:nowrap">${esc(r.strategy)}</td><td style="min-width:170px">${esc(r.text)||'—'}</td><td><button class="link" data-edit-age="${i}">修改</button></td></tr>`).join('')}</tbody></table></div><p class="hint">按年龄条件分别配置风控策略与审核文案，可设置多个年龄段。</p>`,'01',pre?'':'<button class="link" id="addAge">＋ 添加年龄段</button>');}
+function ageRulesCard(){const d=data(),pre=isPre();return card('ages',pre?'预审下单人年龄风控设置':'下单人年龄风控设置',`<div class="table-scroll"><table><thead><tr><th>年龄条件</th><th>风控策略</th><th>审核文案</th><th>操作</th></tr></thead><tbody>${d.ages.map((r,i)=>`<tr><td style="white-space:nowrap">下单人年龄 ${esc(r.op)} ${r.age} 岁<br><small>（${esc(r.boundary)}）</small></td><td style="white-space:nowrap">${esc(strategyLabel(r.strategy))}</td><td style="min-width:170px">${esc(r.text)||'—'}</td><td><button class="link" data-edit-age="${i}">修改</button></td></tr>`).join('')}</tbody></table></div><p class="hint">按年龄条件分别配置风控策略与审核文案，可设置多个年龄段。</p>`,'01',pre?'':'<button class="link" id="addAge">＋ 添加年龄段</button>');}
 
 function timeField(path,label,value){return `<input type="time" step="1" data-bind="${path}" aria-label="${label}" value="${esc(value)}">`;}
 function render(){let d=data(),k=isK(),pre=isPre();let name=`雕马${k?'快':'闪'}租平台风控`;
@@ -134,7 +135,7 @@ function syncQuota(){if(!isK())return;const on=data().quota==='yes';$('quotaLimi
 function mark(){dirty[key()]=true;}
 function assign(path,value){let parts=path.split('.'),obj=data();for(let p of parts.slice(0,-1))obj=obj[p];obj[parts.at(-1)]=value;mark();}
 function prdSection(title,body){return `<section class="prd-section"><h3>${title}</h3>${body}</section>`;}
-function manualStrategyPrd(){return `<h4>新增策略枚举：人工审核（不调取第三方风控报告）</h4><p><strong class="prd-key">新增独立枚举，不替换现有「人工审核」</strong>。适用于快租、闪租所有可选择风控策略的配置项，包含机审、预审年龄段弹窗。</p><ul><li><b>人工审核（现有）：</b><strong class="prd-key">调取第三方风控报告，转人工审核，并返回配置的审核文案。</strong></li><li><b>人工审核（不调取第三方风控报告）：</b><strong class="prd-key">命中本规则时不发起第三方风控报告调用，转人工审核，并返回配置的审核文案。</strong></li></ul><p>两种人工审核、拒单的审核文案均必填，全空格视为空；通过可不填写。切换策略保留已输入文案。存量「人工审核」值及其调取报告行为保持不变，只有主动选择新枚举并保存才切换为不调报告。</p><p>本枚举说明本条规则的报告调用行为，不新增规则间优先级或覆盖关系；固定拒单的黑名单项仍不可选择其他策略。</p>`;}
+function manualStrategyPrd(){return `<h4>新增策略枚举：人工审核（不调取第三方风控报告）</h4><p><strong class="prd-key">新增独立枚举，不替换现有「人工审核」</strong>。适用于快租、闪租所有可选择风控策略的配置项，包含机审、预审年龄段弹窗。</p><ul><li><b>人工审核（调取第三方风控报告）：</b><strong class="prd-key">调取第三方风控报告，转人工审核，并返回配置的审核文案。</strong></li><li><b>人工审核（不调取第三方风控报告）：</b><strong class="prd-key">命中本规则时不发起第三方风控报告调用，转人工审核，并返回配置的审核文案。</strong></li></ul><p>两种人工审核、拒单的审核文案均必填，全空格视为空；通过可不填写。切换策略保留已输入文案。原「人工审核」显示为「人工审核（调取第三方风控报告）」，存量枚举值及其调取报告行为保持不变，只有主动选择新枚举并保存才切换为不调报告。</p><p>本枚举说明本条规则的报告调用行为，不新增规则间优先级或覆盖关系；固定拒单的黑名单项仍不可选择其他策略。</p>`;}
 function renderPrd(){const k=isK(),pre=isPre(),title=k?'雕马快租':pre?'雕马闪租 · 预审':'雕马闪租 · 机审';
 let h=`<div class="prd-focus"><span class="scope">本次变更</span><h4>${title}</h4><p>入口：运营 → 风控管理 → 雕马${k?'快':'闪'}租平台风控${k?'':' → '+(pre?'预审风控':'机审风控')}。</p></div>`;
 if(k){
@@ -150,7 +151,7 @@ h+=prdSection('03　生效范围','<p>新增枚举同步应用到所有可编辑
 }
 h+=`<details class="prd-section"><summary>原型操作与评审标记</summary><p>左侧切换平台，闪租可切换机审 / 预审。原有规则新增策略能力的，标题旁标「本次调整」；快租手机号不一致、逾期订单两个新增配置标「本次新增」。</p><p>本页为静态评审原型，保存仅在浏览器内生效，<strong class="prd-key">未连接真实第三方报告服务，不会实际调取报告</strong>。策略下方显示是否调取报告及返回审核文案的规则说明；配置值、文案及选项为演示数据。</p></details>`;
 $('prd').innerHTML=h;$('prd').parentElement.scrollTop=0;}
-function ageModalPrd(){return '<h3>年龄段策略 · 本次变更</h3><p><b>人工审核：</b>调取第三方风控报告，进入人工审核并返回配置文案。</p><p><b>人工审核（不调取第三方风控报告）：</b><strong class="prd-key">不发起第三方风控报告调用</strong>，进入人工审核并返回配置文案。</p><p>两种人工审核、拒单均必填文案。切换策略保留文案；确定写入草稿，整页保存后生效。原型年龄0–120整数，文案最多200字。</p>';}
+function ageModalPrd(){return '<h3>年龄段策略 · 本次变更</h3><p><b>人工审核（调取第三方风控报告）：</b>调取第三方风控报告，进入人工审核并返回配置文案。</p><p><b>人工审核（不调取第三方风控报告）：</b><strong class="prd-key">不发起第三方风控报告调用</strong>，进入人工审核并返回配置文案。</p><p>两种人工审核、拒单均必填文案。切换策略保留文案；确定写入草稿，整页保存后生效。原型年龄0–120整数，文案最多200字。</p>';}
 function showToast(t){clearTimeout(toastTimer);$('toast').textContent=t;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,3200);}
 function openModal(title,body,prd,onConfirm){modalFocus=document.activeElement;modalAction=onConfirm;$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modalPrd').innerHTML=prd;$('overlay').hidden=false;document.body.style.overflow='hidden';$('closeModal').focus();}
 function closeModal(){let target=modalFocus;$('overlay').hidden=true;document.body.style.overflow='';modalAction=null;if(target?.isConnected)target.focus();}

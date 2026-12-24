@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-24T10:06:47+08:00",
+  "updatedAt": "2026-12-24T10:12:04+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -77,9 +77,9 @@
     {
       "slug": "rental-risk-config",
       "name": "风控基座 · 快租与闪租配置优化",
-      "summary": "快租补齐渠道与店铺策略配置，双平台新增人工审核不调第三方报告选项，区分原人工审核调用行为，附变更 PRD。",
+      "summary": "快租渠道与店铺策略配置，双平台明确区分人工审核调取与不调取第三方风控报告，附变更 PRD。",
       "path": "previews/rental-risk-config/",
-      "updatedAt": "2026-12-24T10:06:47+08:00",
+      "updatedAt": "2026-12-24T10:12:04+08:00",
       "createdAt": "2026-12-09T14:17:08+08:00"
     },
     {
