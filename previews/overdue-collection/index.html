@@ -146,6 +146,7 @@ h3 i{font-style:normal;color:#26765b;font-size:12px}.prd-content p,.modal-contex
 .unified td .id{white-space:normal;overflow-wrap:anywhere;text-align:left;font-weight:650}
 .unified td.ops button{margin-bottom:4px;text-align:center}
 .unified td.ops button[data-act="edit"]{color:#246dba;font-weight:650}
+.unified td.ops .settled-badge{margin-bottom:5px;white-space:nowrap}
 .unified td.group-recovery{background:#f8fbf9}
 .unified tr:hover td.group-recovery{background:#f0f8f2}
 @container page (width >= 575px){
@@ -356,6 +357,13 @@ function addPaidSampleOrders(data){
    data.payments.push({orderId,billId,allocationId:billId+'-01',channel,cents,owner,
      receivedAt:dateAfter(cutoff,-1)+' '+['14:26:18','15:08:42','16:32:05'][channel]});
  });
+ if(!data.paidSampleSettlementApplied){
+   const settledSample=data.orders.find(order=>order.id===sampleOrderId(26,cutoff));
+   settledSample.bills=0;
+   settledSample.amount=0;
+   settledSample.paid=settledSample.total;
+   data.paidSampleSettlementApplied=true;
+ }
 }
 
 function withListFields(data){
@@ -444,17 +452,24 @@ function rows(skip=''){
 
 
 
-const canAssign=order=>role==='admin'&&!!order;
+const billsSettled=order=>order?.bills===0&&order?.amount===0;
+const hasOpenBills=order=>!!order&&!billsSettled(order);
+const canAssign=order=>role==='admin'&&hasOpenBills(order);
 const canRecover=order=>role==='admin'&&order?.mode===modes[1];
 
 function operations(order){
  const admin=role==='admin';
+ const settled=billsSettled(order);
+ const editBillingAction=(action,label)=>settled
+   ?`<button class="link" type="button" disabled title="逾期账单已结清">${label}</button>`
+   :`<button class="link" data-act="${action}">${label}</button>`;
  return `<td class="ops">
+ ${settled?'<div><span class="tag settled-badge">账单已追回</span></div>':''}
  <button class="link" data-act="edit">更新跟进情况</button>
- ${admin?'<button class="link" data-act="type">修改逾期类型</button>':''}
+ ${admin?editBillingAction('type','修改逾期类型'):''}
  <button class="link" data-act="log">操作记录</button>
 
- ${canAssign(order)?`<button class="link" data-act="assign">修改催收类型</button>`:''}
+ ${admin?editBillingAction('assign','修改催收类型'):''}
  ${canRecover(order)?'<button class="link" data-act="recovery">修改追回金额</button>':''}
  ${admin?(isBlacklisted(order)?'<span class="blacklisted">已加入黑名单</span>':'<button class="link" data-act="black">加入黑名单</button>'):''}
  </td>`;
@@ -541,7 +556,7 @@ const listFields=[
      ['设备状态',o=>o.device,'设备状态选项为无、未归还、已回收、部分收回。管理员在本行下拉修改，确认后写入操作记录。','device']
    ]},
    {label:'最后跟进记录',fields:[
-     ['逾期日期',o=>o.dueAt,'最早未结清的逾期账单到期时间，北京时间精确到秒。'],
+     ['逾期日期',o=>billsSettled(o)?null:o.dueAt,'最早未结清的逾期账单到期时间，北京时间精确到秒。账单已结清时显示“—”。'],
      ['催收类型',o=>o.mode,'取当前催收归属，分为全员催收和平台催收。'],
      ['催收员名称',o=>name(o.cs),'当前指定催收员姓名，未指定显示“暂无”。'],
      ['催收员账号',o=>o.cs,'当前指定催收员账号，未指定显示“—”。'],
@@ -589,7 +604,7 @@ function fieldList(fields,order,entry,inList,userSection){
      displayed=`<span class="order-number"><button class="link id" data-act="info">${displayed}</button>
      <button class="link copy-id" type="button" data-act="copy" title="复制订单编号" aria-label="复制订单编号 ${esc(order.id)}">${icon('copy')}</button></span>`;
    }
-   if(inList&&role==='admin'&&(kind==='type'||kind==='device')){
+   if(inList&&role==='admin'&&(kind==='device'||(kind==='type'&&hasOpenBills(order)))){
      const choices=kind==='type'?types:deviceStates;
      displayed=`<select class="inline-edit" data-edit="${kind}" aria-label="${label}">${opts(choices,value)}</select>`;
    }
@@ -645,7 +660,8 @@ function isBlacklisted(order,data=db){
 }
 function orderRow(order){
  const entry=latest(order);
- const checkbox=role==='admin'?`<td class="check"><input aria-label="选择 ${order.id}" type="checkbox" value="${order.id}" ${selected.has(order.id)?'checked':''}></td>`:'';
+ const checkbox=role==='admin'?`<td class="check"><input aria-label="选择 ${order.id}" type="checkbox" value="${order.id}"
+   ${canAssign(order)?(selected.has(order.id)?'checked':''):'disabled title="逾期账单已结清"'}></td>`:'';
  const cells=listFields.map(group=>`<td class="group-${group.id}">${groupContent(group,order,entry,true)}</td>`).join('');
  return `<tr data-id="${order.id}">${checkbox}${cells}${operations(order)}</tr>`;
 }
@@ -793,14 +809,14 @@ function edit(o){
  bindOrderSync(o,syncIds)
 }
 function assign(orders,batch=false){
- if(!orders.length||orders.some(order=>!canAssign(order)))return feedback('当前订单不可分配催收员');
+ if(!orders.length||orders.some(order=>!canAssign(order)))return feedback('当前订单不可修改催收类型，请核对账单状态及操作权限');
  const o=orders[0];
  modal(batch?'批量修改催收':'修改催收类型',(batch?`<div class="context">已选 ${orders.length} 笔订单<br>${orders.map(a=>a.id).join('、')}</div>`:context(o))+`<label class="formfield"><span><em>*</em> 催收类型</span><select id="mode">${optionList('请选择催收类型',modes)}</select></label>
  <label class="formfield" id="ownerRow" hidden><span><em>*</em> 催收员</span><select id="owner"><option value="">请选择催收员</option>${Object.keys(members).map(m=>`<option value="${m}">${who(m)}</option>`).join('')}</select></label><div id="hint" class="context"></div>`,
- sec('修改入口',p('商城运营从“修改催收类型”进入，可更改催收归属或转派人员。'),field('催收类型','全员催收或平台催收，必选一项。'),field('催收员','选择平台催收时'+key('必须指定催收员')+'。读取可用账号及姓名，其他类型样例清空指定人。'))+
+ sec('修改入口',p('商城运营可为仍有未结清逾期账单的订单更改催收归属或转派人员。已结清订单保留原催收归属。'),field('催收类型','全员催收或平台催收，必选一项。'),field('催收员','选择平台催收时'+key('必须指定催收员')+'。读取可用账号及姓名，其他类型样例清空指定人。'))+
  sec('分配后的变化',p('仅对归属有变化的订单逐笔记录原值、新值、操作人和时间。'+key('不覆盖最后跟进，也不计入跟进次数')+'。再次分配后由新负责人继续追加。'),p('修改催收类型只更新催收归属及指定人员，原逾期类型继续保留。若不再匹配筛选条件，订单移出当前结果并提示。'+key('全员可见范围及转派权限待确认')+'。'),p('未选择必填值或全部无变化时提示并停留。取消不保存，保存返回原页并应用原筛选。')),
  '确认',()=>{
- if(orders.some(order=>!canAssign(byId(order.id))))return fail('订单催收类型或权限已变化。');
+ if(orders.some(order=>!canAssign(byId(order.id))))return fail('订单账单状态或权限已变化，请重新核对。');
  const mode=$('mode').value,cs=mode===modes[1]?$('owner').value:'';
  if(!modes.includes(mode))return fail('请选择催收类型');if(mode===modes[1]&&!Object.hasOwn(members,cs))return fail('请选择催收员');
  const ids=orders.filter(a=>a.cs!==cs||a.mode!==mode).map(a=>a.id);if(!ids.length)return fail('催收类型和催收员均未变化');
@@ -913,6 +929,7 @@ function addToBlacklist(order){
  if(role!=='admin'||!visible(order))return feedback('当前角色没有操作权限');
  if(isBlacklisted(order))return feedback('该客户已加入当前平台黑名单');
  modal('加入平台黑名单？',
+ (billsSettled(order)?p('当前逾期账单已结清，请核实独立的风控依据并在备注中记录原因。'):'')+
  `<label class="formfield"><span><em>*</em> 备注</span><div>
  <textarea id="blacklistNote" maxlength="300" placeholder="请输入备注内容" aria-describedby="blacklistCount"></textarea>
  <small class="count" id="blacklistCount">0/300</small></div></label>`,
@@ -937,11 +954,11 @@ function addToBlacklist(order){
 }
 
 
-function relatedOrders(order){
- return db.orders.filter(other=>other.id!==order.id&&other.cid===order.cid&&visible(other));
+function relatedOrders(order,eligible=()=>true){
+ return db.orders.filter(other=>other.id!==order.id&&other.cid===order.cid&&visible(other)&&eligible(other));
 }
-function canSyncSelection(order,ids){
- const allowed=new Set(relatedOrders(order).map(item=>item.id));
+function canSyncSelection(order,ids,eligible){
+ const allowed=new Set(relatedOrders(order,eligible).map(item=>item.id));
  return [...ids].every(id=>allowed.has(id));
 }
 function orderSyncField(label){
@@ -1022,9 +1039,9 @@ function openRelatedPicker(orders,selectedIds,onConfirm,trigger){
  trigger.setAttribute('aria-expanded','true');
  dialog.showModal();
 }
-function bindOrderSync(order,selectedIds){
+function bindOrderSync(order,selectedIds,eligible){
  const trigger=$('orderSyncOpen');
- trigger.onclick=()=>openRelatedPicker(relatedOrders(order),selectedIds,ids=>{
+ trigger.onclick=()=>openRelatedPicker(relatedOrders(order,eligible),selectedIds,ids=>{
    selectedIds.clear();
    for(const id of ids)selectedIds.add(id);
    trigger.textContent=ids.length?'已选 '+ids.length+' 笔 · 修改选择':'请选择订单号';
@@ -1035,17 +1052,20 @@ function bindOrderSync(order,selectedIds){
 function changeOrderField(order,fieldName,proposed=order[fieldName]){
  if(role!=='admin'||!visible(order))return feedback('当前角色没有编辑权限');
  const isType=fieldName==='type';
+ if(isType&&billsSettled(order))return feedback('逾期账单已结清，逾期类型保留历史值');
  const label=isType?'逾期类型':'设备状态';
  const choices=isType?types:deviceStates;
  const syncIds=new Set();
  modal('修改'+label,context(order)+`<label class="formfield"><span><em>*</em> ${label}</span><select id="newField" aria-label="${label}">${opts(choices,proposed)}</select></label>${isType?orderSyncField('同步逾期类型'):''}`,
  sec('编辑规则',p('从跟进情况列的下拉选择。确认后更新订单，操作记录保留修改前后值。取消时恢复原选项。'),
- isType?field('同步逾期类型','选填。点击“请选择订单号”打开独立的关联订单弹层，可多选。弹层确认只带回订单编号，提交弹窗后才一并更新。每笔实际变更分别留痕，类型未变化的订单跳过。正式关联范围以后台规则为准。'):p('设备状态来自后台字典。状态登记与逾期账单、追回金额分别处理。')),
+ isType?field('同步逾期类型','选填。点击“请选择订单号”打开独立的关联订单弹层，可多选仍有未结清逾期账单的订单。弹层确认只带回订单编号，提交弹窗后才一并更新。每笔实际变更分别留痕，类型未变化的订单跳过。正式关联范围以后台规则为准。'):p('设备状态来自后台字典。状态登记与逾期账单、追回金额分别处理。')),
  '确认',()=>{
    const after=$('newField').value;
    if(!choices.includes(after))return fail('请选择'+label);
-   if(!canSyncSelection(order,syncIds))return fail('关联订单范围已变更，请重新选择。');
    const current=byId(order.id);
+   if(isType&&(!hasOpenBills(current)||!canSyncSelection(current,syncIds,hasOpenBills))){
+     return fail('订单的账单或关联范围已变化，请关闭后重新核对。');
+   }
    const targets=[current,...[...syncIds].map(byId)].filter(item=>item[fieldName]!==after);
    if(!targets.length)return fail('请选择其他'+label);
    const affectedIds=targets.map(item=>item.id);
@@ -1059,7 +1079,7 @@ function changeOrderField(order,fieldName,proposed=order[fieldName]){
      });
    },label+'已更新'+(affectedRelated.length?'，已同步 '+affectedRelated.length+' 笔关联订单':''),[order.id]);
  },false);
- if(isType)bindOrderSync(order,syncIds);
+ if(isType)bindOrderSync(order,syncIds,hasOpenBills);
 }
 
 function historyDialog(o,filter='全部'){
@@ -1169,22 +1189,28 @@ function prd(){
  field('固定操作','操作列固定在右侧。按角色显示跟进、操作记录、修改催收类型及修改追回金额等操作。'),
  field('共用字段','催收列表的逾期账单数使用逾期期数，收货地址使用收货人地址。平台、推广渠道、店铺、跟进状态等共用字段沿用原分栏。'),
  field('统一结果','按订单唯一标识关联账单、当前催收归属、最新跟进和追回数据。'+key('每单一行')+'，不按客户合单，多条跟进不重复计数。'))+
- part(3,'需求内容',field('何时可以修改催收类型',key('商城运营（管理员）可修改全员催收和平台催收订单')+'，适用于任一逾期类型。商家账号和催收员账号没有修改权限。'),
+ part(3,'需求内容',field('何时可以修改催收类型',key('商城运营（管理员）可修改仍有未结清逾期账单的订单')+'，全员催收和平台催收均适用。商家账号和催收员账号没有修改权限。'),
  field('如何修改与转派','单笔点“修改催收类型”，同页也可勾选符合条件的订单后点“批量修改催收”。目标为全员催收或平台催收。选择平台催收时必须指定催收员，也可在平台催收下转派。选择全员催收时清空指定催收员。'),
  field('修改后的影响','保存后更新催收类型和人员，保留逾期类型及原跟进记录。本条操作写入操作记录，当前页不再匹配的订单会移出并提示。'),
  field('更新跟进',key('分配后仍可更新')+'。选择状态并填写可选备注。每次确定追加记录，同状态也保留，当前行同步展示最新一次。'),
  field('商家后台跟进',key('商家可更新本店全员催收和平台催收订单的跟进情况')+'。商家保存后追加同一订单的跟进记录，运营侧可查看，保留商家账号、提交时间及来源。催收类型、催收员及追回金额仍由其原有权限控制。'),
  field('追回登记','管理员可修改平台催收订单的已追回设备价值和已追回其他金额。已追回账单金额只读，由账单实收自动生成。'),
- field('行内编辑','在跟进情况列通过下拉修改逾期类型和设备状态。确认后刷新该行并追加操作记录，取消保留原值。'),
- field('同步逾期类型','在“修改逾期类型”中打开关联订单弹层，确认选中的订单号后提交。当前订单和选中订单一并更新，每笔变化单独留痕。原型以同一下单人的可见订单演示。'),
+ field('行内编辑','在跟进情况列通过下拉修改设备状态，仍有未结清逾期账单时也可修改逾期类型。确认后刷新该行并追加操作记录，取消保留原值。'),
+ field('同步逾期类型','在“修改逾期类型”中打开关联订单弹层。样例仅展示同一下单人、可见且仍有未结清逾期账单的订单。确认提交后每笔变化单独留痕。'),
  field('加入黑名单','操作列打开“加入平台黑名单？”，备注必填且最多 300 字。成功后更新行状态并写入操作记录，原型使用本地模拟数据。'),
  field('列表操作','订单信息用标题分组。账单金额用蓝字浅灰底，退款、已付和应付租金用红色。订单号旁可复制编号。'),
  field('查看完整用户信息','收货信息、个人实名信息和下单信息中的蓝色字段均可点击，弹窗按分组查看完整内容。年龄随实名姓名展示，风控等级按低、中、高分别用绿、橙、红三色显示。列表和导出沿用脱敏样例，缺项显示“—”。'),
- field('过程追溯','点击“跟进记录”仅看沟通历史，“操作记录”同时看分配、分类、设备状态、跟进、追回与黑名单。'+key('转派不改写历史负责人')+'。'))+
+ field('过程追溯','点击“跟进记录”仅看沟通历史，“操作记录”同时看分配、分类、设备状态、跟进、追回与黑名单。'+key('转派不改写历史负责人')+'。')+
+ sec('逾期账单全部追回后的操作（评审方案）',
+ field('判断口径','账单系统确认当前逾期账单全部结清，未结清期数和剩余金额均为 0。订单行显示「账单已追回」，保留历史逾期分类、催收归属及回款明细。设备状态和订单履约状态分别判断。'),
+ field('继续支持','更新跟进情况、查看操作记录及回款明细。跟进可用于结案确认、设备和其他事项记录，按原角色权限办理。'),
+ field('置灰','修改逾期类型和修改催收类型置灰。账单已结清的订单不可参加批量修改催收或关联订单的逾期类型同步。'),
+ field('按原权限保留','设备状态仍可登记。修改追回金额只处理设备价值及其他金额，已追回账单金额继续由实收计算。加入黑名单需要独立核实风控依据，由管理员填写原因并确认。'),
+ field('待确认','正式上线前确认结清取值、冲销后是否恢复操作，以及历史分类更正的审批方式。原型按上述限制演示。')))+
  part(4,'账单回款自动统计',paymentRules(),paymentDetailsRules(),
  field('历史人工金额','保留历史人工登记供对账。有凭证的历史金额核对后按账单明细补录。缺少明细的累计值保留待核对。历史人工值不叠加至自动累计。'),
  field('模块入口','正式入口为运营 → 数据 → 风控数据统计 → 催收回款。评审时可在列表上方「催收回款」核对催收员汇总，也可继续模拟新的到账。'))+
- part(5,'原型操作',p({admin:'默认列表前 3 笔订单已预置回款，依次覆盖小程序用户主动支付、应收支付单和批量核销。点击右侧「追回情况」中的蓝色金额即可查看明细。',cs:'当前模拟催收员甲，可查看和跟进本人负责的订单。',merchant:'当前模拟雕马租赁旗舰店。可更新本店两种催收类型的跟进情况，并查看操作记录。'}[role]),
+ part(5,'原型操作',p({admin:'默认列表前 3 笔订单已预置回款，依次覆盖小程序用户主动支付、应收支付单和批量核销。第一笔的逾期账单已全部追回，另两笔仍有未结清逾期账单。点击蓝色金额查看明细。',cs:'当前模拟催收员甲，可查看和跟进本人负责的订单。',merchant:'当前模拟雕马租赁旗舰店。可更新本店两种催收类型的跟进情况，并查看操作记录。'}[role]),
  p('商品、用户、账单等字段随订单行直接展示。表格可横向滚动，右侧操作列固定。'),
  p('顶部“方案对比”可查看两版差异。“本次新增”标在追回情况列标题，用于指出合并新增的列。可拖动分隔条，双击或按 Home 恢复。'),
  p('模拟数据截至 '+db.cutoff+'（北京时间），未连接后台。'+(localOK?'当前浏览器保存模拟操作，恢复样例会重置本页记录。':'当前浏览器不支持本地存储，关闭后模拟修改丢失。')+' 未纳入本次评审的菜单仅展示入口。'))+
