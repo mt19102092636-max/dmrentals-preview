@@ -403,7 +403,7 @@ function operations(order){
  ${admin?'<button class="link" data-act="type">修改逾期类型</button>':''}
  <button class="link" data-act="log">操作记录</button>
 
- ${canAssign(order)?`<button class="link" data-act="assign">${order.cs?'修改催收类型':'分配催收员'}</button>`:''}
+ ${canAssign(order)?`<button class="link" data-act="assign">修改催收类型</button>`:''}
  ${canRecover(order)?'<button class="link" data-act="recovery">修改追回金额</button>':''}
  ${admin?(isBlacklisted(order)?'<span class="blacklisted">已加入黑名单</span>':'<button class="link" data-act="black">加入黑名单</button>'):''}
  </td>`;
@@ -587,11 +587,11 @@ function dimension(k,label,names,values){
 function results(){
  const list=rows(),pages=Math.max(1,Math.ceil(list.length/view.size)),batch=role==='admin';
  view.page=Math.min(view.page,pages);const shown=list.slice((view.page-1)*view.size,view.page*view.size);
- const groups=[modes[view.mode-1],types[view.tab-1]].filter(Boolean);
+ const groups=[types[view.tab-1],modes[view.mode-1]].filter(Boolean);
  const extras=Object.keys(view.filter).filter(k=>view.filter[k]&&view.filter[k]!=='全部');
  $('results').innerHTML=`<div class="cross">
- ${dimension('mode','催收类型',modes,modes)}
- ${dimension('tab','逾期类型',types,types)}</div>
+ ${dimension('tab','逾期类型',types,types)}
+ ${dimension('mode','催收类型',modes,modes)}</div>
  <div class="tools"><span class="ncount">共 <b>${list.length}</b> 笔</span>
  ${batch?`<button id="batch">批量修改催收</button><span class="muted" id="selected"></span>`:''}
  <button class="link watch" id="todayChanges">今日新增</button>
@@ -715,8 +715,8 @@ function assign(orders,batch=false){
  const o=orders[0];
  modal(batch?'批量修改催收':'修改催收类型',(batch?`<div class="context">已选 ${orders.length} 笔订单<br>${orders.map(a=>a.id).join('、')}</div>`:context(o))+`<label class="formfield"><span><em>*</em> 催收类型</span><select id="mode">${optionList('请选择催收类型',modes)}</select></label>
  <label class="formfield" id="ownerRow" hidden><span><em>*</em> 催收员</span><select id="owner"><option value="">请选择催收员</option>${Object.keys(members).map(m=>`<option value="${m}">${who(m)}</option>`).join('')}</select></label><div id="hint" class="context"></div>`,
- sec('原有分配入口',p('未指定个人时从“分配催收员”进入，已分配时从“修改催收类型”转派。同页仅可勾选支持分配的订单。商家催收订单不参与单笔和批量分配。'),field('催收类型','必选全员催收、平台催收或商家催收。'),field('催收员','选择平台催收时'+key('必须指定催收员')+'。读取可用账号及姓名，其他类型样例清空指定人。'))+
- sec('分配后的变化',p('仅对归属有变化的订单逐笔记录原值、新值、操作人和时间。'+key('不覆盖最后跟进，也不计入跟进次数')+'。再次分配后由新负责人继续追加。'),p('仅变更催收归属，订单号和逾期分类不变。若不再匹配筛选条件，订单移出当前结果并提示。'+key('全员可见范围及转派权限待确认')+'。'),p('未选择必填值或全部无变化时提示并停留。取消不保存，保存返回原页并应用原筛选。')),
+ sec('修改入口',p('全员催收和平台催收订单从“修改催收类型”进入，可更改催收归属或转派人员。商家催收订单的单笔入口隐藏，批量勾选不可用。'),field('催收类型','必选全员催收、平台催收或商家催收。'),field('催收员','选择平台催收时'+key('必须指定催收员')+'。读取可用账号及姓名，其他类型样例清空指定人。'))+
+ sec('分配后的变化',p('仅对归属有变化的订单逐笔记录原值、新值、操作人和时间。'+key('不覆盖最后跟进，也不计入跟进次数')+'。再次分配后由新负责人继续追加。'),p('修改催收类型只更新催收归属及指定人员，原逾期类型继续保留。若不再匹配筛选条件，订单移出当前结果并提示。'+key('全员可见范围及转派权限待确认')+'。'),p('未选择必填值或全部无变化时提示并停留。取消不保存，保存返回原页并应用原筛选。')),
  '确认',()=>{
  if(orders.some(order=>!canAssign(byId(order.id))))return fail('订单催收类型或权限已变化。');
  const mode=$('mode').value,cs=mode===modes[1]?$('owner').value:'';
@@ -725,7 +725,7 @@ function assign(orders,batch=false){
  const time=now();commit(d=>d.orders.filter(a=>ids.includes(a.id)).forEach(a=>{let before=desc(a);a.mode=mode;a.cs=cs;a.log.unshift({kind:'分配',before,after:desc(a),owner:cs,user:actor(),time,source:origin()})}),`已修改 ${ids.length} 笔订单，原跟进记录已保留`,ids)
  },false);
  if(!batch){$('mode').value=o.mode;$('owner').value=o.cs}
- $('mode').onchange=()=>{let m=$('mode').value;$('ownerRow').hidden=m!==modes[1];$('hint').textContent=m&&m!==modes[1]?'当前类型不指定个人，原跟进记录保留。保存为商家催收后，分配和修改追回入口隐藏。':'分配或转派后仍可更新跟进情况。历史记录不会清空。';$('error').textContent=''};$('mode').onchange()
+ $('mode').onchange=()=>{let m=$('mode').value;$('ownerRow').hidden=m!==modes[1];$('hint').textContent=m&&m!==modes[1]?'当前类型不指定个人，原跟进记录保留。保存为商家催收后，修改催收类型和修改追回金额入口隐藏。':'分配或转派后仍可更新跟进情况。历史记录不会清空。';$('error').textContent=''};$('mode').onchange()
 }
 
 function recoveryDialog(o){
@@ -990,7 +990,7 @@ const differences=[
 $('compare').onclick=()=>modal('方案对比',
  `<table class="comparison"><thead><tr><th>对比项</th><th>原版 · 双列表</th><th>新版 · 合并版</th></tr></thead><tbody>${differences.map(row=>`<tr>${row.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`,
  sec('评审建议',p('对比表说明原有双列表和合并版的入口、字段及操作差异。'))+
- sec('建议走查',p('① 找到第二笔全员催收的订单，选择“分配催收员”，改为平台催收并指定催收员甲。'),p('② 更新跟进情况，筛选“平台催收”和“待跟进”，核对同一订单。'),p('③ 修改追回金额或转派，再从操作记录查看历史。'))+
+ sec('建议走查',p('① 找到第二笔全员催收的订单，选择“修改催收类型”，改为平台催收并指定催收员甲。'),p('② 更新跟进情况，筛选“平台催收”和“待跟进”，核对同一订单。'),p('③ 修改追回金额或转派，再从操作记录查看历史。'))+
  sec('上线前提',p('确认'+key('数据权限、操作权限和导出权限')+'后再决定是否撤销原菜单。两版均可实现分配后跟进留痕。')),'',null,false);
 function prd(){
  const part=(i,t,...content)=>`<section class="prd-section">${sec('<i>0'+i+'</i>'+t,...content)}</section>`;
@@ -999,14 +999,15 @@ function prd(){
  $('prd').innerHTML=`<h2>${origin()} · 合并版</h2><div class="prd-focus">沿用逾期订单列表。订单、商品、用户、账单和跟进信息直接显示在每一行，新增一列「追回情况」。</div>`+
  part(1,'需求背景与目的',p('业务反馈，订单分配后无法持续更新跟进情况。运营与催收员还要跨菜单核对处理进度和追回金额。合并后可在一处完成处理并追溯全过程。'))+
  part(2,'两个列表怎么合并',field('统一入口','商城 → 订单管理 → '+key('逾期订单列表')+'。原催收管理下保留应收支付单列表。'),
- field('交叉筛选','原催收列表的“平台、商家”归入催收类型，补齐全员催收。逾期分类独立保留。选择'+key('平台催收 × 待跟进')+'，就能查到同时符合两项的订单。'),
+ field('交叉筛选','第一行是逾期类型，沿用逾期订单列表的查单维度。第二行是催收类型，包含全员、平台和商家。'+key('两行可按任意顺序选择，查询结果取交集')+'。例如“待跟进 × 平台催收”同时满足两个条件，选项数量也按另一行条件更新。'),
+ field('与业务分配的区别','逾期类型用于标记订单的逾期分类，催收类型用于确定催收归属。可以先看逾期分类，再按实际归属修改催收类型。'+key('修改任一字段时保留另一字段的原值')+'。如需按逾期分类自动分配催收归属，规则待业务确认。'),
 
  field('原有列','按原顺序显示订单信息、商品信息、用户信息、账单信息和跟进情况。每个订单占一行，逾期金额、当前催收员和最新跟进集中在原“跟进情况”列。'),
  field('新增列','在跟进情况与操作之间新增'+key('追回情况')+'，逐项展示已追回账单金额、已追回设备价值、已追回其他金额。统一显示最新登记的累计值，单位为元。'),
- field('固定操作','操作列固定在右侧。商家催收订单可更新跟进、查看操作记录，分配催收员和修改追回金额按催收类型隐藏。'),
+ field('固定操作','操作列固定在右侧。商家催收订单可更新跟进、查看操作记录，修改催收类型和修改追回金额按催收类型隐藏。'),
  field('共用字段','催收列表的逾期账单数使用逾期期数，收货地址使用收货人地址。平台、推广渠道、店铺、跟进状态等共用字段沿用原分栏。'),
  field('统一结果','按订单唯一标识关联账单、当前催收归属、最新跟进和追回数据。'+key('每单一行')+'，不按客户合单，多条跟进不重复计数。'))+
- part(3,'需求内容',field('分配与转派','全员催收订单可转平台并指定人员，已分配的平台催收订单可转派。 '+key('商家催收不支持单笔或批量分配')+'，列表隐藏催收员姓名、账号及分配入口。'),
+ part(3,'需求内容',field('分配与转派','通过“修改催收类型”进入，选择平台催收时需指定催收员，已分配订单可在此转派。'+key('商家催收不支持单笔或批量分配')+'，列表隐藏催收员姓名、账号及修改催收类型入口。'),
  field('更新跟进',key('分配后仍可更新')+'。选择状态并填写可选备注。每次确定追加记录，同状态也保留，当前行同步展示最新一次。'),
  field('追回登记','平台催收订单可由管理员修改三项追回金额。商家催收的追回情况可查看，修改入口隐藏。'),
  field('行内编辑','在跟进情况列通过下拉修改逾期类型和设备状态。确认后刷新该行并追加操作记录，取消保留原值。'),
@@ -1019,7 +1020,7 @@ function prd(){
  p('商品、用户、账单等字段随订单行直接展示。表格可横向滚动，右侧操作列固定。'),
  p('顶部“方案对比”可查看两版差异。“本次新增”标在追回情况列标题，用于指出合并新增的列。可拖动分隔条，双击或按 Home 恢复。'),
  p('模拟数据截至 '+db.cutoff+'（北京时间），未连接后台。'+(localOK?'当前浏览器保存模拟操作，恢复样例会重置本页记录。':'当前浏览器不支持本地存储，关闭后模拟修改丢失。')+' 未纳入本次评审的菜单仅展示入口。'))+
- part(5,'查询、计数与保存',field('组合条件','两行可各选一项，点击立即查询并回到第 1 页。“全部”仅解除本行条件。上方条件点查询生效，重置清空所有筛选。'),
+ part(5,'查询、计数与保存',field('组合条件','两行各选一项，任意顺序都得到相同结果，点击立即查询并回到第 1 页。“全部”仅解除本行条件。上方条件点查询生效，重置清空所有筛选。'),
  field('数量','每个选项按当前权限、已提交查询条件和另一行选项统计去重订单数，含全部分页。总笔数按两行交集计算。'),
  field('跟进情况','按有无成功跟进记录区分已跟进和未跟进。“跟进状态”只对最新记录匹配。'+key('逾期类型“待跟进”和是否已有跟进记录独立')+'。'),
  field('提交后','刷新当前行最新记录和两组计数。订单不再匹配时移出结果并提示。保留查询、排序、页码与表格滚动位置，末页为空则回退。'))+
