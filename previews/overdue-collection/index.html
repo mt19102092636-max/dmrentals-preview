@@ -167,6 +167,11 @@ h3 i{font-style:normal;color:#26765b;font-size:12px}.prd-content p,.modal-contex
 .group-follow .row-fields>div{grid-template-columns:65px minmax(0,1fr)}
 .group-recovery .row-fields>div{display:block;margin-bottom:9px}
 .group-recovery .row-fields dd{margin-top:1px;font-size:13px}
+.group-recovery .recovered-bill-link{color:#246fbd}
+.group-recovery .recovered-bill-link:hover{text-decoration:underline}
+.payment-detail-grid table{min-width:540px;font-size:13px}
+.payment-detail-grid th,.payment-detail-grid td{padding:10px 8px}
+.payment-detail-grid .payment-amount{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .field-subhead{font-weight:650;font-size:12px;margin:9px 0 3px;color:#30483f}
 .field-subhead:first-child{margin-top:0}
 .field-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(231px,100%),1fr));gap:10px}
@@ -423,7 +428,8 @@ function recoveryText(values){return values.map((v,i)=>['账单','设备','其�
 // Shared field definitions keep the list, order popup, CSV and PRD in sync.
 const sumPaymentCents=payments=>payments.reduce((total,payment)=>total+payment.cents,0);
 const creditedPayments=(data=db)=>data.payments.filter(payment=>payment.owner);
-const recoveredBillAmount=(order,data=db)=>sumPaymentCents(creditedPayments(data).filter(payment=>payment.orderId===order.id))/100;
+const orderPayments=(order,data=db)=>creditedPayments(data).filter(payment=>payment.orderId===order.id);
+const recoveredBillAmount=(order,data=db)=>sumPaymentCents(orderPayments(order,data))/100;
 function paymentOwner(order){
  return order.type==='恶意'&&order.badDebt&&order.mode===modes[1]&&Object.hasOwn(members,order.cs)?order.cs:'';
 }
@@ -512,8 +518,8 @@ const listFields=[
  ]},
  {id:'recovery',label:'追回情况',width:136,fields:recoveryLabels.map((label,i)=>[
    label,o=>yuan(i===0?recoveredBillAmount(o):o.recovered[i]),
-   ['取符合催收回款条件的账单实收累计，系统自动计算。','取已追回设备的累计登记价值。','取其他追回款的累计登记值。'][i],
-   'money recovery-field'
+   ['取符合催收回款条件的账单实收累计，系统自动计算。点击列表金额查看当前订单的回款明细。','取已追回设备的累计登记价值。','取其他追回款的累计登记值。'][i],
+   i===0?'money recovery-field recovered-bill':'money recovery-field'
  ])}
 ];
 const fieldEntries=group=>group.fields??group.sections.flatMap(section=>section.fields);
@@ -533,6 +539,10 @@ function fieldList(fields,order,entry,inList,userSection){
    const value=cellValue(get(order,entry));
    let displayed=esc(value);
    if(kind?.includes('money')&&value!=='—')displayed=`<b class="${kind.includes('warn')?'money':'amount-value'}">¥${displayed}</b>`;
+   if(inList&&kind?.includes('recovered-bill')){
+     displayed=`<button class="link amount-value recovered-bill-link" type="button" data-act="paymentDetails"
+       aria-haspopup="dialog" aria-label="查看订单 ${esc(order.id)} 的回款明细，已追回账单金额 ¥${esc(value)}">¥${esc(value)}</button>`;
+   }
 
    if(kind==='days')displayed=tag(numeric(value,'天'),'warm');
    const unit={months:'个月',quantity:'件',age:'岁'}[kind];
@@ -663,7 +673,7 @@ function results(){
  const actions={
    edit,log:order=>historyDialog(order),history:order=>historyDialog(order,'跟进'),
    assign:order=>assign([order]),type:order=>changeOrderField(order,'type'),
-   info,black:addToBlacklist,recovery:recoveryDialog,copy:copyOrderId,
+   info,black:addToBlacklist,recovery:recoveryDialog,paymentDetails:paymentDetailsDialog,copy:copyOrderId,
    reveal:(order,button)=>revealUserInfo(order,button.dataset.section)
  };
  all('[data-act]',grid).forEach(button=>button.onclick=()=>{
@@ -767,7 +777,7 @@ function recoveryDialog(o){
  if(!canRecover(o))return feedback('仅管理员可修改平台催收订单的设备及其他追回金额');
  const values=[recoveredBillAmount(o),...o.recovered.slice(1)];
  modal('修改追回金额',context(o)+
- `<label class="formfield recField"><span>${recoveryLabels[0]}</span><div><input id="r0" value="${values[0].toFixed(2)}" readonly><small>根据已入账的合格账单实收自动统计</small></div></label>`+
+ `<div class="formfield recField"><span>${recoveryLabels[0]}</span><div><b>${money(values[0])}</b><br><small>系统自动统计，明细可从列表金额打开。</small></div></div>`+
  recoveryLabels.slice(1).map((label,index)=>`<label class="formfield recField"><span>${label}</span><input inputmode="decimal" id="r${index+1}" value="${values[index+1].toFixed(2)}" placeholder="请输入累计金额"></label>`).join(''),
  paymentRules()+sec('手工登记',p('设备价值和其他金额可填写累计值，单位为元，最多两位小数。保存后更新列表和导出，追加变更记录。设备价值和其他金额单独展示。')),
  '确认',()=>{
@@ -791,6 +801,29 @@ function recoveryDialog(o){
      current.recovered=[current.recovered[0],...manual];
    },'设备及其他追回金额已更新，操作记录已保留',[o.id]);
  },false);
+}
+
+function paymentDetailsRules(){
+ return sec('查看订单回款明细',
+ p('点击「追回情况」列中的「已追回账单金额」，按当前订单查看已计入催收回款的账单实收明细。金额和明细只读。'),
+ field('展示字段','账单编号、支付入口、实收金额、入账时间、归属催收员。金额以元为单位，保留两位小数。入账时间按北京时间倒序展示，归属显示入账时的催收员姓名和账号。'),
+ field('合计与权限','明细实收合计与列表金额一致。¥0.00 也可点击查看空状态。原型沿用订单可见范围，关闭后返回原列表位置。'));
+}
+
+function paymentDetailsDialog(order){
+ if(!visible(order))return feedback('当前角色无法查看该订单');
+ const payments=orderPayments(order).sort((a,b)=>b.receivedAt.localeCompare(a.receivedAt));
+ const rows=payments.map(payment=>`<tr>
+   <td>${esc(payment.billId)}</td><td>${esc(paymentSources[payment.channel])}</td>
+   <td class="payment-amount">${money(payment.cents/100)}</td><td>${esc(payment.receivedAt)}</td>
+   <td>${esc(who(payment.owner))}</td></tr>`).join('');
+ modal('回款明细',
+ `<div class="context"><b>订单 ${esc(order.id)}</b><br>已追回账单金额　<b>${money(sumPaymentCents(payments)/100)}</b>　<small>共 ${payments.length} 笔</small></div>
+ <div class="tablewrap payment-detail-grid" tabindex="0" aria-label="当前订单回款明细">
+ <table><thead><tr><th scope="col">账单编号</th><th scope="col">支付入口</th>
+ <th scope="col" class="payment-amount">实收金额</th><th scope="col">入账时间</th><th scope="col">归属催收员</th></tr></thead>
+ <tbody>${rows||'<tr><td colspan="5" class="empty">该订单暂无已入账的催收回款。</td></tr>'}</tbody></table></div>`,
+ paymentDetailsRules(),'',null,false);
 }
 
 function collectionPayments(channel=0,result=''){
@@ -1111,7 +1144,7 @@ function prd(){
  field('列表操作','订单信息用标题分组。账单金额用蓝字浅灰底，退款、已付和应付租金用红色。订单号旁可复制编号。'),
  field('查看完整用户信息','收货信息、个人实名信息和下单信息中的蓝色字段均可点击，弹窗按分组查看完整内容。年龄随实名姓名展示，风控等级按低、中、高分别用绿、橙、红三色显示。列表和导出沿用脱敏样例，缺项显示“—”。'),
  field('过程追溯','点击“跟进记录”仅看沟通历史，“操作记录”同时看分配、分类、设备状态、跟进、追回与黑名单。'+key('转派不改写历史负责人')+'。'))+
- part(4,'账单回款自动统计',paymentRules(),
+ part(4,'账单回款自动统计',paymentRules(),paymentDetailsRules(),
  field('历史人工金额','保留历史人工登记供对账。有凭证的历史金额核对后按账单明细补录。缺少明细的累计值保留待核对。历史人工值不叠加至自动累计。'),
  field('模块入口','正式入口为运营 → 数据 → 风控数据统计 → 催收回款。评审时可点击列表上方「催收回款」模拟三类账单到账，分别核对该订单的累计和催收员的汇总。'))+
  part(5,'原型操作',p({admin:'点击「催收回款」选择收款入口并模拟到账。切换左侧「商家后台」可验证两类本店订单的跟进保存。',cs:'当前模拟催收员甲，可查看和跟进本人负责的订单。',merchant:'当前模拟雕马租赁旗舰店。可更新本店两种催收类型的跟进情况，并查看操作记录。'}[role]),
