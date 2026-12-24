@@ -135,9 +135,6 @@ h3 i{font-style:normal;color:#26765b;font-size:12px}.prd-content p,.modal-contex
 
 
 
-.table-guide{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;color:#64736c;font-size:12px}
-.table-guide label{display:flex;align-items:center;gap:7px;white-space:nowrap}
-.table-guide select{width:115px;height:29px;font-size:12px}
 .unified{width:100%;min-width:var(--table-min-width);table-layout:fixed}
 .unified th,.unified td{padding-inline:9px}
 .unified .check{width:28px;padding-inline:4px}
@@ -211,15 +208,37 @@ h3 i{font-style:normal;color:#26765b;font-size:12px}.prd-content p,.modal-contex
 .risk-text.risk-low{color:#168454}
 .risk-text.risk-medium{color:#bb610b}
 .risk-text.risk-high{color:#c32933}
-.type-sync-table{max-height:min(35vh,295px);margin:10px 0}
-.type-sync-table table{min-width:560px}
-.type-sync-table th,.type-sync-table td{padding:8px 7px}
-.type-sync-table td:first-child{width:31px;text-align:center}
-.sync-chooser{margin:0 0 14px;background:#f7f9f8;padding:10px;border:1px solid var(--line);border-radius:4px}
-.sync-chooser .flex{justify-content:space-between;flex-wrap:wrap}
-.sync-chooser .flex:last-child{justify-content:flex-end}
-.sync-chooser .flex button{padding:5px 11px}
-.sync-chosen{overflow-wrap:anywhere;margin-top:4px}
+
+.order-sync-trigger{min-height:34px;text-align:left;white-space:normal}
+.order-sync-selection{overflow-wrap:anywhere;margin-top:4px}
+.order-picker{width:min(1000px,calc(100% - 24px));max-width:none;max-height:calc(100vh - 32px);padding:0;border:1px solid #dde4e7;border-radius:6px;color:var(--ink);background:white;box-shadow:0 16px 50px #17222b40}
+.order-picker::backdrop{background:#18252b73}
+.order-picker-head,.order-picker-footer{position:sticky;z-index:4;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:15px 19px}
+.order-picker-head{top:0;border-bottom:1px solid var(--line)}
+.order-picker-head h2{margin:0;font-size:17px;font-weight:600}
+.order-picker-head button{font-size:20px;line-height:1;padding:3px 6px;border:0;color:#788680}
+.order-picker-body{padding:16px 19px 18px}
+.order-picker .order-picker-grid{max-height:min(48vh,420px)}
+.order-picker-grid table{table-layout:fixed;min-width:892px}
+.order-picker-grid th,.order-picker-grid td{padding:9px 8px;border-right:1px solid #e2e8ec;text-align:left}
+.order-picker-grid th:first-child,.order-picker-grid td:first-child{text-align:center;width:36px}
+.order-picker-grid th:nth-child(2){width:122px}
+.order-picker-grid th:nth-child(5){width:116px}
+.order-picker-grid th:nth-child(6){width:51px}
+.order-picker-grid th:nth-child(10){width:116px}
+.order-picker-grid tbody tr:nth-child(even) td{background:#f8fafb}
+.order-picker-grid tbody tr.is-selected td{background:#eef7ef}
+.order-picker-grid .picker-id{cursor:pointer;white-space:normal}
+.order-picker-grid .empty{text-align:center;padding:24px 10px}
+.order-picker-pager{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;color:#61706b}
+.order-picker-pager select{width:93px;height:30px}
+.order-picker-pager button{padding:4px 9px;line-height:1.2}
+.order-picker-pager button[aria-current="page"]{background:#eaf6e9;border-color:#c4e2c4;color:#3b7335;font-weight:650}
+.order-picker-jump{display:flex;align-items:center;gap:5px}
+.order-picker-jump input{width:50px;height:30px}
+.order-picker-footer{bottom:0;border-top:1px solid var(--line)}
+.order-picker-footer .primary{min-width:72px}
+@media(max-width:580px){.order-picker-head,.order-picker-footer,.order-picker-body{padding-inline:12px}}
 .blacklisted{display:block;text-align:center;color:#7a4f50;font-size:12px;margin-top:2px}
 #blacklistNote{height:76px}
 .blacklist-foot .primary{order:-1}
@@ -255,6 +274,17 @@ h3 i{font-style:normal;color:#26765b;font-size:12px}.prd-content p,.modal-contex
 <div class="appmain"><div class="crumb"><button id="navToggle" aria-label="展开或收起商城菜单" data-icon="menu"></button><span id="breadcrumb"></span><div class="shortcut" id="shortcut"></div></div><div class="surface" id="view"></div></div></div></main>
 <div class="separator" id="separator" role="separator" aria-label="调整原型与 PRD 宽度" aria-orientation="vertical" aria-valuemin="280" tabindex="0" title="拖动调整，左右键微调，双击或 Home 恢复默认"></div><aside class="prototype-prd" id="prdPanel"><div class="prd-head"><b><span data-icon="doc"></span>需求说明 · PRD</b><button id="prdToggle">收起</button></div><article class="prd-content" id="prd"></article></aside></div></div>
 <div class="overlay" id="overlay" hidden><div class="modal-layout"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><header class="modal-head"><h2 id="modalTitle"></h2><button id="modalClose" aria-label="关闭弹窗">×</button></header><div id="modalBody"></div><footer class="modal-foot" id="modalFoot"></footer></section><aside class="modal-context-prd" id="modalPrd"></aside></div></div>
+
+<dialog id="relatedOrderPicker" class="order-picker" aria-labelledby="relatedOrderTitle">
+ <header class="order-picker-head">
+  <h2 id="relatedOrderTitle">关联订单</h2><button id="relatedOrderClose" type="button" aria-label="关闭关联订单" autofocus>×</button>
+ </header>
+ <div class="order-picker-body" id="relatedOrderBody"></div>
+ <footer class="order-picker-footer">
+  <span id="relatedOrderSelected" class="muted" aria-live="polite"></span>
+  <button id="relatedOrderConfirm" type="button" class="primary">确认</button>
+ </footer>
+</dialog>
 <div class="toast" role="status" id="toast" hidden></div>
 <script>
 'use strict';
@@ -569,7 +599,6 @@ function results(){
  ${groups.length||extras.length?`<div class="applied"><span>当前结果　${[...groups,...extras.map(k=>esc(view.filter[k]))].join(' × ')}</span><button class="link" id="clearAll">清空条件</button></div>`:''}
 
 
- <div class="table-guide"><span>横向滚动查看全部列</span><label>定位列 <select id="columnJump" aria-label="定位列"><option value="">请选择</option>${listFields.map(group=>`<option value="${group.id}">${group.label}</option>`).join('')}</select></label></div>
  <div class="tablewrap" id="grid" tabindex="0" aria-label="逾期订单列表，可横向滚动">
  <table class="unified" style="--table-min-width:${listFields.reduce((sum,group)=>sum+group.width,0)+(batch?136:108)}px"><thead><tr>
  ${batch?'<th scope="col" class="check"><input type="checkbox" aria-label="全选本页" id="checkAll"></th>':''}
@@ -581,16 +610,6 @@ function results(){
 
  const grid=$('grid');
  grid.scrollTo(view.x,view.y);
-
- $('columnJump').onchange=event=>{
-   const column=$('col-'+event.target.value);
-   if(column){
-     grid.scrollLeft+=column.getBoundingClientRect().left-grid.getBoundingClientRect().left-1;
-     snapshot();
-   }
-   event.target.value='';
- };
-
 
  $('size').onchange=e=>{view.size=parseInt(e.target.value);first()};
  $('sort').selectedIndex=view.sort;$('sort').onchange=e=>{view.sort=e.target.selectedIndex;first()};
@@ -673,23 +692,23 @@ function context(o){
 }
 const optionList=(empty,values)=>`<option value="">${empty}</option>${opts(values)}`;
 function edit(o){
- const e=latest(o),related=db.orders.filter(a=>a.id!==o.id&&a.cid===o.cid&&visible(a));
- const sync=`<div class="formfield"><span>同步跟进记录</span><div>${related.length?`<details class="pick"><summary id="syncLabel">请选择订单号（选填）</summary>${related.map(a=>`<label><input class="sync" type="checkbox" value="${a.id}">${a.id} · ${name(a.cs)}</label>`).join('')}</details>`:'<span class="muted">暂无可同步的关联订单</span>'}</div></div>`;
+ const e=latest(o);
+ const syncIds=new Set();
  modal('更新跟进情况',context(o)+`<div class="flex"><b>上次跟进</b>${e?tag(e.status):'暂无跟进记录'}<small>${e?operators[e.user]+' · '+e.time:''}</small></div>${e?`<div class="muted note">${esc(e.note||'—')}</div>`:''}
- <label class="formfield"><span><em>*</em> 跟进状态</span><select id="status">${optionList('请选择跟进状态',states)}</select></label>${sync}
+ <label class="formfield"><span><em>*</em> 跟进状态</span><select id="status">${optionList('请选择跟进状态',states)}</select></label>${orderSyncField('同步跟进记录')}
  <label class="formfield"><span>备注</span><div><textarea id="note" placeholder="请输入本次沟通结果或下次跟进安排" maxlength="300"></textarea><small class="count" id="count">0/300</small></div></label>
  <small>保存后新增一条跟进记录，原记录保留。</small>`,
  sec('入口与适用范围',p(origin()+' → 操作 → 更新跟进情况。'+key('已分配订单仍可继续跟进')+'，打开时展示上次结果，本次表单留空。'))+
- sec('字段规则',field('订单编号、下单人','取当前行，编号唯一且只读。逾期类型、天数和金额来自订单与账单。'),field('当前催收员','显示分配关系中的姓名与账号，未指定显示“暂无”。跟进不会改变归属。'),field('上次跟进','展示最近一次成功保存的状态、提交人、时间和备注。首次显示“暂无跟进记录”。'),field('跟进状态',key('必选一项')+'，沿用后台字典。允许与上次相同，仍需留痕。样例略去测试项并规范了电话状态名称。'),field('同步跟进记录','选填，默认只写当前订单。样例仅列同一客户且有权限的其他订单。勾选后各追加一次，保留来源单号，各自归属不变。'+key('可同步范围及失败处理待确认')+'。'),field('备注','选填，最多 '+key('300 字')+'，保留换行，去除首尾空白，空值显示“—”。'))+
+ sec('字段规则',field('订单编号、下单人','取当前行，编号唯一且只读。逾期类型、天数和金额来自订单与账单。'),field('当前催收员','显示分配关系中的姓名与账号，未指定显示“暂无”。跟进不会改变归属。'),field('上次跟进','展示最近一次成功保存的状态、提交人、时间和备注。首次显示“暂无跟进记录”。'),field('跟进状态',key('必选一项')+'，沿用后台字典。允许与上次相同，仍需留痕。样例略去测试项并规范了电话状态名称。'),field('同步跟进记录','选填，默认只写当前订单。点击“请选择订单号”打开独立的关联订单弹层。勾选并确认后回填订单号，保存跟进时才为所选订单追加记录。样例仅列同一客户且有权限的其他订单。'+key('可同步范围及失败处理待确认')+'。'),field('备注','选填，最多 '+key('300 字')+'，保留换行，去除首尾空白，空值显示“—”。'))+
  sec('保存与异常',p('确定后记录登录账号、提交时间、来源、当时催收员及状态变化。'+key('当前行立即显示最新跟进')+'，不改变逾期类型、设备或账单。'),p('未选状态就地提示。提交中禁用确定，失败保留输入。建议服务端按提交标识去重，权限或归属变化时拒绝并提示重新核对。取消、关闭或 Esc 均不写入。')),
  '确定',()=>{
  const status=$('status').value,note=$('note').value.trim();if(!status){$('status').focus();return fail('请选择跟进状态')}if(note.length>300)return fail('备注不能超过 300 字');
- const ids=[o.id,...all('.sync:checked').map(c=>c.value)],time=now();
- if(ids.some(id=>!visible(byId(id))||byId(id).cid!==o.cid))return fail('订单范围已变化，请重新选择。');
+ const ids=[o.id,...syncIds],time=now();
+ if(!visible(byId(o.id))||!canSyncSelection(o,syncIds))return fail('订单范围已变化，请重新选择。');
  commit(d=>d.orders.filter(a=>ids.includes(a.id)).forEach(a=>a.log.unshift({kind:'跟进',time,user:actor(),owner:a.cs,source:origin(),prev:latest(a)?.status||'无',status,note,from:o.id===a.id?'':o.id,targets:a.id===o.id?ids.slice(1):[]})),ids.length>1?'跟进已保存，已同步 '+(ids.length-1)+' 笔关联订单':'跟进已保存，历史记录已追加',[o.id])
  });
  $('note').oninput=()=>{$('count').textContent=$('note').value.length+'/300'};$('status').onchange=()=>$('error').textContent='';
- all('.sync').forEach(c=>c.onchange=()=>{$('syncLabel').textContent='已选 '+all('.sync:checked').length+' 笔关联订单'})
+ bindOrderSync(o,syncIds)
 }
 function assign(orders,batch=false){
  if(!orders.length||orders.some(order=>!canAssign(order)))return feedback('当前订单不可分配催收员');
@@ -756,43 +775,100 @@ function addToBlacklist(order){
  };
 }
 
-function relatedForType(order){
+
+function relatedOrders(order){
  return db.orders.filter(other=>other.id!==order.id&&other.cid===order.cid&&visible(other));
 }
-function typeSyncFields(related){
- return `<div class="formfield"><span>同步逾期类型</span><div>
- <button type="button" id="typeSyncOpen" aria-expanded="false" aria-controls="typeSyncChooser" ${related.length?'':'disabled'}>请选择订单号</button>
- <div class="sync-chosen muted" id="typeSyncChosen">${related.length?'选填':'暂无可同步的关联订单'}</div></div></div>
- <section id="typeSyncChooser" class="sync-chooser" aria-label="关联订单" hidden>
- <div class="flex"><b>关联订单</b><small>同一下单人 · ${related.length} 笔</small></div>
- <div class="tablewrap type-sync-table"><table><thead><tr><th scope="col">选择</th><th scope="col">订单编号</th><th scope="col">商品</th><th scope="col">创建时间</th><th scope="col">订单状态</th><th scope="col">当前逾期类型</th></tr></thead>
- <tbody>${related.map(order=>`<tr><td><input class="type-sync-order" type="checkbox" value="${esc(order.id)}" aria-label="同步订单 ${esc(order.id)}"></td>
- <td class="id">${esc(order.id)}</td><td>${esc(order.product)}</td><td>${esc(order.created)}</td><td>${esc(order.stage)}</td><td>${esc(order.type)}</td></tr>`).join('')}</tbody></table></div>
- <div class="flex"><button type="button" id="typeSyncCancel">取消选择</button><button type="button" class="primary" id="typeSyncApply">确认选择</button></div>
- </section>`;
+function canSyncSelection(order,ids){
+ const allowed=new Set(relatedOrders(order).map(item=>item.id));
+ return [...ids].every(id=>allowed.has(id));
 }
-function bindTypeSync(selectedIds){
- const chooser=$('typeSyncChooser'),open=$('typeSyncOpen');
- const setOpen=value=>{
-   chooser.hidden=!value;
-   open.setAttribute('aria-expanded',String(value));
-   $('ok').disabled=value;
-   if(value)chooser.querySelector('input')?.focus();
-   else open.focus();
+function orderSyncField(label){
+ return `<div class="formfield"><span>${label}</span><div>
+ <button type="button" class="order-sync-trigger" id="orderSyncOpen" aria-haspopup="dialog" aria-expanded="false" aria-controls="relatedOrderPicker">请选择订单号</button>
+ <div class="order-sync-selection muted" id="orderSyncSummary" aria-live="polite">选填</div></div></div>`;
+}
+const relatedColumns=[
+ ['订单编号',o=>o.id],['分类',o=>({15232:'平板电脑',15233:'笔记本电脑',15236:'摄影航拍 / 无人机'})[o.productId]||'手机 / 智能手机'],
+ ['商品',o=>o.product],['规格',o=>o.spec],['件数',o=>o.quantity],['店铺',o=>o.shop],
+ ['商品租金',o=>yuan(o.rent)],['购买价',o=>yuan(o.buyPrice)],['创建时间',o=>o.created],
+ ['订单状态',o=>o.stage],['逾期天数',o=>o.days]
+];
+function openRelatedPicker(orders,selectedIds,onConfirm,trigger){
+ const dialog=$('relatedOrderPicker');
+ const body=$('relatedOrderBody');
+ const draft=new Set([...selectedIds].filter(id=>orders.some(order=>order.id===id)));
+ let page=1;
+ let pageSize=10;
+ function renderRelated(){
+   const pages=Math.max(1,Math.ceil(orders.length/pageSize));
+   const visibleOrders=orders.slice((page-1)*pageSize,page*pageSize);
+   const cells=visibleOrders.map((order,i)=>{
+     const inputId='relatedChoice'+i;
+     const dataCells=relatedColumns.map(([,read],index)=>{
+       const value=esc(cellValue(read(order)));
+       return index===0?`<td><label class="link picker-id" for="${inputId}">${value}</label></td>`:`<td>${value}</td>`;
+     }).join('');
+     return `<tr class="${draft.has(order.id)?'is-selected':''}"><td><input type="checkbox" id="${inputId}" value="${esc(order.id)}" data-related-choice
+      aria-label="选择关联订单 ${esc(order.id)}" ${draft.has(order.id)?'checked':''}></td>${dataCells}</tr>`;
+   }).join('');
+   body.innerHTML=`<div class="order-picker-grid tablewrap" tabindex="0" aria-label="关联订单列表">
+   <table><thead><tr><th scope="col"><input id="relatedAll" type="checkbox" aria-label="全选本页关联订单" ${visibleOrders.length?'':'disabled'}></th>
+   ${relatedColumns.map(([label])=>`<th scope="col">${label}</th>`).join('')}</tr></thead>
+   <tbody>${cells||`<tr><td colspan="${relatedColumns.length+1}" class="empty">暂无可同步的关联订单</td></tr>`}</tbody></table></div>
+   <div class="order-picker-pager"><span>共 ${orders.length} 条</span>
+   <select id="relatedPageSize" aria-label="关联订单每页条数">${opts(['10条/页','20条/页','50条/页'],pageSize+'条/页')}</select>
+   <button type="button" id="relatedPrev" aria-label="关联订单上一页" ${page===1?'disabled':''}>‹</button>
+   <button type="button" aria-current="page" id="relatedPage" aria-label="关联订单当前第 ${page} 页">${page}</button>
+   <button type="button" id="relatedNext" aria-label="关联订单下一页" ${page===pages?'disabled':''}>›</button>
+   <label class="order-picker-jump">前往<input id="relatedPageInput" type="number" min="1" max="${pages}" value="${page}" aria-label="前往关联订单页">页</label></div>`;
+   const checks=all('[data-related-choice]',body);
+   const allOnPage=$('relatedAll');
+   function updateSelection(){
+     allOnPage.checked=checks.length>0&&checks.every(box=>box.checked);
+     allOnPage.indeterminate=!allOnPage.checked&&checks.some(box=>box.checked);
+     $('relatedOrderSelected').textContent='已选 '+draft.size+' 笔';
+   }
+   function updateRow(box){
+     if(box.checked)draft.add(box.value);
+     else draft.delete(box.value);
+     box.closest('tr').classList.toggle('is-selected',box.checked);
+   }
+   for(const box of checks)box.onchange=()=>{updateRow(box);updateSelection();};
+   allOnPage.onchange=()=>{
+     for(const box of checks){box.checked=allOnPage.checked;updateRow(box);}
+     updateSelection();
+   };
+   function go(next,focusId){
+     page=Math.max(1,Math.min(pages,Number.isFinite(next)?Math.trunc(next):page));
+     renderRelated();
+     const focusTarget=$(focusId);
+     (focusTarget?.disabled?$('relatedPage'):focusTarget)?.focus();
+   }
+   $('relatedPageSize').onchange=event=>{pageSize=parseInt(event.target.value,10);go(1,'relatedPageSize');};
+   $('relatedPrev').onclick=()=>go(page-1,'relatedPrev');
+   $('relatedNext').onclick=()=>go(page+1,'relatedNext');
+   $('relatedPageInput').onchange=event=>go(Number(event.target.value),'relatedPageInput');
+   updateSelection();
+ }
+ $('relatedOrderClose').onclick=()=>dialog.close();
+ $('relatedOrderConfirm').onclick=()=>{onConfirm([...draft]);dialog.close();};
+ dialog.onclose=()=>{
+   trigger.setAttribute('aria-expanded','false');
+   if(trigger.isConnected)trigger.focus({preventScroll:true});
  };
- open.onclick=()=>{
-   if(!chooser.hidden){setOpen(false);return;}
-   all('input',chooser).forEach(input=>input.checked=selectedIds.has(input.value));
-   setOpen(true);
- };
- $('typeSyncCancel').onclick=()=>setOpen(false);
- $('typeSyncApply').onclick=()=>{
+ renderRelated();
+ trigger.setAttribute('aria-expanded','true');
+ dialog.showModal();
+}
+function bindOrderSync(order,selectedIds){
+ const trigger=$('orderSyncOpen');
+ trigger.onclick=()=>openRelatedPicker(relatedOrders(order),selectedIds,ids=>{
    selectedIds.clear();
-   all('input:checked',chooser).forEach(input=>selectedIds.add(input.value));
-   $('typeSyncChosen').textContent=selectedIds.size?[...selectedIds].join('、'):'选填';
-   open.textContent=selectedIds.size?'已选 '+selectedIds.size+' 笔 · 修改选择':'请选择订单号';
-   setOpen(false);
- };
+   for(const id of ids)selectedIds.add(id);
+   trigger.textContent=ids.length?'已选 '+ids.length+' 笔 · 修改选择':'请选择订单号';
+   $('orderSyncSummary').textContent=ids.length?ids.join('、'):'选填';
+ },trigger);
 }
 
 function changeOrderField(order,fieldName,proposed=order[fieldName]){
@@ -800,16 +876,14 @@ function changeOrderField(order,fieldName,proposed=order[fieldName]){
  const isType=fieldName==='type';
  const label=isType?'逾期类型':'设备状态';
  const choices=isType?types:deviceStates;
- const related=isType?relatedForType(order):[];
  const syncIds=new Set();
- modal('修改'+label,context(order)+`<label class="formfield"><span><em>*</em> ${label}</span><select id="newField" aria-label="${label}">${opts(choices,proposed)}</select></label>${isType?typeSyncFields(related):''}`,
+ modal('修改'+label,context(order)+`<label class="formfield"><span><em>*</em> ${label}</span><select id="newField" aria-label="${label}">${opts(choices,proposed)}</select></label>${isType?orderSyncField('同步逾期类型'):''}`,
  sec('编辑规则',p('从跟进情况列的下拉选择。确认后更新订单，操作记录保留修改前后值。取消时恢复原选项。'),
- isType?field('同步逾期类型','选填。点击“请选择订单号”查看同一下单人的可见关联订单，可多选。确认选择只带回订单编号，提交弹窗后才一并更新。每笔实际变更分别留痕，类型未变化的订单跳过。正式关联范围以后台规则为准。'):p('设备状态来自后台字典。状态登记与逾期账单、追回金额分别处理。')),
+ isType?field('同步逾期类型','选填。点击“请选择订单号”打开独立的关联订单弹层，可多选。弹层确认只带回订单编号，提交弹窗后才一并更新。每笔实际变更分别留痕，类型未变化的订单跳过。正式关联范围以后台规则为准。'):p('设备状态来自后台字典。状态登记与逾期账单、追回金额分别处理。')),
  '确认',()=>{
    const after=$('newField').value;
    if(!choices.includes(after))return fail('请选择'+label);
-   const allowed=new Set(relatedForType(order).map(item=>item.id));
-   if([...syncIds].some(id=>!allowed.has(id)))return fail('关联订单范围已变更，请重新选择。');
+   if(!canSyncSelection(order,syncIds))return fail('关联订单范围已变更，请重新选择。');
    const current=byId(order.id);
    const targets=[current,...[...syncIds].map(byId)].filter(item=>item[fieldName]!==after);
    if(!targets.length)return fail('请选择其他'+label);
@@ -824,7 +898,7 @@ function changeOrderField(order,fieldName,proposed=order[fieldName]){
      });
    },label+'已更新'+(affectedRelated.length?'，已同步 '+affectedRelated.length+' 笔关联订单':''),[order.id]);
  },false);
- if(isType)bindTypeSync(syncIds);
+ if(isType)bindOrderSync(order,syncIds);
 }
 
 function historyDialog(o,filter='全部'){
@@ -936,13 +1010,13 @@ function prd(){
  field('更新跟进',key('分配后仍可更新')+'。选择状态并填写可选备注。每次确定追加记录，同状态也保留，当前行同步展示最新一次。'),
  field('追回登记','平台催收订单可由管理员修改三项追回金额。商家催收的追回情况可查看，修改入口隐藏。'),
  field('行内编辑','在跟进情况列通过下拉修改逾期类型和设备状态。确认后刷新该行并追加操作记录，取消保留原值。'),
- field('同步逾期类型','在“修改逾期类型”选择关联订单后确认。当前订单和选中订单一并更新，每笔变化单独留痕。原型以同一下单人的可见订单演示。'),
+ field('同步逾期类型','在“修改逾期类型”中打开关联订单弹层，确认选中的订单号后提交。当前订单和选中订单一并更新，每笔变化单独留痕。原型以同一下单人的可见订单演示。'),
  field('加入黑名单','操作列打开“加入平台黑名单？”，备注必填且最多 300 字。成功后更新行状态并写入操作记录，原型使用本地模拟数据。'),
  field('列表操作','订单信息用标题分组。账单金额用蓝字浅灰底，退款、已付和应付租金用红色。订单号旁可复制编号。'),
  field('查看完整用户信息','收货信息、个人实名信息和下单信息中的蓝色字段均可点击，弹窗按分组查看完整内容。年龄随实名姓名展示，风控等级按低、中、高分别用绿、橙、红三色显示。列表和导出沿用脱敏样例，缺项显示“—”。'),
  field('过程追溯','点击“跟进记录”仅看沟通历史，“操作记录”同时看分配、分类、设备状态、跟进、追回与黑名单。'+key('转派不改写历史负责人')+'。'))+
  part(4,'原型操作',p(role==='admin'?'初始第二笔订单为全员催收。分配给催收员甲后可直接更新，切换左侧催收员角色复查，再回到运营角色测试转派。':'当前模拟催收员甲，仅可查看和跟进本人负责的订单。切换商城运营后可操作分配与追回。'),
- p('商品、用户、账单等字段随订单行直接展示。可横向滚动表格，或用“定位列”跳到跟进情况或追回情况，右侧操作列始终可见。'),
+ p('商品、用户、账单等字段随订单行直接展示。表格可横向滚动，右侧操作列固定。'),
  p('顶部“方案对比”可查看两版差异。“本次新增”标在追回情况列标题，用于指出合并新增的列。可拖动分隔条，双击或按 Home 恢复。'),
  p('模拟数据截至 '+db.cutoff+'（北京时间），未连接后台。'+(localOK?'当前浏览器保存模拟操作，恢复样例会重置本页记录。':'当前浏览器不支持本地存储，关闭后模拟修改丢失。')+' 未纳入本次评审的菜单仅展示入口。'))+
  part(5,'查询、计数与保存',field('组合条件','两行可各选一项，点击立即查询并回到第 1 页。“全部”仅解除本行条件。上方条件点查询生效，重置清空所有筛选。'),
@@ -967,7 +1041,7 @@ function prd(){
 $('restoreSample').onclick=()=>modal('恢复样例',p('将清空本原型中保存的模拟修改和黑名单记录，恢复初始订单。'),sec('原型工具',p('仅影响本浏览器中的模拟数据，'+key('不会修改测试后台')+'。')),'恢复样例',()=>{let d=withListFields(sample());d.version=db.version+1;if(localOK&&!storeDb(d))return fail('恢复失败，请检查存储空间。');db=d;views={};closeModal();navigate('admin');feedback('已恢复样例')},false);
 $('modalClose').onclick=closeModal;
 document.addEventListener('keydown',e=>{
- if($('overlay').hidden)return;
+ if($('overlay').hidden||$('relatedOrderPicker').open)return;
  if(e.key==='Escape'){e.preventDefault();closeModal()}
  if(e.key==='Tab'){const els=all('button,select,summary,input,textarea',$('overlay')).filter(el=>!el.disabled&&el.getClientRects().length),first=els[0],last=els.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
 });
