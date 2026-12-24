@@ -139,7 +139,8 @@ h3 i{font-style:normal;color:#26765b;font-size:12px}.prd-content p,.modal-contex
 .unified{width:100%;min-width:var(--table-min-width);table-layout:fixed}
 .unified th,.unified td{padding-inline:9px}
 .unified .check{width:28px;padding-inline:4px}
-.unified .ops{width:108px}
+.unified{--operation-width:108px}
+.unified .ops{width:var(--operation-width)}
 .unified td{padding-block:13px}
 .unified td+td,.unified th+th{border-left:1px solid #e6ece9}
 .unified td .id{white-space:normal;overflow-wrap:anywhere;text-align:left;font-weight:650}
@@ -147,6 +148,10 @@ h3 i{font-style:normal;color:#26765b;font-size:12px}.prd-content p,.modal-contex
 .unified td.ops button[data-act="edit"]{color:#246dba;font-weight:650}
 .unified td.group-recovery{background:#f8fbf9}
 .unified tr:hover td.group-recovery{background:#f0f8f2}
+@container page (width >= 575px){
+ .unified .group-recovery{position:sticky;right:var(--operation-width);box-shadow:-1px 0 #e6ece9}
+ .unified td.group-recovery{z-index:1}
+}
 .unified .row-fields{gap:4px;line-height:1.5}
 .unified .row-fields>div{display:flex;align-items:baseline;gap:7px}
 .unified .row-fields dt{flex:none;white-space:nowrap}
@@ -183,7 +188,7 @@ h3 i{font-style:normal;color:#26765b;font-size:12px}.prd-content p,.modal-contex
 
 @container page (width < 810px){.dimension button{padding-inline:7px}.dimension>div{gap:3px}.tools .watch{font-size:12px}}
 @container page (width < 650px){.dimension button{padding-inline:6px;font-size:12px;gap:3px}.dimension>div{gap:1px}.dimension{gap:6px}.dimension b{margin-right:1px}}
-@container page (width < 575px){.unified .ops{width:88px;padding-inline:4px}.unified .check{width:22px}.dimension{display:block}.dimension b{display:block;margin-bottom:4px}.dimension button{padding-inline:5px}.tools{gap:5px}.tools select{width:122px}.tools button{font-size:12px;padding-inline:6px}.tools .muted{font-size:11px}.cross{gap:9px}}
+@container page (width < 575px){.unified{--operation-width:88px}.unified .ops{padding-inline:4px}.unified .check{width:22px}.dimension{display:block}.dimension b{display:block;margin-bottom:4px}.dimension button{padding-inline:5px}.tools{gap:5px}.tools select{width:122px}.tools button{font-size:12px;padding-inline:6px}.tools .muted{font-size:11px}.cross{gap:9px}}
 @container board (width < 540px){.shortcut{display:none}.crumb .change-tag{font-size:10px;margin-left:3px}}
 @media(max-width:1040px){.top-meta{display:none}}
 @media(max-width:740px){.brand b{font-size:15px}.top-actions{gap:5px}.version{margin-left:6px}.comparison td,.comparison th{padding:7px 4px;font-size:12px;white-space:normal}.comparison th:first-child{width:18%}}
@@ -300,7 +305,8 @@ const $=id=>document.getElementById(id), all=(s,el=document)=>[...el.querySelect
 const paths={copy:'M9 8h11v13H9z M6 17H4V3h11v2',shield:'M12 2l9 3v6q0 7-9 11-9-4-9-11V5z M8 11l3 3 5-6',horse:'M3 20V9L5 2l5 4h4l5-4 2 7v11l-4-2V9l-5-3-5 3v9z M8 12l2 1m4 0 2-1m-6 5v3q2 3 4 0v-3',user:'M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2M12 3a4 4 0 1 0 .01 0',head:'M3 14v-3a9 9 0 0 1 18 0v5q0 5-7 5h-2M3 12h4v6H3zm18 0h-4v6h4z',list:'M4 3h16v18H4zM8 8h8M8 12h8M8 16h5',doc:'M5 3h9l5 5v13H5zM13 3v6h6M9 12h6M9 16h5',box:'M3 4h18v5H3zM5 9v11h14V9m-9 4h4',clock:'M12 2a10 10 0 1 0 .01 0M12 6v6l4 2',menu:'M3 5h18M3 12h18M3 19h18',next:'M4 12h16m-6-6 6 6-6 6',search:'M10 3a7 7 0 1 0 .01 0M15 15l6 6',down:'M6 9l6 6 6-6',up:'M6 15l6-6 6 6',export:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',reset:'M3 5v6h6M3 11a9 9 0 1 1 2 7',panel:'M3 4h18v16H3zM14 4v16'};
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
 all('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));
-const KEY='dm-merged-follow-review-v1', stamp=ms=>new Date(ms+28800000).toISOString().slice(0,19).replace('T',' '),now=()=>stamp(Date.now()),today=now().slice(0,10),day=n=>stamp(Date.now()-86400000*n).slice(0,10);
+const KEY='dm-merged-follow-review-v1', stamp=ms=>new Date(ms+28800000).toISOString().slice(0,19).replace('T',' '),now=()=>stamp(Date.now()),today=now().slice(0,10);
+const dateAfter=(date,days)=>new Date(Date.parse(date+'T00:00:00Z')+days*86400000).toISOString().slice(0,10);
 const members={'cs_01':'催收员甲','cs_02':'催收员乙','cs_03':'催收员丙'},operators={admin:'管理员',merchant_201:'商家运营',...members},types=['正常','待跟进','坏账','延期','恶意'],modes=['全员催收','平台催收'],states=['无','电话联系不上','微信联系不上','撸机客户','恶意不支付','待对公走流程','已通知，最近会处理','待跟进','其他'],titles=['逾期订单列表','催收列表'],sections=['订单管理','催收管理'];
 const merchantShopId=201;
 const paymentSources=['小程序用户主动支付','应收支付单','批量核销'];
@@ -309,21 +315,52 @@ const adjusted='<span class="change-tag adjusted">本次调整</span>', money=n=
 const latest=o=>o.log.find(e=>e.kind==='跟进'),entries=o=>o.log.filter(e=>e.kind==='跟进'),origin=()=>'逾期订单列表';
 const actor=()=>({admin:'admin',cs:'cs_01',merchant:'merchant_201'})[role];
 const actionSource=()=>role==='merchant'?'商家后台 / '+origin():origin();
-function sample(){
- const orders=Array.from({length:26},(_,i)=>{
+function sampleOrder(i,cutoff,overrides={}){
  const cid=i===3?0:i===6?1:i, n=cid%8,days=3+i, mode=modes[[1,0,1,1,0,1,0,1,0,1][i%10]],cs=mode===modes[1]?Object.keys(members)[[0,0,1,0,0,2,0,0,0,1][i%10]]:'',rent=[299,169,369,239,459,199,389,128][i%8],bills=i%4===2?2:1;
- let o={id:'DM'+today.replaceAll('-','').slice(2)+String(i+1).padStart(4,'0'),cid,name:['林先生','陈女士','周女士','赵先生','孙女士','吴先生','郑先生','王女士'][n],phone:'138****'+(3067+cid*61),company:n===2?'云杉科技有限公司':'',shop:['雕马租赁旗舰店','优品数码','天河数码专营店'][i%3],shopId:201+i%3,product:['iPhone 16 Pro','iPad Air 11 英寸','MacBook Air','iPhone 15','华为 Mate 60 Pro','大疆 Mini 3','iPhone 16','小米 14'][i%8],platform:i%2?'雕马闪租':'雕马快租',channel:i%2?'闪租线上推广':'线下推广',created:day(days+60)+' 10:30:00',due:day(days),days,rent,bills,paid:rent*(3-bills),total:rent*3,amount:rent*bills,mode,cs,type:types[[1,1,3,1,4,2,0,1,1][i%9]],device:i%3?'无':'未归还',stage:i%5===4?'归还中':'租用中',address:['广州市天河区****','深圳市南山区****','杭州市滨江区****'][n%3],promo:n%2?'小陈':'小王',promoPhone:n%2?'139****1023':'139****3012',identity:'440************'+(110+cid),recovered:[0,0,0],risk:i%3?'低风险':'中风险',log:[]};
- const add=(kind,age,user,data,src=0)=>o.log.unshift({kind,time:stamp(Date.now()-age*3600000),user,source:titles[src],owner:o.cs,...data});
+ const o={id:sampleOrderId(i,cutoff),cid,name:['林先生','陈女士','周女士','赵先生','孙女士','吴先生','郑先生','王女士'][n],phone:'138****'+(3067+cid*61),company:n===2?'云杉科技有限公司':'',shop:['雕马租赁旗舰店','优品数码','天河数码专营店'][i%3],shopId:201+i%3,product:['iPhone 16 Pro','iPad Air 11 英寸','MacBook Air','iPhone 15','华为 Mate 60 Pro','大疆 Mini 3','iPhone 16','小米 14'][i%8],platform:i%2?'雕马闪租':'雕马快租',channel:i%2?'闪租线上推广':'线下推广',created:dateAfter(cutoff,-days-60)+' 10:30:00',due:dateAfter(cutoff,-days),days,rent,bills,paid:rent*(3-bills),total:rent*3,amount:rent*bills,mode,cs,type:types[[1,1,3,1,4,2,0,1,1][i%9]],device:i%3?'无':'未归还',stage:i%5===4?'归还中':'租用中',address:['广州市天河区****','深圳市南山区****','杭州市滨江区****'][n%3],promo:n%2?'小陈':'小王',promoPhone:n%2?'139****1023':'139****3012',identity:'440************'+(110+cid),recovered:[0,0,0],risk:i%3?'低风险':'中风险',log:[]};
+ Object.assign(o,overrides);
+ const sampleTime=cutoff===today?Date.now():Date.parse(cutoff+'T23:59:00+08:00');
+ const add=(kind,age,user,data,src=0)=>o.log.unshift({kind,time:stamp(sampleTime-age*3600000),user,source:titles[src],owner:o.cs,...data});
  if(i%4===0)add('跟进',56,'admin',{prev:'无',status:'电话联系不上',note:'首次致电未接通，稍后再次联系。',owner:''});
  if(o.mode!==modes[0])add('分配',43,'admin',{before:'全员催收',after:desc(o)});
- if(i%5!==1&&i!==3){let k=[6,7,5,2,7,8][i%6]; add('跟进',i===0?0.5:12+i%10,cs||'admin',{prev:latest(o)?.status||'无',status:states[k],note:['客户已确认账单，约定明天上午回访。','等待客户反馈。','财务正在走付款流程，明日核实进度。','微信未回复，稍后电话联系。','已发送账单明细，等待答复。','客户要求核对账单期数。'][i%6]},cs?1:0)}
- return o});
- return {orders,payments:[],cutoff:today,version:1}
+ if(i%5!==1&&i!==3){let k=[6,7,5,2,7,8][i%6]; add('跟进',i===0?0.5:12+i%10,o.cs||'admin',{prev:latest(o)?.status||'无',status:states[k],note:['客户已确认账单，约定明天上午回访。','等待客户反馈。','财务正在走付款流程，明日核实进度。','微信未回复，稍后电话联系。','已发送账单明细，等待答复。','客户要求核对账单期数。'][i%6]},o.cs?1:0)}
+ return o;
+}
+
+function sampleOrderId(index,cutoff){
+ return 'DM'+cutoff.replaceAll('-','').slice(2)+String(index+1).padStart(4,'0');
+}
+
+function sample(){
+ return {orders:Array.from({length:26},(_,i)=>sampleOrder(i,today)),payments:[],cutoff:today,version:1};
+}
+
+function addPaidSampleOrders(data){
+ const cutoff=data.cutoff;
+ const owners=Object.keys(members);
+ const paidCents=[12800,15600,21800];
+ paidCents.forEach((cents,channel)=>{
+   const index=26+channel;
+   const orderId=sampleOrderId(index,cutoff);
+   if(data.orders.some(order=>order.id===orderId))return;
+   const days=3+channel;
+   const owner=owners[channel];
+   const order=sampleOrder(index,cutoff,{
+     created:dateAfter(cutoff,-40-channel)+' 10:30:00',
+     due:dateAfter(cutoff,-days),days,mode:modes[1],cs:owner,type:'恶意',badDebt:true
+   });
+   order.paid+=cents/100;
+   order.amount-=cents/100;
+   data.orders.push(order);
+   const billId=orderId+'-1';
+   data.payments.push({orderId,billId,allocationId:billId+'-01',channel,cents,owner,
+     receivedAt:dateAfter(cutoff,-1)+' '+['14:26:18','15:08:42','16:32:05'][channel]});
+ });
 }
 
 function withListFields(data){
  data.payments??=[];
- const dateAfter=(date,days)=>new Date(Date.parse(date+'T00:00:00Z')+days*86400000).toISOString().slice(0,10);
+ addPaidSampleOrders(data);
  const products={
    'iPhone 16 Pro':[15231,'256GB / 黑色钛金属',7999],
    'iPad Air 11 英寸':[15232,'128GB / 深空灰',4799],
@@ -1114,7 +1151,7 @@ const differences=[
 $('compare').onclick=()=>modal('方案对比',
  `<table class="comparison"><thead><tr><th>对比项</th><th>原版 · 双列表</th><th>新版 · 合并版</th></tr></thead><tbody>${differences.map(row=>`<tr>${row.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`,
  sec('评审建议',p('对比表说明原有双列表和合并版的入口、字段及操作差异。'))+
- sec('建议走查',p('① 找到第二笔全员催收的订单，选择“修改催收类型”，改为平台催收并指定催收员甲。'),p('② 更新跟进情况，筛选“平台催收”和“待跟进”，核对同一订单。'),p('③ 在「催收回款」模拟账单到账，核对订单金额和人员汇总，再切换商家后台测试本店订单的跟进。'))+
+ sec('建议走查',p('① 筛选全员催收，选择一笔订单修改为平台催收并指定催收员甲。'),p('② 更新跟进情况，筛选“平台催收”和“待跟进”，核对同一订单。'),p('③ 点击前 3 笔样例订单的「已追回账单金额」，查看三种支付入口的实收明细。'))+
  sec('上线前提',p('确认'+key('数据权限、操作权限和导出权限')+'后再决定是否撤销原菜单。两版均可实现分配后跟进留痕。')),'',null,false);
 function prd(){
  const part=(i,t,...content)=>`<section class="prd-section">${sec('<i>0'+i+'</i>'+t,...content)}</section>`;
@@ -1146,8 +1183,8 @@ function prd(){
  field('过程追溯','点击“跟进记录”仅看沟通历史，“操作记录”同时看分配、分类、设备状态、跟进、追回与黑名单。'+key('转派不改写历史负责人')+'。'))+
  part(4,'账单回款自动统计',paymentRules(),paymentDetailsRules(),
  field('历史人工金额','保留历史人工登记供对账。有凭证的历史金额核对后按账单明细补录。缺少明细的累计值保留待核对。历史人工值不叠加至自动累计。'),
- field('模块入口','正式入口为运营 → 数据 → 风控数据统计 → 催收回款。评审时可点击列表上方「催收回款」模拟三类账单到账，分别核对该订单的累计和催收员的汇总。'))+
- part(5,'原型操作',p({admin:'点击「催收回款」选择收款入口并模拟到账。切换左侧「商家后台」可验证两类本店订单的跟进保存。',cs:'当前模拟催收员甲，可查看和跟进本人负责的订单。',merchant:'当前模拟雕马租赁旗舰店。可更新本店两种催收类型的跟进情况，并查看操作记录。'}[role]),
+ field('模块入口','正式入口为运营 → 数据 → 风控数据统计 → 催收回款。评审时可在列表上方「催收回款」核对催收员汇总，也可继续模拟新的到账。'))+
+ part(5,'原型操作',p({admin:'默认列表前 3 笔订单已预置回款，依次覆盖小程序用户主动支付、应收支付单和批量核销。点击右侧「追回情况」中的蓝色金额即可查看明细。',cs:'当前模拟催收员甲，可查看和跟进本人负责的订单。',merchant:'当前模拟雕马租赁旗舰店。可更新本店两种催收类型的跟进情况，并查看操作记录。'}[role]),
  p('商品、用户、账单等字段随订单行直接展示。表格可横向滚动，右侧操作列固定。'),
  p('顶部“方案对比”可查看两版差异。“本次新增”标在追回情况列标题，用于指出合并新增的列。可拖动分隔条，双击或按 Home 恢复。'),
  p('模拟数据截至 '+db.cutoff+'（北京时间），未连接后台。'+(localOK?'当前浏览器保存模拟操作，恢复样例会重置本页记录。':'当前浏览器不支持本地存储，关闭后模拟修改丢失。')+' 未纳入本次评审的菜单仅展示入口。'))+
@@ -1170,7 +1207,7 @@ function prd(){
    p('金额以元为单位并保留两位小数，时间采用北京时间并保留秒。空值为“—”，未指定催收员名称显示“暂无”，未跟进状态显示“无”，跟进次数为 0。正式导出字段范围待确认。'))+
  detail('公开预览范围',p('页面使用虚构样例。订单、证件、联系方式及金额用于演示，操作结果保存在当前浏览器。'))
 }
-$('restoreSample').onclick=()=>modal('恢复样例',p('将清空本原型中保存的模拟修改、回款明细和黑名单记录，恢复初始订单。'),sec('原型工具',p('仅影响本浏览器中的模拟数据，'+key('不会修改测试后台')+'。')),'恢复样例',()=>{let d=withListFields(sample());d.version=db.version+1;if(localOK&&!storeDb(d))return fail('恢复失败，请检查存储空间。');db=d;views={};closeModal();navigate('admin');feedback('已恢复样例')},false);
+$('restoreSample').onclick=()=>modal('恢复样例',p('将恢复初始订单和预置回款样例，并清空本浏览器新增的模拟修改、到账和黑名单记录。'),sec('原型工具',p('仅影响本浏览器中的模拟数据，'+key('不会修改测试后台')+'。')),'恢复样例',()=>{let d=withListFields(sample());d.version=db.version+1;if(localOK&&!storeDb(d))return fail('恢复失败，请检查存储空间。');db=d;views={};closeModal();navigate('admin');feedback('已恢复样例')},false);
 $('modalClose').onclick=closeModal;
 document.addEventListener('keydown',e=>{
  if($('overlay').hidden||$('relatedOrderPicker').open)return;
