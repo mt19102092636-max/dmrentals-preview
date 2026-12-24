@@ -264,8 +264,9 @@ h3 i{font-style:normal;color:#26765b;font-size:12px}.prd-content p,.modal-contex
 <div class="workspace"><aside class="rail"><div class="eyebrow">评审角色</div>
 <button data-role="admin" aria-current="true"><span class="role"><span data-icon="user"></span>商城运营</span><small>管理员</small></button>
 <button data-role="cs"><span class="role"><span data-icon="head"></span>催收员</span><small>催收员甲</small></button>
+<button data-role="merchant"><span class="role"><span data-icon="box"></span>商家后台</span><small>雕马租赁旗舰店</small></button>
 <div class="rail-note"><b>评审路径</b><br>交叉筛选<br>分配与跟进<br>追回登记<br>查看操作记录</div></aside>
-<div class="layout" id="layout"><main class="board" id="board"><header class="appbar"><span class="appmark" data-icon="horse"></span><b>运营后台管理系统</b><div class="modules"><span>运营</span><span class="active">商城</span><span>资产</span><span>CRM</span><span>分销</span><span>商学院</span><span>工单</span></div><span class="account" id="account"></span></header>
+<div class="layout" id="layout"><main class="board" id="board"><header class="appbar"><span class="appmark" data-icon="horse"></span><b id="systemName">运营后台管理系统</b><div class="modules"><span>运营</span><span class="active">商城</span><span>资产</span><span>CRM</span><span>分销</span><span>商学院</span><span>工单</span></div><span class="account" id="account"></span></header>
 <div class="appbody" id="appbody"><nav class="appnav" aria-label="商城菜单">
 <button class="navicon" data-unified title="订单管理"><span data-icon="list"></span><b class="navname">订单管理</b></button>
 <div class="navlinks"><span>订单列表</span><button data-unified class="selected">逾期订单列表</button><span>预授权到期列表</span><span>小红书订单列表</span><span>购买申请列表</span><span>转单池</span><span>用户开票列表</span><span>争议订单</span><span>订单分组管理</span><span>提前完结订单列表</span></div>
@@ -295,23 +296,28 @@ const paths={copy:'M9 8h11v13H9z M6 17H4V3h11v2',shield:'M12 2l9 3v6q0 7-9 11-9-
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
 all('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));
 const KEY='dm-merged-follow-review-v1', stamp=ms=>new Date(ms+28800000).toISOString().slice(0,19).replace('T',' '),now=()=>stamp(Date.now()),today=now().slice(0,10),day=n=>stamp(Date.now()-86400000*n).slice(0,10);
-const members={'cs_01':'催收员甲','cs_02':'催收员乙','cs_03':'催收员丙'},operators={admin:'管理员',...members},types=['正常','待跟进','坏账','延期','恶意'],modes=['全员催收','平台催收','商家催收'],states=['无','电话联系不上','微信联系不上','撸机客户','恶意不支付','待对公走流程','已通知，最近会处理','待跟进','其他'],titles=['逾期订单列表','催收列表'],sections=['订单管理','催收管理'];
+const members={'cs_01':'催收员甲','cs_02':'催收员乙','cs_03':'催收员丙'},operators={admin:'管理员',merchant_201:'商家运营',...members},types=['正常','待跟进','坏账','延期','恶意'],modes=['全员催收','平台催收'],states=['无','电话联系不上','微信联系不上','撸机客户','恶意不支付','待对公走流程','已通知，最近会处理','待跟进','其他'],titles=['逾期订单列表','催收列表'],sections=['订单管理','催收管理'];
+const merchantShopId=201;
+const paymentSources=['小程序用户主动支付','应收支付单','批量核销'];
 const deviceStates=['无','未归还','已回收','部分收回'];
 const adjusted='<span class="change-tag adjusted">本次调整</span>', money=n=>'¥'+Number(n).toFixed(2), name=id=>members[id]||'暂无',who=id=>operators[id]+'（'+id+'）',tag=(t,c='')=>`<span class="tag ${c}">${esc(t)}</span>`;
-const latest=o=>o.log.find(e=>e.kind==='跟进'),entries=o=>o.log.filter(e=>e.kind==='跟进'),origin=()=>'逾期订单列表', actor=()=>role==='admin'?'admin':'cs_01';
+const latest=o=>o.log.find(e=>e.kind==='跟进'),entries=o=>o.log.filter(e=>e.kind==='跟进'),origin=()=>'逾期订单列表';
+const actor=()=>({admin:'admin',cs:'cs_01',merchant:'merchant_201'})[role];
+const actionSource=()=>role==='merchant'?'商家后台 / '+origin():origin();
 function sample(){
  const orders=Array.from({length:26},(_,i)=>{
- const cid=i===3?0:i===6?1:i, n=cid%8,days=3+i, mode=modes[[1,0,1,1,2,1,0,1,2,1][i%10]],cs=mode===modes[1]?Object.keys(members)[[0,0,1,0,0,2,0,0,0,1][i%10]]:'',rent=[299,169,369,239,459,199,389,128][i%8],bills=i%4===2?2:1;
+ const cid=i===3?0:i===6?1:i, n=cid%8,days=3+i, mode=modes[[1,0,1,1,0,1,0,1,0,1][i%10]],cs=mode===modes[1]?Object.keys(members)[[0,0,1,0,0,2,0,0,0,1][i%10]]:'',rent=[299,169,369,239,459,199,389,128][i%8],bills=i%4===2?2:1;
  let o={id:'DM'+today.replaceAll('-','').slice(2)+String(i+1).padStart(4,'0'),cid,name:['林先生','陈女士','周女士','赵先生','孙女士','吴先生','郑先生','王女士'][n],phone:'138****'+(3067+cid*61),company:n===2?'云杉科技有限公司':'',shop:['雕马租赁旗舰店','优品数码','天河数码专营店'][i%3],shopId:201+i%3,product:['iPhone 16 Pro','iPad Air 11 英寸','MacBook Air','iPhone 15','华为 Mate 60 Pro','大疆 Mini 3','iPhone 16','小米 14'][i%8],platform:i%2?'雕马闪租':'雕马快租',channel:i%2?'闪租线上推广':'线下推广',created:day(days+60)+' 10:30:00',due:day(days),days,rent,bills,paid:rent*(3-bills),total:rent*3,amount:rent*bills,mode,cs,type:types[[1,1,3,1,4,2,0,1,1][i%9]],device:i%3?'无':'未归还',stage:i%5===4?'归还中':'租用中',address:['广州市天河区****','深圳市南山区****','杭州市滨江区****'][n%3],promo:n%2?'小陈':'小王',promoPhone:n%2?'139****1023':'139****3012',identity:'440************'+(110+cid),recovered:[0,0,0],risk:i%3?'低风险':'中风险',log:[]};
  const add=(kind,age,user,data,src=0)=>o.log.unshift({kind,time:stamp(Date.now()-age*3600000),user,source:titles[src],owner:o.cs,...data});
  if(i%4===0)add('跟进',56,'admin',{prev:'无',status:'电话联系不上',note:'首次致电未接通，稍后再次联系。',owner:''});
  if(o.mode!==modes[0])add('分配',43,'admin',{before:'全员催收',after:desc(o)});
  if(i%5!==1&&i!==3){let k=[6,7,5,2,7,8][i%6]; add('跟进',i===0?0.5:12+i%10,cs||'admin',{prev:latest(o)?.status||'无',status:states[k],note:['客户已确认账单，约定明天上午回访。','等待客户反馈。','财务正在走付款流程，明日核实进度。','微信未回复，稍后电话联系。','已发送账单明细，等待答复。','客户要求核对账单期数。'][i%6]},cs?1:0)}
  return o});
- return {orders,cutoff:today,version:1}
+ return {orders,payments:[],cutoff:today,version:1}
 }
 
 function withListFields(data){
+ data.payments??=[];
  const dateAfter=(date,days)=>new Date(Date.parse(date+'T00:00:00Z')+days*86400000).toISOString().slice(0,10);
  const products={
    'iPhone 16 Pro':[15231,'256GB / 黑色钛金属',7999],
@@ -323,7 +329,7 @@ function withListFields(data){
    'iPhone 16':[15237,'128GB / 白色',5999],
    '小米 14':[15238,'256GB / 黑色',3999]
  };
- data.orders.forEach(o=>{
+ data.orders.forEach((o,index)=>{
    const [productId,spec,buyPrice]=products[o.product]||['','',''];
    const leaseEnd=dateAfter(o.due,-1);
    const defaults={
@@ -338,7 +344,9 @@ function withListFields(data){
    for(const [field,value] of Object.entries(defaults)) o[field]??=value;
    if(o.device==='使用中')o.device='未归还';
    if(o.cid===2&&o.risk==='低风险')o.risk='高风险';
-   if(o.mode===modes[2])o.cs='';
+   // Keep existing browser samples usable after removing the legacy collection type.
+   if(o.mode==='商家催收'){o.mode=modes[0];o.cs=''}
+   o.badDebt??=[4,13,22].includes(index);
 
  });
  return data;
@@ -352,14 +360,15 @@ function feedback(s){clearTimeout(timer);$('toast').textContent=s;$('toast').hid
 function initView(){return {page:1,size:10,type:0,mode:0,more:false,sort:0,filter:{},draft:{},x:0,y:0}}
 let views={};function current(){return views[role]??=initView()}
 function byId(id){return db.orders.find(o=>o.id===id)}
-function visible(o){return role==='admin'||o.cs===actor()}
+function visible(o){return !!o&&(role==='admin'||(role==='merchant'?o.shopId===merchantShopId:o.cs===actor()))}
 function snapshot(){const w=$('grid');if(w){view.x=w.scrollLeft;view.y=w.scrollTop}}
 function navigate(as=role){snapshot();selected.clear();role=as;view=current();render();if($('board').clientWidth<760)$('appbody').classList.remove('expanded');window.scrollTo(0,0)}
 function render(){
  $('cutoff').textContent=`模拟数据截至 ${db.cutoff} · 北京时间`;
- $('account').innerHTML=`<i>${role==='admin'?'管':'甲'}</i>${actor()} ⌄`;
+ $('systemName').textContent=role==='merchant'?'商家后台管理系统':'运营后台管理系统';
+ $('account').innerHTML=`<i>${{admin:'管',cs:'甲',merchant:'商'}[role]}</i>${actor()} ⌄`;
  $('breadcrumb').innerHTML=`订单管理　/　<b>${origin()}</b>`;
- $('shortcut').innerHTML=`<span class="muted">${role==='cs'?'本人负责':'全部权限内订单'}</span>`;
+ $('shortcut').innerHTML=`<span class="muted">${{admin:'全部权限内订单',cs:'本人负责',merchant:'本店订单'}[role]}</span>`;
  all('[data-role]').forEach(b=>b.setAttribute('aria-current',b.dataset.role===role));
  all('[data-unified]').forEach(b=>b.onclick=()=>navigate());
  $('view').innerHTML='<form id="query"></form><div id="results"></div>';filters();results();prd()
@@ -372,16 +381,16 @@ function filters(){
  $('query').innerHTML=`<div class="filters ${view.more?'filters-expanded':'filters-default'}">${fields.slice(0,view.more?undefined:3).map(k=>{
  const label=k==='shop'?'店铺名称/ID':common[k],range=['days','created','due','follow'].includes(k);
  return `<label class="${range&&k!=='days'?'rangeBox':''} ${label.length>5?'long':''}">${label}${range?`<span class="range">${['起','止'].map((t,i)=>`<input aria-label="${label+t}" name="${k+i}" type="${k==='days'?'number':'date'}" min="${k==='days'?'0':'2000-01-01'}" value="${esc(f[k+i])}">`).join('至')}</span>`:choices[k]?`<select name="${k}">${opts(['全部',...choices[k]],f[k])}</select>`:`<input name="${k}" value="${esc(f[k])}" placeholder="${k==='id'?'输入订单编号':'请输入'}">`} </label>`
- }).join('')}</div><div class="actions"><button class="primary">${icon('search')}查询</button><button type="button" id="reset">${icon('reset')}重置</button><button type="button" class="link" id="expand">${view.more?'收起筛选':'更多筛选'}${icon(view.more?'up':'down')}</button><button class="end" type="button" id="export">${icon('export')}导出</button>${role!=='admin'?'':'<button type="button" id="risk">导出风控数据</button>'}</div>`;
+ }).join('')}</div><div class="actions"><button class="primary">${icon('search')}查询</button><button type="button" id="reset">${icon('reset')}重置</button><button type="button" class="link" id="expand">${view.more?'收起筛选':'更多筛选'}${icon(view.more?'up':'down')}</button>${role==='merchant'?'':`<button class="end" type="button" id="export">${icon('export')}导出</button>`}${role!=='admin'?'':'<button type="button" id="risk">导出风控数据</button>'}</div>`;
  const read=()=>Object.assign(f,Object.fromEntries(new FormData($('query'))));
  $('query').oninput=read;$('query').onchange=read;
  $('expand').onclick=()=>{read();view.more=!view.more;filters()};
  $('query').onsubmit=e=>{e.preventDefault();read();for(let k of ['days','created','due','follow'])if(f[k+0]&&f[k+1]&&(k==='days'?+f.days0>+f.days1:f[k+0]>f[k+1]))return feedback(common[k]+'起值不能大于止值');view.filter={...f};first()};
  $('reset').onclick=()=>{Object.assign(view,initView(),{size:view.size});filters();first()};
- $('export').onclick=()=>csv(false);if($('risk'))$('risk').onclick=()=>csv(true)
+ if($('export'))$('export').onclick=()=>csv(false);if($('risk'))$('risk').onclick=()=>csv(true)
 }
 function first(){view.page=1;view.x=view.y=0;selected.clear();results()}
-function value(o,k){return ({csName:o.mode===modes[2]?'':name(o.cs),receiver:o.receiverPhone,order:o.orderType,shop:o.shop+' '+o.shopId,progress:latest(o)?'已跟进':'未跟进',status:latest(o)?.status||'',follow:latest(o)?.time.slice(0,10)||'',created:o.created.slice(0,10)})[k]??o[k]}
+function value(o,k){return ({csName:name(o.cs),receiver:o.receiverPhone,order:o.orderType,shop:o.shop+' '+o.shopId,progress:latest(o)?'已跟进':'未跟进',status:latest(o)?.status||'',follow:latest(o)?.time.slice(0,10)||'',created:o.created.slice(0,10)})[k]??o[k]}
 function rows(skip=''){
  const f=view.filter;
  return db.orders.filter(o=>visible(o)&&(skip==='mode'||!view.mode||o.mode===modes[view.mode-1])&&(skip==='type'||!view.type||o.type===types[view.type-1])&&Object.entries(f).every(([k,v])=>{
@@ -393,9 +402,8 @@ function rows(skip=''){
 
 
 
-const isMerchant=order=>order.mode===modes[2];
-const canAssign=order=>role==='admin'&&!isMerchant(order);
-const canRecover=order=>role==='admin'&&order.mode===modes[1];
+const canAssign=order=>role==='admin'&&!!order;
+const canRecover=order=>role==='admin'&&order?.mode===modes[1];
 
 function operations(order){
  const admin=role==='admin';
@@ -413,6 +421,18 @@ const recoveryLabels=['已追回账单金额','已追回设备价值','已追回
 function recoveryText(values){return values.map((v,i)=>['账单','设备','其他'][i]+' '+money(v)).join(' / ')}
 
 // Shared field definitions keep the list, order popup, CSV and PRD in sync.
+const sumPaymentCents=payments=>payments.reduce((total,payment)=>total+payment.cents,0);
+const creditedPayments=(data=db)=>data.payments.filter(payment=>payment.owner);
+const recoveredBillAmount=(order,data=db)=>sumPaymentCents(creditedPayments(data).filter(payment=>payment.orderId===order.id))/100;
+function paymentOwner(order){
+ return order.type==='恶意'&&order.badDebt&&order.mode===modes[1]&&Object.hasOwn(members,order.cs)?order.cs:'';
+}
+function paymentRules(){
+ return sec('催收回款规则',p('账单支付成功或核销生效时，同时满足'+key('逾期类型为恶意、状态为坏账、已分配平台催收员')+'的账单实收金额自动计入。'),
+ field('收款入口',paymentSources.join('、')+'。批量核销逐条校验账单分摊明细。'),
+ field('归属与去重','订单行按订单汇总「已追回账单金额」，风控数据统计的「催收回款」按入账时的催收员账号汇总。两处共用同一份合格实收明细，按收款流水的账单分摊明细唯一标识去重。样例转派后保留已入账记录的负责人。'),
+ field('坏账取值','样例将坏账状态作为独立字段，与逾期类型及跟进状态分开。正式字段映射及取值时点待确认。'));
+}
 const cellValue=value=>value===null||value===undefined||value===''?'—':value;
 const numeric=(value,unit)=>typeof value==='number'?value+' '+unit:'—';
 const yuan=value=>typeof value==='number'?value.toFixed(2):'—';
@@ -474,13 +494,14 @@ const listFields=[
      ['逾期期数',o=>o.bills,'已逾期未结清的账单期数，单位期，对应催收列表的“逾期账单数”。'],
      ['逾期金额',o=>yuan(o.amount),'逾期账单未付金额合计。','money warn'],
      ['逾期类型',o=>o.type,'逾期分类。管理员在本行下拉修改，确认后更新分类并留痕。','type'],
+     ['坏账状态',o=>o.badDebt?'坏账':'未标记坏账','回款判断使用的独立状态，正式字段待确认。'],
      ['设备状态',o=>o.device,'设备状态选项为无、未归还、已回收、部分收回。管理员在本行下拉修改，确认后写入操作记录。','device']
    ]},
    {label:'最后跟进记录',fields:[
      ['逾期日期',o=>o.dueAt,'最早未结清的逾期账单到期时间，北京时间精确到秒。'],
-     ['催收类型',o=>o.mode,'取当前催收归属，分为全员、平台、商家。'],
-     ['催收员名称',o=>isMerchant(o)?'':name(o.cs),'当前指定催收员姓名，商家催收隐藏本项，其他订单未指定显示“暂无”。','collector'],
-     ['催收员账号',o=>isMerchant(o)?'':o.cs,'当前指定催收员账号，商家催收隐藏本项，其他订单未指定显示“—”。','collector'],
+     ['催收类型',o=>o.mode,'取当前催收归属，分为全员催收和平台催收。'],
+     ['催收员名称',o=>name(o.cs),'当前指定催收员姓名，未指定显示“暂无”。'],
+     ['催收员账号',o=>o.cs,'当前指定催收员账号，未指定显示“—”。'],
      ['跟进时间',(o,e)=>e?.time,'取最新一条成功跟进记录的写入时间，精确到秒。'],
      ['跟进状态',(o,e)=>e?.status||'无','取最新跟进状态，无记录显示“无”，以跟进次数区分。'],
      ['备注',(o,e)=>e?.note,'取最新跟进的备注，列表显示两行，完整内容可在操作记录中查看。','remark'],
@@ -490,8 +511,8 @@ const listFields=[
    ]}
  ]},
  {id:'recovery',label:'追回情况',width:136,fields:recoveryLabels.map((label,i)=>[
-   label,o=>yuan(o.recovered[i]),
-   ['取已追回账单款的累计登记值。','取已追回设备的累计登记价值。','取其他追回款的累计登记值。'][i],
+   label,o=>yuan(i===0?recoveredBillAmount(o):o.recovered[i]),
+   ['取符合催收回款条件的账单实收累计，系统自动计算。','取已追回设备的累计登记价值。','取其他追回款的累计登记值。'][i],
    'money recovery-field'
  ])}
 ];
@@ -508,7 +529,7 @@ function riskMarkup(value,markup=esc(value)){
  return `<span class="risk-text ${riskTone[value]||''}">${markup}</span>`;
 }
 function fieldList(fields,order,entry,inList,userSection){
- return `<dl class="row-fields">${fields.filter(([, , ,kind])=>(kind!=='collector'||!isMerchant(order))&&!(inList&&userSection==='identity'&&kind==='age')).map(([label,get,,kind])=>{
+ return `<dl class="row-fields">${fields.filter(([, , ,kind])=>!(inList&&userSection==='identity'&&kind==='age')).map(([label,get,,kind])=>{
    const value=cellValue(get(order,entry));
    let displayed=esc(value);
    if(kind?.includes('money')&&value!=='—')displayed=`<b class="${kind.includes('warn')?'money':'amount-value'}">¥${displayed}</b>`;
@@ -525,7 +546,7 @@ function fieldList(fields,order,entry,inList,userSection){
      const choices=kind==='type'?types:deviceStates;
      displayed=`<select class="inline-edit" data-edit="${kind}" aria-label="${label}">${opts(choices,value)}</select>`;
    }
-   if(inList&&userSection&&value!=='—'&&kind!=='age'){
+   if(inList&&userSection&&value!=='—'&&kind!=='age'&&role!=='merchant'){
      displayed=`<button class="link reveal-user" type="button" data-act="reveal" data-section="${userSection}"
        aria-label="查看完整${label}" title="查看完整${label}">${displayed}</button>`;
    }
@@ -577,7 +598,7 @@ function isBlacklisted(order,data=db){
 }
 function orderRow(order){
  const entry=latest(order);
- const checkbox=role==='admin'?`<td class="check"><input aria-label="${isMerchant(order)?'商家催收不可批量分配 ':'选择 '}${order.id}" type="checkbox" value="${order.id}" ${canAssign(order)?(selected.has(order.id)?'checked':''):'disabled title="商家催收不可参与批量分配"'}></td>`:'';
+ const checkbox=role==='admin'?`<td class="check"><input aria-label="选择 ${order.id}" type="checkbox" value="${order.id}" ${selected.has(order.id)?'checked':''}></td>`:'';
  const cells=listFields.map(group=>`<td class="group-${group.id}">${groupContent(group,order,entry,true)}</td>`).join('');
  return `<tr data-id="${order.id}">${checkbox}${cells}${operations(order)}</tr>`;
 }
@@ -599,7 +620,7 @@ function results(){
  ${dimension('type','逾期类型',types)}
  ${dimension('mode','催收类型',modes)}</div>
  <div class="tools"><span class="ncount">共 <b>${list.length}</b> 笔</span>
- ${batch?`<button id="batch">批量修改催收</button><span class="muted" id="selected"></span>`:''}
+ ${batch?`<button id="batch">批量修改催收</button><span class="muted" id="selected"></span><button class="link watch" id="collectionPayments">催收回款</button>`:''}
  <button class="link watch" id="todayChanges">今日新增</button>
  <select id="sort" class="end" aria-label="排序">${opts(['创建时间从近到远','创建时间从远到近','跟进时间从近到远','逾期天数从高到低'])}</select></div>
  ${groups.length||extras.length?`<div class="applied"><span>当前结果　${[...groups,...extras.map(k=>esc(view.filter[k]))].join(' × ')}</span><button class="link" id="clearAll">清空条件</button></div>`:''}
@@ -633,6 +654,7 @@ function results(){
  modal('今日新增',`<p>${today} · 当前筛选范围 ${list.length} 笔</p>${changed.map(([t,n])=>field(t+'新增',n+' 笔')).join('')}`,sec('逾期分类统计',p('原逾期订单列表的四类新增计数集中展示。样例按当前查询范围内今日转入该分类的不同订单数统计。每单在同一分类内去重。'),p(key('正式统计口径待确认')+'，包括首次逾期是否计入。')),'',null,false)
  };
  if(batch){
+ $('collectionPayments').onclick=()=>{snapshot();collectionPayments()};
  const checks=all('tbody .check input:not(:disabled)',$('grid')),update=()=>{$('selected').textContent='已选 '+selected.size+' 笔';$('batch').disabled=!selected.size;$('checkAll').disabled=!checks.length;$('checkAll').checked=!!checks.length&&checks.every(c=>c.checked);$('checkAll').indeterminate=!!selected.size&&!$('checkAll').checked};
  $('checkAll').onchange=e=>{checks.forEach(c=>c.checked=e.target.checked);selected=new Set(checks.filter(c=>c.checked).map(c=>c.value));update()};
  checks.forEach(c=>c.onchange=()=>{if(c.checked)selected.add(c.value);else selected.delete(c.value);update()});update();$('batch').onclick=()=>{snapshot();assign([...selected].map(byId),true)}
@@ -659,6 +681,7 @@ function results(){
  });
 }
 function csv(risk){
+ if(role==='merchant'||(risk&&role!=='admin'))return;
  const list=rows();if(!list.length)return feedback('当前无可导出订单');
 
  const fields=risk?riskFields:exportFields;
@@ -696,26 +719,28 @@ function commit(change,msg,ids=[]){
  if(localOK&&!storeDb(copy))return fail('本地保存失败，请检查浏览器存储空间后重试。');
  $('ok').disabled=true;db=copy;closeModal();selected.clear();results();
  let removed=ids.length&&!rows().some(o=>ids.includes(o.id));feedback(msg+(removed?'，订单已移出当前筛选范围':'')+(localOK?'':'（仅本次打开有效）'))
+ return true;
 }
 function context(o){
- return `<div class="context"><div class="flex"><b>${o.id}　${o.name}</b>${tag(o.type,'warm')}</div>${o.mode}${isMerchant(o)?'':`　当前催收员　<b>${o.cs?who(o.cs):'暂无'}</b>`}<br>逾期 ${o.days} 天　逾期金额 ${money(o.amount)}</div>`
+ return `<div class="context"><div class="flex"><b>${o.id}　${o.name}</b>${tag(o.type,'warm')}</div>${o.mode}　当前催收员　<b>${o.cs?who(o.cs):'暂无'}</b><br>逾期 ${o.days} 天　逾期金额 ${money(o.amount)}</div>`
 }
 const optionList=(empty,values)=>`<option value="">${empty}</option>${opts(values)}`;
 function edit(o){
+ if(!visible(o))return feedback('当前角色无法跟进该订单');
  const e=latest(o);
  const syncIds=new Set();
  modal('更新跟进情况',context(o)+`<div class="flex"><b>上次跟进</b>${e?tag(e.status):'暂无跟进记录'}<small>${e?operators[e.user]+' · '+e.time:''}</small></div>${e?`<div class="muted note">${esc(e.note||'—')}</div>`:''}
  <label class="formfield"><span><em>*</em> 跟进状态</span><select id="status">${optionList('请选择跟进状态',states)}</select></label>${orderSyncField('同步跟进记录')}
  <label class="formfield"><span>备注</span><div><textarea id="note" placeholder="请输入本次沟通结果或下次跟进安排" maxlength="300"></textarea><small class="count" id="count">0/300</small></div></label>
  <small>保存后新增一条跟进记录，原记录保留。</small>`,
- sec('入口与适用范围',p(origin()+' → 操作 → 更新跟进情况。'+key('已分配订单仍可继续跟进')+'，打开时展示上次结果，本次表单留空。'))+
+ sec('入口与适用范围',p(actionSource()+' → 操作 → 更新跟进情况。'+key('全员催收和平台催收订单均可继续跟进')+'。商家后台按店铺校验，打开时展示上次结果，本次表单留空。'))+
  sec('字段规则',field('订单编号、下单人','取当前行，编号唯一且只读。逾期类型、天数和金额来自订单与账单。'),field('当前催收员','显示分配关系中的姓名与账号，未指定显示“暂无”。跟进不会改变归属。'),field('上次跟进','展示最近一次成功保存的状态、提交人、时间和备注。首次显示“暂无跟进记录”。'),field('跟进状态',key('必选一项')+'，沿用后台字典。允许与上次相同，仍需留痕。样例略去测试项并规范了电话状态名称。'),field('同步跟进记录','选填，默认只写当前订单。点击“请选择订单号”打开独立的关联订单弹层。勾选并确认后回填订单号，保存跟进时才为所选订单追加记录。样例仅列同一客户且有权限的其他订单。'+key('可同步范围及失败处理待确认')+'。'),field('备注','选填，最多 '+key('300 字')+'，保留换行，去除首尾空白，空值显示“—”。'))+
  sec('保存与异常',p('确定后记录登录账号、提交时间、来源、当时催收员及状态变化。'+key('当前行立即显示最新跟进')+'，不改变逾期类型、设备或账单。'),p('未选状态就地提示。提交中禁用确定，失败保留输入。建议服务端按提交标识去重，权限或归属变化时拒绝并提示重新核对。取消、关闭或 Esc 均不写入。')),
  '确定',()=>{
  const status=$('status').value,note=$('note').value.trim();if(!status){$('status').focus();return fail('请选择跟进状态')}if(note.length>300)return fail('备注不能超过 300 字');
  const ids=[o.id,...syncIds],time=now();
  if(!visible(byId(o.id))||!canSyncSelection(o,syncIds))return fail('订单范围已变化，请重新选择。');
- commit(d=>d.orders.filter(a=>ids.includes(a.id)).forEach(a=>a.log.unshift({kind:'跟进',time,user:actor(),owner:a.cs,source:origin(),prev:latest(a)?.status||'无',status,note,from:o.id===a.id?'':o.id,targets:a.id===o.id?ids.slice(1):[]})),ids.length>1?'跟进已保存，已同步 '+(ids.length-1)+' 笔关联订单':'跟进已保存，历史记录已追加',[o.id])
+ commit(d=>d.orders.filter(a=>ids.includes(a.id)).forEach(a=>a.log.unshift({kind:'跟进',time,user:actor(),owner:a.cs,source:actionSource(),prev:latest(a)?.status||'无',status,note,from:o.id===a.id?'':o.id,targets:a.id===o.id?ids.slice(1):[]})),ids.length>1?'跟进已保存，已同步 '+(ids.length-1)+' 笔关联订单':'跟进已保存，历史记录已追加',[o.id])
  });
  $('note').oninput=()=>{$('count').textContent=$('note').value.length+'/300'};$('status').onchange=()=>$('error').textContent='';
  bindOrderSync(o,syncIds)
@@ -725,38 +750,94 @@ function assign(orders,batch=false){
  const o=orders[0];
  modal(batch?'批量修改催收':'修改催收类型',(batch?`<div class="context">已选 ${orders.length} 笔订单<br>${orders.map(a=>a.id).join('、')}</div>`:context(o))+`<label class="formfield"><span><em>*</em> 催收类型</span><select id="mode">${optionList('请选择催收类型',modes)}</select></label>
  <label class="formfield" id="ownerRow" hidden><span><em>*</em> 催收员</span><select id="owner"><option value="">请选择催收员</option>${Object.keys(members).map(m=>`<option value="${m}">${who(m)}</option>`).join('')}</select></label><div id="hint" class="context"></div>`,
- sec('修改入口',p('全员催收和平台催收订单从“修改催收类型”进入，可更改催收归属或转派人员。商家催收订单的单笔入口隐藏，批量勾选不可用。'),field('催收类型','必选全员催收、平台催收或商家催收。'),field('催收员','选择平台催收时'+key('必须指定催收员')+'。读取可用账号及姓名，其他类型样例清空指定人。'))+
+ sec('修改入口',p('商城运营从“修改催收类型”进入，可更改催收归属或转派人员。'),field('催收类型','全员催收或平台催收，必选一项。'),field('催收员','选择平台催收时'+key('必须指定催收员')+'。读取可用账号及姓名，其他类型样例清空指定人。'))+
  sec('分配后的变化',p('仅对归属有变化的订单逐笔记录原值、新值、操作人和时间。'+key('不覆盖最后跟进，也不计入跟进次数')+'。再次分配后由新负责人继续追加。'),p('修改催收类型只更新催收归属及指定人员，原逾期类型继续保留。若不再匹配筛选条件，订单移出当前结果并提示。'+key('全员可见范围及转派权限待确认')+'。'),p('未选择必填值或全部无变化时提示并停留。取消不保存，保存返回原页并应用原筛选。')),
  '确认',()=>{
  if(orders.some(order=>!canAssign(byId(order.id))))return fail('订单催收类型或权限已变化。');
  const mode=$('mode').value,cs=mode===modes[1]?$('owner').value:'';
- if(!mode)return fail('请选择催收类型');if(mode===modes[1]&&!cs)return fail('请选择催收员');
+ if(!modes.includes(mode))return fail('请选择催收类型');if(mode===modes[1]&&!Object.hasOwn(members,cs))return fail('请选择催收员');
  const ids=orders.filter(a=>a.cs!==cs||a.mode!==mode).map(a=>a.id);if(!ids.length)return fail('催收类型和催收员均未变化');
  const time=now();commit(d=>d.orders.filter(a=>ids.includes(a.id)).forEach(a=>{let before=desc(a);a.mode=mode;a.cs=cs;a.log.unshift({kind:'分配',before,after:desc(a),owner:cs,user:actor(),time,source:origin()})}),`已修改 ${ids.length} 笔订单，原跟进记录已保留`,ids)
  },false);
  if(!batch){$('mode').value=o.mode;$('owner').value=o.cs}
- $('mode').onchange=()=>{let m=$('mode').value;$('ownerRow').hidden=m!==modes[1];$('hint').textContent=m&&m!==modes[1]?'当前类型不指定个人，原跟进记录保留。保存为商家催收后，修改催收类型和修改追回金额入口隐藏。':'分配或转派后仍可更新跟进情况。历史记录不会清空。';$('error').textContent=''};$('mode').onchange()
+ $('mode').onchange=()=>{let m=$('mode').value;$('ownerRow').hidden=m!==modes[1];$('hint').textContent=m&&m!==modes[1]?'全员催收清空指定催收员，保留原跟进记录。':'分配或转派后仍可更新跟进情况。历史记录不会清空。';$('error').textContent=''};$('mode').onchange()
 }
 
 function recoveryDialog(o){
- if(!canRecover(o))return feedback('仅管理员可修改平台催收订单的追回金额');
- modal('修改追回金额',context(o)+`<p class="muted">填写截至目前的累计金额，单位为元。</p>${recoveryLabels.map((label,i)=>`<label class="formfield recField"><span>${label}</span><input inputmode="decimal" aria-label="${label}" id="r${i}" value="${o.recovered[i].toFixed(2)}" placeholder="请输入金额"></label>`).join('')}<div class="context">修改后保留变更记录，逾期金额和跟进次数不变。</div>`,
- sec('原催收列表操作',p('操作列 → 修改追回金额。合并后沿用原有三个字段。原型仅允许管理员修改平台催收订单的追回金额。'+key('实际授权范围待确认')+'。'))+
- sec('金额字段',field('已追回账单金额','该订单已追回的账单款项。'),field('已追回设备价值','该订单已收回设备的登记价值。'),field('已追回其他金额','账单和设备以外的其他追回款项。'),p('读取最近一次登记的累计值。样例默认 0.00 元，按元保留两位小数，'+key('填写累计值，不重复叠加')+'。'))+
- sec('保存规则',p('样例要求三个值均为非负数，最多两位小数。空值、格式错误或无变化时提示。确认后更新本行和导出，按单记录修改前后值，取消不写入。'),p('三类单独展示，'+key('不直接抵扣逾期账单')+'。累计或增量、可否调减、金额上限、财务联动均待业务确认。')),
+ if(!canRecover(o))return feedback('仅管理员可修改平台催收订单的设备及其他追回金额');
+ const values=[recoveredBillAmount(o),...o.recovered.slice(1)];
+ modal('修改追回金额',context(o)+
+ `<label class="formfield recField"><span>${recoveryLabels[0]}</span><div><input id="r0" value="${values[0].toFixed(2)}" readonly><small>根据已入账的合格账单实收自动统计</small></div></label>`+
+ recoveryLabels.slice(1).map((label,index)=>`<label class="formfield recField"><span>${label}</span><input inputmode="decimal" id="r${index+1}" value="${values[index+1].toFixed(2)}" placeholder="请输入累计金额"></label>`).join(''),
+ paymentRules()+sec('手工登记',p('设备价值和其他金额可填写累计值，单位为元，最多两位小数。保存后更新列表和导出，追加变更记录。设备价值和其他金额单独展示。')),
  '确认',()=>{
- if(!canRecover(byId(o.id)))return fail('订单催收类型或权限已变化。');
- const values=[];
- for(let i=0;i<3;i++){
- let input=$('r'+i),v=input.value.trim();
- if(!/^\d+(?:\.\d{1,2})?$/.test(v)||!Number.isSafeInteger(Math.round(+v*100))){input.focus();return fail(recoveryLabels[i]+'需为有效非负金额，最多两位小数。')}
- values.push(+v)
- }
- if(values.every((v,i)=>v===o.recovered[i]))return fail('追回金额未变化。');
- commit(d=>{let a=d.orders.find(a=>a.id===o.id);a.log.unshift({kind:'追回',before:recoveryText(a.recovered),after:recoveryText(values),user:actor(),time:now(),owner:a.cs,source:origin()});a.recovered=values},'追回金额已更新，操作记录已保留',[o.id])
- },false)
+   const order=byId(o.id);
+   if(!canRecover(order))return fail('订单催收类型或权限已变化。');
+   const manual=[];
+   for(const i of [1,2]){
+     const input=$('r'+i),value=input.value.trim();
+     if(!/^\d+(?:\.\d{1,2})?$/.test(value)||!Number.isSafeInteger(Math.round(+value*100))){
+       input.focus();
+       return fail(recoveryLabels[i]+'需为有效非负金额，最多两位小数。');
+     }
+     manual.push(Number(value));
+   }
+   if(manual.every((value,index)=>value===order.recovered[index+1]))return fail('设备价值和其他金额均未变化。');
+   commit(data=>{
+     const current=data.orders.find(item=>item.id===order.id);
+     const bill=recoveredBillAmount(current,data);
+     current.log.unshift({kind:'追回',before:recoveryText([bill,...current.recovered.slice(1)]),after:recoveryText([bill,...manual]),user:actor(),time:now(),owner:current.cs,source:origin()});
+     // Preserve the legacy bill entry for audit without adding it to automatic totals.
+     current.recovered=[current.recovered[0],...manual];
+   },'设备及其他追回金额已更新，操作记录已保留',[o.id]);
+ },false);
 }
 
+function collectionPayments(channel=0,result=''){
+ if(role!=='admin')return;
+ const credits=creditedPayments();
+ const totals=Object.keys(members).map(owner=>{
+   const items=credits.filter(payment=>payment.owner===owner);
+   return `<tr><td>${who(owner)}</td><td>${items.length}</td><td>${money(sumPaymentCents(items)/100)}</td></tr>`;
+ }).join('');
+ const details=credits.map(payment=>`<tr><td>${esc(payment.billId)}<br><small>${esc(payment.receivedAt)}</small></td><td>${paymentSources[payment.channel]}</td><td>${who(payment.owner)}</td><td>${money(payment.cents/100)}</td></tr>`).join('');
+ modal('催收回款',`<p class="muted">运营 → 数据 → 风控数据统计</p>
+ <div class="context"><b>累计催收回款　${money(sumPaymentCents(credits)/100)}</b></div>
+ <table class="comparison"><thead><tr><th scope="col">催收人员</th><th scope="col">入账明细数</th><th scope="col">催收回款</th></tr></thead><tbody>${totals}</tbody></table>
+ <details><summary>账单实收明细（${credits.length}）</summary>${details?`<div class="tablewrap" tabindex="0" aria-label="账单实收明细"><table class="comparison"><thead><tr><th scope="col">账单编号及入账时间</th><th scope="col">收款入口</th><th scope="col">归属催收员</th><th scope="col">实收金额</th></tr></thead><tbody>${details}</tbody></table></div>`:'<p class="muted">暂无符合条件的入账明细。</p>'}</details>
+ <label class="formfield"><span>模拟收款入口</span><select id="paymentSource">${opts(paymentSources,paymentSources[channel])}</select></label>
+ <p class="muted" id="paymentPreview"></p>
+ ${result?`<p class="context" role="status">${esc(result)}</p>`:''}`,paymentRules(),
+ '模拟到账',()=>{
+   const source=$('paymentSource').selectedIndex;
+   const events=paymentSamples(source).filter(event=>!db.payments.some(saved=>saved.allocationId===event.allocationId));
+   if(!events.length)return fail('该样例已处理，无新增催收回款。');
+   const receivedAt=now();
+   const entered=events.map(event=>({...event,receivedAt,owner:paymentOwner(byId(event.orderId))}));
+   const eligible=entered.filter(event=>event.owner);
+   const message=`本次计入 ${eligible.length} 笔，共 ${money(sumPaymentCents(eligible)/100)}`+
+     (eligible.length<entered.length?`。${entered.length-eligible.length} 笔因条件不符未计入`:'')+'。';
+   if(commit(data=>{data.payments.unshift(...entered)},message)){
+     $('collectionPayments').focus({preventScroll:true});
+     collectionPayments(source,message);
+   }
+ },false);
+ $('paymentSource').onchange=()=>{
+   $('paymentPreview').textContent='模拟成功到账账单　'+paymentSamples($('paymentSource').selectedIndex).map(event=>event.billId+' '+money(event.cents/100)).join('、');
+ };
+ $('paymentSource').onchange();
+}
+
+function paymentSamples(channel){
+ // The batch has two independent bill allocations, including a full-collection sample.
+ const indices=[[13],[22],[22,4]][channel];
+ return indices.map(index=>{
+   const order=db.orders[index];
+   const period=channel===2&&index===22?2:1;
+   const billId=`${order.id}-${period}`;
+   return {orderId:order.id,billId,allocationId:`${billId}-01`,channel,cents:Math.round(order.rent*100)};
+ });
+}
 
 function addToBlacklist(order){
  if(role!=='admin'||!visible(order))return feedback('当前角色没有操作权限');
@@ -914,7 +995,7 @@ function changeOrderField(order,fieldName,proposed=order[fieldName]){
 function historyDialog(o,filter='全部'){
  modal('操作记录',context(o)+`<div class="logtitle"><b>跟进记录（${entries(o).length}）</b><select aria-label="记录类型" id="logFilter">${opts(['全部','跟进','分配','分类','设备状态','追回','黑名单'],filter)}</select></div><ol class="log" id="log"></ol>`,
  sec('查看路径',p('“操作记录”默认显示全部事件。点击跟进次数直接筛选跟进，可筛选跟进、分配、分类、设备状态、追回或黑名单。两处均按'+key('同一订单编号')+'取数。'))+
- sec('跟进明细',field('跟进次数','当前订单成功写入的跟进条数，无记录为 0。仅最新一条跟进显示“最近跟进”。'),field('跟进状态','同一条记录显示提交前、后的状态。首次原值为“无”。'),field('备注','展示本次提交全文，未填写为“—”。'),field('操作人','实际登录账号和姓名。'+key('当时催收员独立保存')+'，未指定记“暂无”，转派后保留原值。'),field('操作时间','服务端成功写入时间，北京时间精确到秒。同秒按写入序号倒序排列。原型使用本机时间。'),field('来源','历史来源保留原页面名称，新记录标记“逾期订单列表”。同步写入时标注来源订单或同步目标。'))+
+ sec('跟进明细',field('跟进次数','当前订单成功写入的跟进条数，无记录为 0。仅最新一条跟进显示“最近跟进”。'),field('跟进状态','同一条记录显示提交前、后的状态。首次原值为“无”。'),field('备注','展示本次提交全文，未填写为“—”。'),field('操作人','实际登录账号和姓名。'+key('当时催收员独立保存')+'，未指定记“暂无”，转派后保留原值。'),field('操作时间','服务端成功写入时间，北京时间精确到秒。同秒按写入序号倒序排列。原型使用本机时间。'),field('来源','历史来源保留原页面名称，新记录标记“逾期订单列表”或“商家后台 / 逾期订单列表”。同步写入时标注来源订单或同步目标。'))+
  sec('追溯规则',p('分配、分类、设备状态和追回展示变更前后值。分类同步标明来源或目标订单。黑名单显示平台和加入备注。'+key('只允许追加，不允许改删历史')+'。无匹配项时显示空状态。关闭返回原筛选、页码与滚动位置。'),p(key('待确认')+'　历史迁移范围、原数据缺项和留存期限。缺少字段显示“—”，不推断原操作人。')),
  '',null);
  $('logFilter').onchange=()=>{
@@ -954,7 +1035,7 @@ async function copyOrderId(order){
  $('copyFallback').select();
 }
 function revealUserInfo(order,section){
- if(!visible(order))return feedback('当前角色无法查看该订单');
+ if(role==='merchant'||!visible(order))return feedback('当前角色无法查看完整用户信息');
  const suffixes=['知远','雨桐','可歆','子岳','晓禾','星河','景川','若宁'];
  const index=order.cid%suffixes.length;
  const surname=order.name.slice(0,1);
@@ -994,13 +1075,13 @@ const differences=[
  ['列表字段','逾期订单和催收字段分开查看','沿用逾期订单列表原有五列，直接新增一列追回情况'],
  ['催收员分配','从逾期订单侧批量分配','在筛选结果中单笔或批量分配，立即刷新归属和数量'],
  ['跟进与历史','两个入口共用一份记录','当前行更新跟进、复查历史，合并前来源保留'],
- ['追回金额','催收列表保留操作入口','订单行查看并登记三类追回金额，变更单独留痕'],
+ ['追回金额','催收列表保留操作入口','账单实收自动汇总，设备价值和其他金额可登记'],
  ['适用条件','岗位分工明确，希望保留原来的菜单习惯','同一人员经常分配、跟进、核查追回，且能按角色分开授权']
 ];
 $('compare').onclick=()=>modal('方案对比',
  `<table class="comparison"><thead><tr><th>对比项</th><th>原版 · 双列表</th><th>新版 · 合并版</th></tr></thead><tbody>${differences.map(row=>`<tr>${row.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`,
  sec('评审建议',p('对比表说明原有双列表和合并版的入口、字段及操作差异。'))+
- sec('建议走查',p('① 找到第二笔全员催收的订单，选择“修改催收类型”，改为平台催收并指定催收员甲。'),p('② 更新跟进情况，筛选“平台催收”和“待跟进”，核对同一订单。'),p('③ 修改追回金额或转派，再从操作记录查看历史。'))+
+ sec('建议走查',p('① 找到第二笔全员催收的订单，选择“修改催收类型”，改为平台催收并指定催收员甲。'),p('② 更新跟进情况，筛选“平台催收”和“待跟进”，核对同一订单。'),p('③ 在「催收回款」模拟账单到账，核对订单金额和人员汇总，再切换商家后台测试本店订单的跟进。'))+
  sec('上线前提',p('确认'+key('数据权限、操作权限和导出权限')+'后再决定是否撤销原菜单。两版均可实现分配后跟进留痕。')),'',null,false);
 function prd(){
  const part=(i,t,...content)=>`<section class="prd-section">${sec('<i>0'+i+'</i>'+t,...content)}</section>`;
@@ -1009,50 +1090,54 @@ function prd(){
  $('prd').innerHTML=`<h2>${origin()} · 合并版</h2><div class="prd-focus">沿用逾期订单列表。订单、商品、用户、账单和跟进信息直接显示在每一行，新增一列「追回情况」。</div>`+
  part(1,'需求背景与目的',p('业务反馈，订单分配后无法持续更新跟进情况。运营与催收员还要跨菜单核对处理进度和追回金额。合并后可在一处完成处理并追溯全过程。'))+
  part(2,'两个列表怎么合并',field('统一入口','商城 → 订单管理 → '+key('逾期订单列表')+'。原催收管理下保留应收支付单列表。'),
- field('两种类型的关系',key('逾期类型和催收类型是同层级业务字段')+'。逾期类型描述订单分类，包括正常、待跟进、坏账、延期、恶意。催收类型描述处理归属，包括全员、平台、商家。同一逾期类型下可同时存在多种催收类型，同一催收类型也可跨多个逾期分类。'),
+ field('两种类型的关系',key('逾期类型和催收类型是同层级业务字段')+'。逾期类型描述订单分类，包括正常、待跟进、坏账、延期、恶意。催收类型描述处理归属，仅保留全员催收和平台催收。同一逾期类型下可同时存在多种催收类型，同一催收类型也可跨多个逾期分类。'),
  field('标签与筛选顺序','逾期类型和催收类型在同一筛选区分两行展示，使用相同的标签样式。每行单选，默认“全部”，两行可任意先选。'+key('列表显示两个条件的交集')+'。例如选择“待跟进”和“平台催收”，只显示同时符合的订单。'),
  field('与业务分配的关系','切换筛选标签只影响查看结果。实际归属通过订单行的“修改催收类型”调整，任一字段修改后保留另一字段的原值。按逾期分类自动分配催收归属的规则待业务确认。'),
 
  field('原有列','按原顺序显示订单信息、商品信息、用户信息、账单信息和跟进情况。每个订单占一行，逾期金额、当前催收员和最新跟进集中在原“跟进情况”列。'),
- field('新增列','在跟进情况与操作之间新增'+key('追回情况')+'，逐项展示已追回账单金额、已追回设备价值、已追回其他金额。统一显示最新登记的累计值，单位为元。'),
- field('固定操作','操作列固定在右侧。商家催收订单可更新跟进、查看操作记录，修改催收类型和修改追回金额按催收类型隐藏。'),
+ field('新增列','在跟进情况与操作之间新增'+key('追回情况')+'，逐项展示已追回账单金额、已追回设备价值、已追回其他金额。账单金额取系统计算的累计实收，设备价值和其他金额取人工登记的累计值，单位为元。'),
+ field('固定操作','操作列固定在右侧。按角色显示跟进、操作记录、修改催收类型及修改追回金额等操作。'),
  field('共用字段','催收列表的逾期账单数使用逾期期数，收货地址使用收货人地址。平台、推广渠道、店铺、跟进状态等共用字段沿用原分栏。'),
  field('统一结果','按订单唯一标识关联账单、当前催收归属、最新跟进和追回数据。'+key('每单一行')+'，不按客户合单，多条跟进不重复计数。'))+
- part(3,'需求内容',field('何时可以修改催收类型',key('当前是全员催收或平台催收，且操作人为商城运营（管理员）')+'时显示入口，适用于任一逾期类型。商家催收订单隐藏单笔入口和催收员字段，批量修改时不可勾选。催收员角色无此修改权限。'),
- field('如何修改与转派','单笔点“修改催收类型”，同页也可勾选符合条件的订单后点“批量修改催收”。目标可选全员、平台或商家。选择平台催收时必须指定催收员，也可在平台催收下转派。选择全员或商家催收时清空指定催收员。'),
+ part(3,'需求内容',field('何时可以修改催收类型',key('商城运营（管理员）可修改全员催收和平台催收订单')+'，适用于任一逾期类型。商家账号和催收员账号没有修改权限。'),
+ field('如何修改与转派','单笔点“修改催收类型”，同页也可勾选符合条件的订单后点“批量修改催收”。目标为全员催收或平台催收。选择平台催收时必须指定催收员，也可在平台催收下转派。选择全员催收时清空指定催收员。'),
  field('修改后的影响','保存后更新催收类型和人员，保留逾期类型及原跟进记录。本条操作写入操作记录，当前页不再匹配的订单会移出并提示。'),
  field('更新跟进',key('分配后仍可更新')+'。选择状态并填写可选备注。每次确定追加记录，同状态也保留，当前行同步展示最新一次。'),
- field('追回登记','平台催收订单可由管理员修改三项追回金额。商家催收的追回情况可查看，修改入口隐藏。'),
+ field('商家后台跟进',key('商家可更新本店全员催收和平台催收订单的跟进情况')+'。商家保存后追加同一订单的跟进记录，运营侧可查看，保留商家账号、提交时间及来源。催收类型、催收员及追回金额仍由其原有权限控制。'),
+ field('追回登记','管理员可修改平台催收订单的已追回设备价值和已追回其他金额。已追回账单金额只读，由账单实收自动生成。'),
  field('行内编辑','在跟进情况列通过下拉修改逾期类型和设备状态。确认后刷新该行并追加操作记录，取消保留原值。'),
  field('同步逾期类型','在“修改逾期类型”中打开关联订单弹层，确认选中的订单号后提交。当前订单和选中订单一并更新，每笔变化单独留痕。原型以同一下单人的可见订单演示。'),
  field('加入黑名单','操作列打开“加入平台黑名单？”，备注必填且最多 300 字。成功后更新行状态并写入操作记录，原型使用本地模拟数据。'),
  field('列表操作','订单信息用标题分组。账单金额用蓝字浅灰底，退款、已付和应付租金用红色。订单号旁可复制编号。'),
  field('查看完整用户信息','收货信息、个人实名信息和下单信息中的蓝色字段均可点击，弹窗按分组查看完整内容。年龄随实名姓名展示，风控等级按低、中、高分别用绿、橙、红三色显示。列表和导出沿用脱敏样例，缺项显示“—”。'),
  field('过程追溯','点击“跟进记录”仅看沟通历史，“操作记录”同时看分配、分类、设备状态、跟进、追回与黑名单。'+key('转派不改写历史负责人')+'。'))+
- part(4,'原型操作',p(role==='admin'?'初始第二笔订单为全员催收。分配给催收员甲后可直接更新，切换左侧催收员角色复查，再回到运营角色测试转派。':'当前模拟催收员甲，仅可查看和跟进本人负责的订单。切换商城运营后可操作分配与追回。'),
+ part(4,'账单回款自动统计',paymentRules(),
+ field('历史人工金额','保留历史人工登记供对账。有凭证的历史金额核对后按账单明细补录。缺少明细的累计值保留待核对。历史人工值不叠加至自动累计。'),
+ field('模块入口','正式入口为运营 → 数据 → 风控数据统计 → 催收回款。评审时可点击列表上方「催收回款」模拟三类账单到账，分别核对该订单的累计和催收员的汇总。'))+
+ part(5,'原型操作',p({admin:'点击「催收回款」选择收款入口并模拟到账。切换左侧「商家后台」可验证两类本店订单的跟进保存。',cs:'当前模拟催收员甲，可查看和跟进本人负责的订单。',merchant:'当前模拟雕马租赁旗舰店。可更新本店两种催收类型的跟进情况，并查看操作记录。'}[role]),
  p('商品、用户、账单等字段随订单行直接展示。表格可横向滚动，右侧操作列固定。'),
  p('顶部“方案对比”可查看两版差异。“本次新增”标在追回情况列标题，用于指出合并新增的列。可拖动分隔条，双击或按 Home 恢复。'),
  p('模拟数据截至 '+db.cutoff+'（北京时间），未连接后台。'+(localOK?'当前浏览器保存模拟操作，恢复样例会重置本页记录。':'当前浏览器不支持本地存储，关闭后模拟修改丢失。')+' 未纳入本次评审的菜单仅展示入口。'))+
- part(5,'查询、计数与保存',field('组合条件','默认两项均为“全部”。切换任何一项会立即查询并回到第 1 页，同时保留另一项。选“全部”仅解除本项限制，上方表单以点击“查询”为准，“重置”清空所有条件。'),
+ part(6,'查询、计数与保存',field('组合条件','默认两项均为“全部”。切换任何一项会立即查询并回到第 1 页，同时保留另一项。选“全部”仅解除本项限制，上方表单以点击“查询”为准，“重置”清空所有条件。'),
  field('数量','每行标签的数量随另一行所选条件更新，也受可见权限和已提交的查询条件限制。数量按订单去重并包含所有分页，总笔数取当前两项交集。'),
  field('跟进情况','按有无成功跟进记录区分已跟进和未跟进。“跟进状态”只对最新记录匹配。'+key('逾期类型“待跟进”和是否已有跟进记录独立')+'。'),
  field('提交后','刷新当前行最新记录和两组计数。订单不再匹配时移出结果并提示。保留查询、排序、页码与表格滚动位置，末页为空则回退。'))+
- part(6,'权限与上线待确认',p(key('菜单合并不得扩大权限')+'。建议按原入口授权合并可见订单，逐单校验查看、跟进、分配、追回、风控导出权限。统计和导出遵守相同范围。'),
- p('样例中管理员可操作全部订单，催收员仅能查看、跟进及导出本人订单。'+key('商家数据可见范围、完整信息查看及导出权限待确认')+'。'),
- p('建议旧逾期链接进入全部，旧催收链接按原平台或商家条件跳转，保留原筛选。原型只模拟新入口。迁移前核对仅在原催收列表存在的订单、旧记录来源与同一事件去重。'),
+ part(7,'权限与上线待确认',p(key('菜单合并不得扩大权限')+'。建议按原入口授权合并可见订单，逐单校验查看、跟进、分配、追回、风控导出权限。统计和导出遵守相同范围。'),
+ p('样例中管理员可操作全部订单，催收员可查看、跟进及导出本人订单，商家限本店跟进。商家完整信息查看和导出权限需单独确认。'),
+ p('旧逾期和催收入口的跳转、历史商家催收订单的新归属、退款或核销冲销的回款处理及历史补算范围待确认。本地旧样例中的商家催收订单暂并入全员催收。'),
  p('公开预览中的写入操作均使用虚构数据。'+key('正式保存限制、并发防重与跨账号实时刷新需联调')+'。'))+
 
  listFields.map(group=>detail(group.label+' · 字段说明',
    p('列表与订单详情使用同一字段。文本或金额缺失显示“—”，金额单位为元，保留两位小数。'),
-   ...fieldEntries(group).map(([label,,description,kind])=>field(label,description+(kind==='collection'?' 来自原催收列表，补入此分组。':kind?.includes('recovery-field')?' 来自原催收列表，累计登记值单独显示。':''))))).join('')+
+   ...fieldEntries(group).map(([label,,description,kind])=>field(label,description+(kind==='collection'?' 来自原催收列表，补入此分组。':kind?.includes('recovery-field')?' 来自原催收列表，按字段口径单独展示。':''))))).join('')+
  detail('导出范围与字段顺序',
    p('普通导出按当前权限、查询条件和排序生成 CSV，'+key('导出全部匹配订单，每单一行')+'。跟进字段取最近一次保存。'),
    p('普通导出依次为'+exportLabels.join('、')+'。'),
    p('风控示例依次为'+riskFields.map(([label])=>label).join('、')+'。'),
-   p('金额以元为单位并保留两位小数，时间采用北京时间并保留秒。空值为“—”，未指定催收员名称显示“暂无”，商家催收的姓名和账号统一为空，未跟进状态显示“无”，跟进次数为 0。正式导出字段范围待确认。'))+
+   p('金额以元为单位并保留两位小数，时间采用北京时间并保留秒。空值为“—”，未指定催收员名称显示“暂无”，未跟进状态显示“无”，跟进次数为 0。正式导出字段范围待确认。'))+
  detail('公开预览范围',p('页面使用虚构样例。订单、证件、联系方式及金额用于演示，操作结果保存在当前浏览器。'))
 }
-$('restoreSample').onclick=()=>modal('恢复样例',p('将清空本原型中保存的模拟修改和黑名单记录，恢复初始订单。'),sec('原型工具',p('仅影响本浏览器中的模拟数据，'+key('不会修改测试后台')+'。')),'恢复样例',()=>{let d=withListFields(sample());d.version=db.version+1;if(localOK&&!storeDb(d))return fail('恢复失败，请检查存储空间。');db=d;views={};closeModal();navigate('admin');feedback('已恢复样例')},false);
+$('restoreSample').onclick=()=>modal('恢复样例',p('将清空本原型中保存的模拟修改、回款明细和黑名单记录，恢复初始订单。'),sec('原型工具',p('仅影响本浏览器中的模拟数据，'+key('不会修改测试后台')+'。')),'恢复样例',()=>{let d=withListFields(sample());d.version=db.version+1;if(localOK&&!storeDb(d))return fail('恢复失败，请检查存储空间。');db=d;views={};closeModal();navigate('admin');feedback('已恢复样例')},false);
 $('modalClose').onclick=closeModal;
 document.addEventListener('keydown',e=>{
  if($('overlay').hidden||$('relatedOrderPicker').open)return;

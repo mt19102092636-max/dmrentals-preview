@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-24T11:08:49+08:00",
+  "updatedAt": "2026-12-24T20:12:10+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -109,9 +109,9 @@
     {
       "slug": "overdue-collection",
       "name": "风控基座 · 逾期订单与催收管理 · 合并版",
-      "summary": "通过逾期类型和催收类型标签组合查询，支持催收跟进、类型调整、追回登记和操作留痕，附字段与权限说明。",
+      "summary": "合并逾期订单与催收列表，支持账单回款自动归集、全员与平台催收筛选、商家跟进和操作留痕。",
       "path": "previews/overdue-collection/",
-      "updatedAt": "2026-12-24T11:08:49+08:00",
+      "updatedAt": "2026-12-24T20:12:10+08:00",
       "createdAt": "2026-12-23T20:03:57+08:00"
     }
   ]
