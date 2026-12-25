@@ -168,7 +168,13 @@ h3 i{font-style:normal;color:#26765b;font-size:12px}.prd-content p,.modal-contex
 .unified .group-follow .history-line{display:block}
 .unified .group-follow .history-line button{margin-top:2px;font-size:12px}
 .unified .group-follow .field-section+.field-section .field-subhead{border-top:1px solid #edf1ef;padding-top:7px}
-.unified .group-recovery .change-tag{margin-left:4px}
+.field-change{display:inline-block;margin-left:3px;padding:0 1px;border-radius:2px;font-size:9px;font-weight:650;line-height:1.25;vertical-align:1px;white-space:nowrap}
+.field-change[data-change="added"]{background:#e5f4ed;color:#166747}
+.field-change[data-change="adjusted"]{background:#fff0db;color:#895016}
+.prototype-prd .field-change{margin:0 3px 0 0}
+@container page (width < 575px){
+ .unified td.ops button,.unified td.ops button[data-act="edit"]{font-size:11px}
+}
 .row-fields{display:grid;gap:3px;margin:0}
 .row-fields>div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:5px;min-width:0}
 .row-fields dt{color:#5f6e68;font-size:11.5px}
@@ -492,18 +498,19 @@ const canRecover=order=>role==='admin'&&modes.includes(order?.mode);
 function operations(order){
  const admin=role==='admin';
  const settled=billsSettled(order);
+ const label=(text,change,reason)=>text+fieldChangeMark(change,reason);
  const editBillingAction=(action,label)=>settled
    ?`<button class="link" type="button" disabled title="逾期账单已结清">${label}</button>`
    :`<button class="link" data-act="${action}">${label}</button>`;
  return `<td class="ops">
- ${settled?'<div><span class="tag settled-badge">账单已追回</span></div>':''}
- <button class="link" data-act="edit">更新跟进情况</button>
- ${admin?editBillingAction('type','修改逾期类型'):''}
- <button class="link" data-act="log">操作记录</button>
+ ${settled?`<div><span class="tag settled-badge">账单已追回</span>${fieldChangeMark('added','逾期账单全部结清时显示')}</div>`:''}
+ <button class="link" data-act="edit">${label('更新跟进情况','adjusted','已分配及已结清的订单可以继续跟进并留痕')}</button>
+ ${admin?editBillingAction('type',label('修改逾期类型','adjusted','支持同步关联订单，结清后锁定')):''}
+ <button class="link" data-act="log">${label('操作记录','adjusted','合并查看跟进、分配及追回变更')}</button>
 
- ${admin?editBillingAction('assign','修改催收类型'):''}
- ${canRecover(order)?'<button class="link" data-act="recovery">修改追回金额</button>':''}
- ${admin?(isBlacklisted(order)?'<span class="blacklisted">已加入黑名单</span>':'<button class="link" data-act="black">加入黑名单</button>'):''}
+ ${admin?editBillingAction('assign',label('修改催收类型','adjusted','仅全员和平台催收，结清后锁定')):''}
+ ${canRecover(order)?`<button class="link" data-act="recovery">${label('修改追回金额','added','登记设备价值与其他追回金额')}</button>`:''}
+ ${admin?(isBlacklisted(order)?'<span class="blacklisted">已加入黑名单</span>':`<button class="link" data-act="black">加入黑名单${settled?fieldChangeMark('adjusted','已结清订单需核实独立的风控依据'):''}</button>`):''}
  </td>`;
 }
 const recoveryLabels=['已追回账单金额','已追回设备价值','已追回其他金额'];
@@ -526,6 +533,38 @@ function paymentRules(){
 const cellValue=value=>value===null||value===undefined||value===''?'—':value;
 const numeric=(value,unit)=>typeof value==='number'?value+' '+unit:'—';
 const yuan=value=>typeof value==='number'?value.toFixed(2):'—';
+function fieldChangeMark(change,reason=''){
+ const added=change==='added';
+ const label=(added?'新增':'调整')+(reason?' · '+reason:'');
+ return `<span class="field-change" data-change="${change}" role="img" aria-label="${esc(label)}" title="${esc(label)}">${added?'增':'调'}</span>`;
+}
+const listFieldChanges={
+ '订单类型':['added','补入个人订单或企业订单'],
+ '推广人':['adjusted','姓名与手机号分开显示'],
+ '推广人手机号':['adjusted','从原推广人信息拆出，单独脱敏显示'],
+ '逾期天数':['adjusted','从原租金逾期提示拆出，单独显示'],
+ '租期':['adjusted','合并为起租日～到期日的日期区间'],
+ '实名姓名':['adjusted','明确标为实名姓名，仍与年龄同排'],
+ '风控等级':['adjusted','按低、中、高用绿、橙、红区分，可查看实名信息'],
+ '下单人姓名':['added','补入下单人信息'],
+ '下单人手机号':['added','补入下单人信息'],
+ '企业名称':['added','补入下单人认证企业名称'],
+ '逾期类型':['adjusted','管理员可编辑并留痕，结清后锁定'],
+ '设备状态':['adjusted','确认修改后追加操作记录'],
+ '逾期日期':['adjusted','取最早的未结清逾期账单到期时间，全部结清时显示空值'],
+ '催收类型':['adjusted','归属统一为全员催收或平台催收'],
+ '催收员名称':['adjusted','原催收员栏位拆分为名称和账号'],
+ '催收员账号':['added','独立显示当前催收员账号'],
+ '跟进时间':['adjusted','原时间栏位，展示最近成功保存的跟进时间'],
+ '跟进状态':['adjusted','原状态栏位，展示最近成功保存的跟进状态'],
+ '备注':['adjusted','列表最多显示两行，可到操作记录查看全文'],
+ '跟进人':['added','展示最近一次跟进的提交人'],
+ '跟进人账号':['added','独立显示最近一次跟进的提交人账号'],
+ '跟进次数':['added','展示跟进条数，点击可查看记录'],
+ '已追回账单金额':['added','展示自动统计的实收合计，可点击查看明细'],
+ '已追回设备价值':['added','展示累计登记的设备价值'],
+ '已追回其他金额':['added','展示累计登记的其他金额']
+};
 const listFields=[
  {id:'order',label:'订单信息',width:208,sections:[{label:'基础信息',fields:[
    ['创建时间',o=>o.created,'订单创建时间，按北京时间精确到秒。'],
@@ -655,7 +694,8 @@ function fieldList(fields,order,entry,inList,userSection){
    if(label==='跟进状态'&&entry)displayed=tag(value);
 
    if(kind==='remark')displayed=`<span class="summary note" title="${esc(value)}">${displayed}</span>`;
-   return `<div class="${kind==='history'?'history-line':''}"><dt>${label}${kind==='lease-period'||(inList&&kind==='money bill-total')?'：':''}</dt><dd>${displayed}</dd></div>`
+   const mark=inList&&listFieldChanges[label]?fieldChangeMark(...listFieldChanges[label]):'';
+   return `<div class="${kind==='history'?'history-line':''}"><dt>${label}${kind==='lease-period'||(inList&&kind==='money bill-total')?'：':''}${kind==='history'?'':mark}</dt><dd>${displayed}${kind==='history'?mark:''}</dd></div>`
  }).join('')}</dl>`
 }
 
@@ -738,7 +778,7 @@ function results(){
  <table class="unified" style="--table-min-width:${listFields.reduce((sum,group)=>sum+group.width,0)+(batch?136:108)}px"><thead><tr>
  ${batch?'<th scope="col" class="check"><input type="checkbox" aria-label="全选本页" id="checkAll"></th>':''}
  ${listFields.map(group=>`<th scope="col" id="col-${group.id}" class="group-${group.id}" style="width:${group.width}px">
- ${group.label}${group.id==='recovery'?'<span class="change-tag">本次新增</span>':''}</th>`).join('')}
+ ${group.label}</th>`).join('')}
  <th scope="col" class="ops">操作</th></tr></thead><tbody>${shown.map(orderRow).join('')}</tbody></table>
  ${list.length?'':'<div class="empty">暂无符合条件的订单，请调整筛选条件。<br><button class="link" id="emptyReset">重置筛选</button></div>'}</div>
  <div class="pag"><span>共 ${list.length} 条</span><select id="size" aria-label="每页条数">${opts([5,10,20,50].map(n=>n+' 条/页'),view.size+' 条/页')}</select><button data-p="${view.page-1}" ${view.page===1?'disabled':''}>‹</button>${Array.from({length:pages},(_,i)=>`<button data-p="${i+1}" aria-current="${i+1===view.page}">${i+1}</button>`).join('')}<button data-p="${view.page+1}" ${view.page===pages?'disabled':''}>›</button></div>`;
@@ -1227,6 +1267,7 @@ function prd(){
  const detail=(t,...body)=>`<details><summary>${t}</summary>${body.join('')}</details>`;
  $('prdPanel').scrollTop=0;
  $('prd').innerHTML=`<h2>${origin()} · 合并版</h2><div class="prd-focus">沿用逾期订单列表。订单、商品、用户、账单和跟进信息直接显示在每一行，新增一列「追回情况」。</div>`+
+ p(`${fieldChangeMark('added')}现有逾期订单列表未展示的字段或操作。 ${fieldChangeMark('adjusted')}展示方式、取值口径或操作规则有变化。鼠标悬停在标签上可查看具体差异。`)+
  (role==='admin'?field('首次逾期样例',`点击「今日新增 → 待跟进」，默认排序下首笔为 ${key(sampleOrderId(firstOverdueReviewIndex,db.cutoff))}。在操作列把逾期类型改为「延期」并确认，待跟进立即减 1，延期立即加 1。订单会移出当前列表，可点击「今日新增 → 延期」查看。同一浏览器已完成走查时，可用「恢复样例」重新演示。`):'')+
  part(1,'需求背景与目的',p('业务反馈，订单分配后无法持续更新跟进情况。运营与催收员还要跨菜单核对处理进度和追回金额。合并后可在一处完成处理并追溯全过程。'))+
  part(2,'两个列表怎么合并',field('统一入口','商城 → 订单管理 → '+key('逾期订单列表')+'。原催收管理下保留应收支付单列表。'),
@@ -1262,7 +1303,7 @@ function prd(){
  field('模块入口','正式入口为运营 → 数据 → 风控数据统计 → 催收回款。评审时可在列表上方「催收回款」核对催收员汇总，也可继续模拟新的到账。'))+
  part(5,'原型操作',p({admin:'默认列表前 3 笔订单已预置回款，依次覆盖小程序用户主动支付、应收支付单和批量核销。第一笔的逾期账单已全部追回，另两笔仍有未结清逾期账单。点击蓝色金额查看明细。',cs:'当前模拟催收员甲，可查看和跟进本人负责的订单。',merchant:'当前模拟雕马租赁旗舰店。可更新本店两种催收类型的跟进情况，并查看操作记录。'}[role]),
  p('商品、用户、账单等字段随订单行直接展示。表格可横向滚动，右侧操作列固定。'),
- p('顶部“方案对比”可查看两版差异。“本次新增”标在追回情况列标题，用于指出合并新增的列。可拖动分隔条，双击或按 Home 恢复。'),
+ p('顶部“方案对比”可查看两版差异。可拖动分隔条，双击或按 Home 恢复。'),
  p('模拟数据截至 '+db.cutoff+'（北京时间），未连接后台。'+(localOK?'当前浏览器保存模拟操作，恢复样例会重置本页记录。':'当前浏览器不支持本地存储，关闭后模拟修改丢失。')+' 未纳入本次评审的菜单仅展示入口。'))+
  part(6,'查询、计数与保存',field('组合条件','默认两项均为“全部”。切换任何一项会立即查询并回到第 1 页，同时保留另一项。选“全部”仅解除本项限制，上方表单以点击“查询”为准，“重置”清空所有条件。'),
  field('今日新增快筛','工具栏下方用文字链接展示待跟进、坏账、延期、恶意各类新增数量。点击任一项直接查看该类今日新增，同步选中对应逾期类型。再点同一项只取消「今日」限制，保留该逾期类型。点击普通逾期类型标签可查看所选分类的全部日期。'),
