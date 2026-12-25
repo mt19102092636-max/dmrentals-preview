@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-25T13:46:38+08:00",
+  "updatedAt": "2026-12-25T15:07:52+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -109,9 +109,9 @@
     {
       "slug": "overdue-collection",
       "name": "逾期订单与催收管理 · 合并版",
-      "summary": "合并逾期订单与催收列表，标注新增字段及调整的操作，支持今日新增快筛、商家跟进及回款明细。",
+      "summary": "合并逾期订单与催收列表，标注新增字段、筛选及调整项，支持今日新增快筛、商家跟进及回款明细。",
       "path": "previews/overdue-collection/",
-      "updatedAt": "2026-12-25T13:46:38+08:00",
+      "updatedAt": "2026-12-25T15:07:52+08:00",
       "createdAt": "2026-12-23T20:03:57+08:00"
     }
   ]

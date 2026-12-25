@@ -460,11 +460,17 @@ function render(){
 const opts=(a,chosen)=>a.map(x=>`<option ${x===chosen?'selected':''}>${esc(x)}</option>`).join('');
 const common={progress:'跟进情况',status:'跟进状态',id:'订单编号',csName:'催收员名称',cs:'催收员账号',type:'逾期类型',mode:'催收类型',phone:'下单人手机号',platform:'平台类型',company:'下单认证企业名称',stage:'订单状态',channel:'订单推广渠道',order:'订单类型',device:'设备状态',receiver:'收货人手机号',identity:'下单人身份证号',promoPhone:'推广人手机号',promo:'推广人姓名',created:'创建时间',due:'逾期时间',follow:'跟进时间',days:'逾期天数'};
 const choices={progress:['未跟进','已跟进'],status:states,platform:['雕马快租','雕马闪租'],stage:['租用中','归还中'],channel:['线下推广','闪租线上推广'],order:['个人订单','企业订单'],device:deviceStates};
+const filterChanges={
+ progress:['added','按已跟进或未跟进筛选'],
+ status:['added','按最近一次跟进状态筛选'],
+ shop:['adjusted','原商家名称筛选扩展为店铺名称或 ID']
+};
 function filters(){
  const fields=['id','csName','progress','phone','shop','status','cs','platform','channel','order','company','receiver','stage','identity','device','promoPhone','promo','days','created','due','follow'],f=view.draft;
  $('query').innerHTML=`<div class="filters ${view.more?'filters-expanded':'filters-default'}">${fields.slice(0,view.more?undefined:3).map(k=>{
  const label=k==='shop'?'店铺名称/ID':common[k],range=['days','created','due','follow'].includes(k);
- return `<label class="${range&&k!=='days'?'rangeBox':''} ${label.length>5?'long':''}">${label}${range?`<span class="range">${['起','止'].map((t,i)=>`<input aria-label="${label+t}" name="${k+i}" type="${k==='days'?'number':'date'}" min="${k==='days'?'0':'2000-01-01'}" value="${esc(f[k+i])}">`).join('至')}</span>`:choices[k]?`<select name="${k}">${opts(['全部',...choices[k]],f[k])}</select>`:`<input name="${k}" value="${esc(f[k])}" placeholder="${k==='id'?'输入订单编号':'请输入'}">`} </label>`
+ const caption=filterChanges[k]?`<span>${label}${fieldChangeMark(...filterChanges[k])}</span>`:label;
+ return `<label class="${range&&k!=='days'?'rangeBox':''} ${label.length>5?'long':''}">${caption}${range?`<span class="range">${['起','止'].map((t,i)=>`<input aria-label="${label+t}" name="${k+i}" type="${k==='days'?'number':'date'}" min="${k==='days'?'0':'2000-01-01'}" value="${esc(f[k+i])}">`).join('至')}</span>`:choices[k]?`<select name="${k}" aria-label="${label}">${opts(['全部',...choices[k]],f[k])}</select>`:`<input name="${k}" aria-label="${label}" value="${esc(f[k])}" placeholder="${k==='id'?'输入订单编号':'请输入'}">`} </label>`
  }).join('')}</div><div class="actions"><button class="primary">${icon('search')}查询</button><button type="button" id="reset">${icon('reset')}重置</button><button type="button" class="link" id="expand">${view.more?'收起筛选':'更多筛选'}${icon(view.more?'up':'down')}</button>${role==='merchant'?'':`<button class="end" type="button" id="export">${icon('export')}导出</button>`}${role!=='admin'?'':'<button type="button" id="risk">导出风控数据</button>'}</div>`;
  const read=()=>Object.assign(f,Object.fromEntries(new FormData($('query'))));
  $('query').oninput=read;$('query').onchange=read;
@@ -504,7 +510,7 @@ function operations(order){
    :`<button class="link" data-act="${action}">${label}</button>`;
  return `<td class="ops">
  ${settled?`<div><span class="tag settled-badge">账单已追回</span>${fieldChangeMark('added','逾期账单全部结清时显示')}</div>`:''}
- <button class="link" data-act="edit">${label('更新跟进情况','adjusted','已分配及已结清的订单可以继续跟进并留痕')}</button>
+ <button class="link" data-act="edit">更新跟进情况</button>
  ${admin?editBillingAction('type','修改逾期类型'+(settled?fieldChangeMark('adjusted','逾期账单结清后锁定'):'')):''}
  <button class="link" data-act="log">操作记录</button>
 
@@ -731,7 +737,8 @@ function dimension(k,label,options){
    const count=sample.filter(order=>index===0||order[k]===text).length;
    return filterButton(k,index,text,count,view[k]===index);
  }).join('');
- return `<div class="dimension"><b id="label-${k}">${label}</b><div role="group" aria-labelledby="label-${k}">${buttons}</div></div>`;
+ const mark=k==='mode'?fieldChangeMark('adjusted','去掉商家催收，保留全员催收和平台催收'):'';
+ return `<div class="dimension"><b id="label-${k}">${label}${mark}</b><div role="group" aria-labelledby="label-${k}">${buttons}</div></div>`;
 }
 function filterButton(key,index,text,count,active){
  return `<button type="button" class="${key==='today'?'link':''}" id="filter-${key}-${index}"
@@ -745,7 +752,7 @@ function todayAdditions(){
    return filterButton('today',index,type,count,view.todayOnly&&view.type===index);
  }).join('');
  return `<div class="today-additions" role="group" aria-labelledby="todayAdditionsLabel">
-   <span id="todayAdditionsLabel">今日新增</span>${links}</div>`;
+   <span id="todayAdditionsLabel">今日新增${fieldChangeMark('adjusted','原新增计数增加点击分类快筛，包含首次逾期并按当前分类去重')}</span>${links}</div>`;
 }
 function results(){
  const list=rows(),pages=Math.max(1,Math.ceil(list.length/view.size)),batch=role==='admin';
@@ -756,7 +763,7 @@ function results(){
  ${dimension('type','逾期类型',types)}
  ${dimension('mode','催收类型',modes)}</div>
  <div class="tools"><span class="ncount">共 <b>${list.length}</b> 笔</span>
- ${batch?`<button id="batch">批量修改催收</button><span class="muted" id="selected"></span><button class="link watch" id="collectionPayments">催收回款</button>`:''}
+ ${batch?`<button id="batch">批量修改催收</button><span class="muted" id="selected"></span><button class="link watch" id="collectionPayments">催收回款${fieldChangeMark('added','逾期订单列表新增回款查询入口')}</button>`:''}
  <select id="sort" class="end" aria-label="排序">${opts(['创建时间从近到远','创建时间从远到近','跟进时间从近到远','逾期天数从高到低'])}</select></div>
  ${todayAdditions()}
  ${groups.length||extras.length?`<div class="applied"><span>当前结果　${[...groups,...extras.map(k=>esc(view.filter[k]))].join(' × ')}</span><button class="link" id="clearAll">清空条件</button></div>`:''}
@@ -1255,7 +1262,7 @@ function prd(){
  const detail=(t,...body)=>`<details><summary>${t}</summary>${body.join('')}</details>`;
  $('prdPanel').scrollTop=0;
  $('prd').innerHTML=`<h2>${origin()} · 合并版</h2><div class="prd-focus">沿用逾期订单列表。订单、商品、用户、账单和跟进信息直接显示在每一行，新增一列「追回情况」。</div>`+
- p(`${fieldChangeMark('added')}红色标记本次新增的字段或操作。 ${fieldChangeMark('adjusted')}橙色标记本次调整的操作。鼠标悬停可查看具体差异。`)+
+ p(`${fieldChangeMark('added')}红色标记本次新增的字段、筛选或入口。 ${fieldChangeMark('adjusted')}橙色标记本次调整的筛选或操作。鼠标悬停可查看具体差异。`)+
  (role==='admin'?field('首次逾期样例',`点击「今日新增 → 待跟进」，默认排序下首笔为 ${key(sampleOrderId(firstOverdueReviewIndex,db.cutoff))}。在操作列把逾期类型改为「延期」并确认，待跟进立即减 1，延期立即加 1。订单会移出当前列表，可点击「今日新增 → 延期」查看。同一浏览器已完成走查时，可用「恢复样例」重新演示。`):'')+
  part(1,'需求背景与目的',p('业务反馈，订单分配后无法持续更新跟进情况。运营与催收员还要跨菜单核对处理进度和追回金额。合并后可在一处完成处理并追溯全过程。'))+
  part(2,'两个列表怎么合并',field('统一入口','商城 → 订单管理 → '+key('逾期订单列表')+'。原催收管理下保留应收支付单列表。'),
@@ -1266,7 +1273,7 @@ function prd(){
  field('原有列','按原顺序显示订单信息、商品信息、用户信息、账单信息和跟进情况。每个订单占一行，逾期金额、当前催收员和最新跟进集中在原“跟进情况”列。'),
  field('新增列','在跟进情况与操作之间新增'+key('追回情况')+'，逐项展示已追回账单金额、已追回设备价值、已追回其他金额。账单金额取系统计算的累计实收，设备价值和其他金额取人工登记的累计值，单位为元。'),
  field('固定操作','操作列固定在右侧。按角色显示跟进、操作记录、修改催收类型及修改追回金额等操作。'),
- field('操作列标注','「修改追回金额」标为新增。「更新跟进情况」和「修改催收类型」标为调整。账单结清时，「修改逾期类型」置灰并标为调整。操作记录、加入黑名单沿用原入口样式。'),
+ field('入口标注','列表工具栏的「催收回款」及操作列的「修改追回金额」标为新增。「修改催收类型」标为调整，账单结清时「修改逾期类型」置灰并标为调整。更新跟进情况、操作记录、加入黑名单沿用原入口样式。'),
  field('共用字段','催收列表的逾期账单数使用逾期期数，收货地址使用收货人地址。平台、推广渠道、店铺、跟进状态等共用字段沿用原分栏。'),
  field('统一结果','按订单唯一标识关联账单、当前催收归属、最新跟进和追回数据。'+key('每单一行')+'，不按客户合单，多条跟进不重复计数。'))+
  part(3,'需求内容',field('何时可以修改催收类型',key('商城运营（管理员）可修改仍有未结清逾期账单的订单')+'，全员催收和平台催收均适用。商家账号和催收员账号没有修改权限。'),
@@ -1295,7 +1302,8 @@ function prd(){
  p('顶部“方案对比”可查看两版差异。可拖动分隔条，双击或按 Home 恢复。'),
  p('模拟数据截至 '+db.cutoff+'（北京时间），未连接后台。'+(localOK?'当前浏览器保存模拟操作，恢复样例会重置本页记录。':'当前浏览器不支持本地存储，关闭后模拟修改丢失。')+' 未纳入本次评审的菜单仅展示入口。'))+
  part(6,'查询、计数与保存',field('组合条件','默认两项均为“全部”。切换任何一项会立即查询并回到第 1 页，同时保留另一项。选“全部”仅解除本项限制，上方表单以点击“查询”为准，“重置”清空所有条件。'),
- field('今日新增快筛','工具栏下方用文字链接展示待跟进、坏账、延期、恶意各类新增数量。点击任一项直接查看该类今日新增，同步选中对应逾期类型。再点同一项只取消「今日」限制，保留该逾期类型。点击普通逾期类型标签可查看所选分类的全部日期。'),
+ field('筛选标注','「跟进情况」和「跟进状态」是新增查询条件。「商家名称」扩展为按店铺名称或 ID 查询，标为调整。催收类型去掉商家催收，标为调整。订单类型和跟进时间沿用原筛选。'),
+ field('今日新增快筛','基于原有新增计数增加分类快筛，因此标为调整。点击待跟进、坏账、延期、恶意任一项，直接查看该类今日新增，并同步选中对应逾期类型。再点同一项只取消「今日」限制，保留该逾期类型。点击普通逾期类型标签可查看所选分类的全部日期。'),
  field('今日新增计数','按北京时间自然日统计。订单当天首次逾期或当天有逾期类型变更，即纳入今日新增。按订单编号去重，同一天首次逾期后再变更、或多次变更，均仅按当前逾期类型计一次。例如当天首次逾期为待跟进，后改为延期、恶意，最终只在恶意增加 1 笔。四项数量均按可见权限、催收类型及已提交的查询条件计算，当前类型为正常的订单不进入这四项。'),
  field('数量','每行标签的数量随另一行所选条件更新，也受可见权限和已提交的查询条件限制。数量按订单去重并包含所有分页，总笔数取当前两项交集。'),
  field('跟进情况','按有无成功跟进记录区分已跟进和未跟进。“跟进状态”只对最新记录匹配。'+key('逾期类型“待跟进”和是否已有跟进记录独立')+'。'),
