@@ -131,6 +131,11 @@ h3 i{font-style:normal;color:#26765b;font-size:12px}.prd-content p,.modal-contex
 .dimension button:hover{background:#f1f6f2;color:#27783a}
 
 .tools .watch{color:#437f54;padding-inline:3px;font-size:12px}
+.today-additions{display:flex;align-items:center;flex-wrap:wrap;gap:2px 12px;margin:-4px 0 9px;font-size:12px;color:#586760}
+.today-additions button{padding:2px 0;color:#476557}
+.today-additions button span{margin-left:4px;color:#64746c;font-variant-numeric:tabular-nums}
+.today-additions button[aria-pressed=true]{color:#216747;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.today-additions button[aria-pressed=true] span{color:inherit}
 .ncount{color:#63716b;margin-right:3px}.ncount b{color:#2e4138;font-size:14px}
 .applied{padding:7px 10px;margin:0 0 10px;gap:9px;background:#f0f7f4;color:#366751;justify-content:space-between;font-size:12px;overflow-wrap:anywhere}
 
@@ -369,6 +374,14 @@ function addPaidSampleOrders(data){
 function withListFields(data){
  data.payments??=[];
  addPaidSampleOrders(data);
+ const firstOverdueIndex=29;
+ if(!data.orders.some(order=>order.id===sampleOrderId(firstOverdueIndex,data.cutoff))){
+   const order=sampleOrder(firstOverdueIndex,data.cutoff,{
+     type:'待跟进',days:0,due:data.cutoff,firstOverdueAt:data.cutoff+' 00:00:00',mode:modes[0],cs:''
+   });
+   order.log=[];
+   data.orders.push(order);
+ }
  if(!data.todayAdditionSamplesApplied){
    for(const [index,type] of [[1,'待跟进'],[2,'延期'],[5,'坏账'],[13,'恶意']]){
      const order=data.orders[index];
@@ -450,8 +463,8 @@ function filters(){
 }
 function first(){view.page=1;view.x=view.y=0;selected.clear();results()}
 function isTodayAddition(order){
- return types.slice(1).includes(order.type)&&order.log.some(entry=>
-   entry.kind==='分类'&&entry.after===order.type&&entry.time.startsWith(today));
+ return types.slice(1).includes(order.type)&&(order.firstOverdueAt?.startsWith(today)||
+   order.log.some(entry=>entry.kind==='分类'&&entry.time.startsWith(today)));
 }
 function value(o,k){return ({csName:name(o.cs),receiver:o.receiverPhone,order:o.orderType,shop:o.shop+' '+o.shopId,progress:latest(o)?'已跟进':'未跟进',status:latest(o)?.status||'',follow:latest(o)?.time.slice(0,10)||'',created:o.created.slice(0,10)})[k]??o[k]}
 function rows(skip=''){
@@ -680,17 +693,26 @@ function orderRow(order){
  return `<tr data-id="${order.id}">${checkbox}${cells}${operations(order)}</tr>`;
 }
 function dimension(k,label,options){
- const quick=k==='today';
- const field=quick?'type':k;
- const sample=rows(field).filter(order=>!quick||isTodayAddition(order));
- const items=['全部',...options].map((text,index)=>({text,index}));
- const visibleItems=quick?items.slice(2):items;
- const buttons=visibleItems.map(({text,index})=>{
-   const active=view[field]===index&&(!quick||view.todayOnly);
-   const count=sample.filter(order=>index===0||order[field]===text).length;
-   return `<button type="button" id="filter-${k}-${index}" data-key="${k}" data-val="${index}" aria-pressed="${active}">${text}<span>${count}</span></button>`;
+ const sample=rows(k);
+ const buttons=['全部',...options].map((text,index)=>{
+   const count=sample.filter(order=>index===0||order[k]===text).length;
+   return filterButton(k,index,text,count,view[k]===index);
  }).join('');
  return `<div class="dimension"><b id="label-${k}">${label}</b><div role="group" aria-labelledby="label-${k}">${buttons}</div></div>`;
+}
+function filterButton(key,index,text,count,active){
+ return `<button type="button" class="${key==='today'?'link':''}" id="filter-${key}-${index}"
+   data-key="${key}" data-val="${index}" aria-pressed="${active}">${text}<span>${count}</span></button>`;
+}
+function todayAdditions(){
+ const sample=rows('type').filter(isTodayAddition);
+ const links=types.slice(1).map((type,offset)=>{
+   const index=offset+2;
+   const count=sample.filter(order=>order.type===type).length;
+   return filterButton('today',index,type,count,view.todayOnly&&view.type===index);
+ }).join('');
+ return `<div class="today-additions" role="group" aria-labelledby="todayAdditionsLabel">
+   <span id="todayAdditionsLabel">今日新增</span>${links}</div>`;
 }
 function results(){
  const list=rows(),pages=Math.max(1,Math.ceil(list.length/view.size)),batch=role==='admin';
@@ -699,11 +721,11 @@ function results(){
  const extras=Object.keys(view.filter).filter(k=>view.filter[k]&&view.filter[k]!=='全部');
  $('results').innerHTML=`<div class="cross" role="group" aria-label="订单筛选">
  ${dimension('type','逾期类型',types)}
- ${dimension('mode','催收类型',modes)}
- ${dimension('today','今日新增',types)}</div>
+ ${dimension('mode','催收类型',modes)}</div>
  <div class="tools"><span class="ncount">共 <b>${list.length}</b> 笔</span>
  ${batch?`<button id="batch">批量修改催收</button><span class="muted" id="selected"></span><button class="link watch" id="collectionPayments">催收回款</button>`:''}
  <select id="sort" class="end" aria-label="排序">${opts(['创建时间从近到远','创建时间从远到近','跟进时间从近到远','逾期天数从高到低'])}</select></div>
+ ${todayAdditions()}
  ${groups.length||extras.length?`<div class="applied"><span>当前结果　${[...groups,...extras.map(k=>esc(view.filter[k]))].join(' × ')}</span><button class="link" id="clearAll">清空条件</button></div>`:''}
 
 
@@ -723,7 +745,7 @@ function results(){
  $('sort').selectedIndex=view.sort;$('sort').onchange=e=>{view.sort=e.target.selectedIndex;first()};
  all('[data-p]').forEach(b=>b.onclick=()=>{view.page=+b.dataset.p;view.y=0;selected.clear();results()});
 
- all('.dimension button',$('results')).forEach(button=>button.onclick=()=>{
+ all('button[data-key]',$('results')).forEach(button=>button.onclick=()=>{
    const {key,val}=button.dataset;
    const index=Number(val);
    if(key==='today'){
@@ -1237,8 +1259,8 @@ function prd(){
  p('顶部“方案对比”可查看两版差异。“本次新增”标在追回情况列标题，用于指出合并新增的列。可拖动分隔条，双击或按 Home 恢复。'),
  p('模拟数据截至 '+db.cutoff+'（北京时间），未连接后台。'+(localOK?'当前浏览器保存模拟操作，恢复样例会重置本页记录。':'当前浏览器不支持本地存储，关闭后模拟修改丢失。')+' 未纳入本次评审的菜单仅展示入口。'))+
  part(6,'查询、计数与保存',field('组合条件','默认两项均为“全部”。切换任何一项会立即查询并回到第 1 页，同时保留另一项。选“全部”仅解除本项限制，上方表单以点击“查询”为准，“重置”清空所有条件。'),
- field('今日新增快筛','待跟进、坏账、延期、恶意分别显示新增数量。点击任一标签，直接查看该类今日新增订单，同步选中对应逾期类型。再点同一标签只取消「今日」限制，保留该逾期类型。点击普通逾期类型标签可查看所选分类的全部日期。'),
- field('今日新增计数','按北京时间统计当天转入当前逾期类型的订单，同一订单只计一次。四个标签的数量均按可见权限、催收类型和已提交的查询条件计算，切换逾期类型时仍可查看各类数量。数量为 0 时点击显示空结果。首次逾期是否计入待业务确认。'),
+ field('今日新增快筛','工具栏下方用文字链接展示待跟进、坏账、延期、恶意各类新增数量。点击任一项直接查看该类今日新增，同步选中对应逾期类型。再点同一项只取消「今日」限制，保留该逾期类型。点击普通逾期类型标签可查看所选分类的全部日期。'),
+ field('今日新增计数','按北京时间自然日统计。订单当天首次逾期或当天有逾期类型变更，即纳入今日新增。按订单编号去重，同一天首次逾期后再变更、或多次变更，均仅按当前逾期类型计一次。例如当天首次逾期为待跟进，后改为延期、恶意，最终只在恶意增加 1 笔。四项数量均按可见权限、催收类型及已提交的查询条件计算，当前类型为正常的订单不进入这四项。'),
  field('数量','每行标签的数量随另一行所选条件更新，也受可见权限和已提交的查询条件限制。数量按订单去重并包含所有分页，总笔数取当前两项交集。'),
  field('跟进情况','按有无成功跟进记录区分已跟进和未跟进。“跟进状态”只对最新记录匹配。'+key('逾期类型“待跟进”和是否已有跟进记录独立')+'。'),
  field('提交后','刷新当前行最新记录和两组计数。订单不再匹配时移出结果并提示。保留查询、排序、页码与表格滚动位置，末页为空则回退。'))+
