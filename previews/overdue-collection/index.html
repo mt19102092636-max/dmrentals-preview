@@ -538,32 +538,18 @@ function fieldChangeMark(change,reason=''){
  const label=(added?'新增':'调整')+(reason?' · '+reason:'');
  return `<span class="field-change" data-change="${change}" role="img" aria-label="${esc(label)}" title="${esc(label)}">${added?'增':'调'}</span>`;
 }
-const listFieldChanges={
- '订单类型':['added','补入个人订单或企业订单'],
- '推广人':['adjusted','姓名与手机号分开显示'],
- '推广人手机号':['adjusted','从原推广人信息拆出，单独脱敏显示'],
- '逾期天数':['adjusted','从原租金逾期提示拆出，单独显示'],
- '租期':['adjusted','合并为起租日～到期日的日期区间'],
- '实名姓名':['adjusted','明确标为实名姓名，仍与年龄同排'],
- '风控等级':['adjusted','按低、中、高用绿、橙、红区分，可查看实名信息'],
- '下单人姓名':['added','补入下单人信息'],
- '下单人手机号':['added','补入下单人信息'],
- '企业名称':['added','补入下单人认证企业名称'],
- '逾期类型':['adjusted','管理员可编辑并留痕，结清后锁定'],
- '设备状态':['adjusted','确认修改后追加操作记录'],
- '逾期日期':['adjusted','取最早的未结清逾期账单到期时间，全部结清时显示空值'],
- '催收类型':['adjusted','归属统一为全员催收或平台催收'],
- '催收员名称':['adjusted','原催收员栏位拆分为名称和账号'],
- '催收员账号':['added','独立显示当前催收员账号'],
- '跟进时间':['adjusted','原时间栏位，展示最近成功保存的跟进时间'],
- '跟进状态':['adjusted','原状态栏位，展示最近成功保存的跟进状态'],
- '备注':['adjusted','列表最多显示两行，可到操作记录查看全文'],
- '跟进人':['added','展示最近一次跟进的提交人'],
- '跟进人账号':['added','独立显示最近一次跟进的提交人账号'],
- '跟进次数':['added','展示跟进条数，点击可查看记录'],
- '已追回账单金额':['added','展示自动统计的实收合计，可点击查看明细'],
- '已追回设备价值':['added','展示累计登记的设备价值'],
- '已追回其他金额':['added','展示累计登记的其他金额']
+const addedListFields={
+ '订单类型':'补入个人订单或企业订单',
+ '下单人姓名':'补入下单人信息',
+ '下单人手机号':'补入下单人信息',
+ '企业名称':'补入下单人认证企业名称',
+ '催收员账号':'独立显示当前催收员账号',
+ '跟进人':'展示最近一次跟进的提交人',
+ '跟进人账号':'独立显示最近一次跟进的提交人账号',
+ '跟进次数':'展示跟进条数，点击可查看记录',
+ '已追回账单金额':'展示自动统计的实收合计，可点击查看明细',
+ '已追回设备价值':'展示累计登记的设备价值',
+ '已追回其他金额':'展示累计登记的其他金额'
 };
 const listFields=[
  {id:'order',label:'订单信息',width:208,sections:[{label:'基础信息',fields:[
@@ -573,8 +559,8 @@ const listFields=[
    ['订单类型',o=>o.orderType,'取订单业务类型，样例为个人订单或企业订单。','collection'],
    ['收款方式',o=>o.receipt,'取订单收款设置，样例为自动代扣或线下支付。'],
  ]},{label:'推广信息',fields:[
-   ['推广人',o=>o.promo,'取订单推广归属的人员姓名。'],
-   ['推广人手机号',o=>o.promoPhone,'取推广人员档案，样例脱敏。'],
+   ['推广人',o=>o.promo,'取订单推广归属的人员姓名，列表与推广人手机号同一行展示。'],
+   ['推广人手机号',o=>o.promoPhone,'取推广人员档案，样例脱敏，导出单列保留。'],
    ['推广渠道',o=>o.channel,'取订单推广渠道。'],
  ]},{label:'租赁信息',fields:[
    ['订单状态',o=>o.stage,'取订单当前履约状态，样例为租用中或归还中。'],
@@ -658,9 +644,11 @@ function riskMarkup(value,markup=esc(value)){
  return `<span class="risk-text ${riskTone[value]||''}">${markup}</span>`;
 }
 function fieldList(fields,order,entry,inList,userSection){
- return `<dl class="row-fields">${fields.filter(([, , ,kind])=>kind!=='export-only'&&!(inList&&userSection==='identity'&&kind==='age')).map(([label,get,,kind])=>{
+ return `<dl class="row-fields">${fields.filter(([label, , ,kind])=>kind!=='export-only'&&
+   !(inList&&(label==='推广人手机号'||(userSection==='identity'&&kind==='age')))).map(([label,get,,kind])=>{
    const value=cellValue(get(order,entry));
    let displayed=esc(value);
+   if(inList&&label==='推广人')displayed=esc([order.promo,order.promoPhone].filter(Boolean).join(' ')||'—');
    if(kind?.includes('money')&&value!=='—')displayed=`<b class="${kind.includes('warn')?'money':'amount-value'}">¥${displayed}</b>`;
    if(inList&&kind?.includes('recovered-bill')){
      displayed=`<button class="link amount-value recovered-bill-link" type="button" data-act="paymentDetails"
@@ -694,7 +682,7 @@ function fieldList(fields,order,entry,inList,userSection){
    if(label==='跟进状态'&&entry)displayed=tag(value);
 
    if(kind==='remark')displayed=`<span class="summary note" title="${esc(value)}">${displayed}</span>`;
-   const mark=inList&&listFieldChanges[label]?fieldChangeMark(...listFieldChanges[label]):'';
+   const mark=inList&&addedListFields[label]?fieldChangeMark('added',addedListFields[label]):'';
    return `<div class="${kind==='history'?'history-line':''}"><dt>${label}${kind==='lease-period'||(inList&&kind==='money bill-total')?'：':''}${kind==='history'?'':mark}</dt><dd>${displayed}${kind==='history'?mark:''}</dd></div>`
  }).join('')}</dl>`
 }
@@ -1267,7 +1255,7 @@ function prd(){
  const detail=(t,...body)=>`<details><summary>${t}</summary>${body.join('')}</details>`;
  $('prdPanel').scrollTop=0;
  $('prd').innerHTML=`<h2>${origin()} · 合并版</h2><div class="prd-focus">沿用逾期订单列表。订单、商品、用户、账单和跟进信息直接显示在每一行，新增一列「追回情况」。</div>`+
- p(`${fieldChangeMark('added')}现有逾期订单列表未展示的字段或操作。 ${fieldChangeMark('adjusted')}展示方式、取值口径或操作规则有变化。鼠标悬停在标签上可查看具体差异。`)+
+ p(`${fieldChangeMark('added')}现有逾期订单列表未展示的字段或操作。 ${fieldChangeMark('adjusted')}本次调整了操作规则。鼠标悬停在标签上可查看具体差异。`)+
  (role==='admin'?field('首次逾期样例',`点击「今日新增 → 待跟进」，默认排序下首笔为 ${key(sampleOrderId(firstOverdueReviewIndex,db.cutoff))}。在操作列把逾期类型改为「延期」并确认，待跟进立即减 1，延期立即加 1。订单会移出当前列表，可点击「今日新增 → 延期」查看。同一浏览器已完成走查时，可用「恢复样例」重新演示。`):'')+
  part(1,'需求背景与目的',p('业务反馈，订单分配后无法持续更新跟进情况。运营与催收员还要跨菜单核对处理进度和追回金额。合并后可在一处完成处理并追溯全过程。'))+
  part(2,'两个列表怎么合并',field('统一入口','商城 → 订单管理 → '+key('逾期订单列表')+'。原催收管理下保留应收支付单列表。'),
