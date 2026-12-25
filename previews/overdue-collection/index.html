@@ -169,7 +169,7 @@ h3 i{font-style:normal;color:#26765b;font-size:12px}.prd-content p,.modal-contex
 .unified .group-follow .history-line button{margin-top:2px;font-size:12px}
 .unified .group-follow .field-section+.field-section .field-subhead{border-top:1px solid #edf1ef;padding-top:7px}
 .field-change{display:inline-block;margin-left:3px;padding:0 1px;border-radius:2px;font-size:9px;font-weight:650;line-height:1.25;vertical-align:1px;white-space:nowrap}
-.field-change[data-change="added"]{background:#e5f4ed;color:#166747}
+.field-change[data-change="added"]{background:#b42318;color:#fff}
 .field-change[data-change="adjusted"]{background:#fff0db;color:#895016}
 .prototype-prd .field-change{margin:0 3px 0 0}
 @container page (width < 575px){
@@ -505,12 +505,12 @@ function operations(order){
  return `<td class="ops">
  ${settled?`<div><span class="tag settled-badge">账单已追回</span>${fieldChangeMark('added','逾期账单全部结清时显示')}</div>`:''}
  <button class="link" data-act="edit">${label('更新跟进情况','adjusted','已分配及已结清的订单可以继续跟进并留痕')}</button>
- ${admin?editBillingAction('type',label('修改逾期类型','adjusted','支持同步关联订单，结清后锁定')):''}
- <button class="link" data-act="log">${label('操作记录','adjusted','合并查看跟进、分配及追回变更')}</button>
+ ${admin?editBillingAction('type','修改逾期类型'+(settled?fieldChangeMark('adjusted','逾期账单结清后锁定'):'')):''}
+ <button class="link" data-act="log">操作记录</button>
 
  ${admin?editBillingAction('assign',label('修改催收类型','adjusted','仅全员和平台催收，结清后锁定')):''}
  ${canRecover(order)?`<button class="link" data-act="recovery">${label('修改追回金额','added','登记设备价值与其他追回金额')}</button>`:''}
- ${admin?(isBlacklisted(order)?'<span class="blacklisted">已加入黑名单</span>':`<button class="link" data-act="black">加入黑名单${settled?fieldChangeMark('adjusted','已结清订单需核实独立的风控依据'):''}</button>`):''}
+ ${admin?(isBlacklisted(order)?'<span class="blacklisted">已加入黑名单</span>':'<button class="link" data-act="black">加入黑名单</button>'):''}
  </td>`;
 }
 const recoveryLabels=['已追回账单金额','已追回设备价值','已追回其他金额'];
@@ -1255,7 +1255,7 @@ function prd(){
  const detail=(t,...body)=>`<details><summary>${t}</summary>${body.join('')}</details>`;
  $('prdPanel').scrollTop=0;
  $('prd').innerHTML=`<h2>${origin()} · 合并版</h2><div class="prd-focus">沿用逾期订单列表。订单、商品、用户、账单和跟进信息直接显示在每一行，新增一列「追回情况」。</div>`+
- p(`${fieldChangeMark('added')}现有逾期订单列表未展示的字段或操作。 ${fieldChangeMark('adjusted')}本次调整了操作规则。鼠标悬停在标签上可查看具体差异。`)+
+ p(`${fieldChangeMark('added')}红色标记本次新增的字段或操作。 ${fieldChangeMark('adjusted')}橙色标记本次调整的操作。鼠标悬停可查看具体差异。`)+
  (role==='admin'?field('首次逾期样例',`点击「今日新增 → 待跟进」，默认排序下首笔为 ${key(sampleOrderId(firstOverdueReviewIndex,db.cutoff))}。在操作列把逾期类型改为「延期」并确认，待跟进立即减 1，延期立即加 1。订单会移出当前列表，可点击「今日新增 → 延期」查看。同一浏览器已完成走查时，可用「恢复样例」重新演示。`):'')+
  part(1,'需求背景与目的',p('业务反馈，订单分配后无法持续更新跟进情况。运营与催收员还要跨菜单核对处理进度和追回金额。合并后可在一处完成处理并追溯全过程。'))+
  part(2,'两个列表怎么合并',field('统一入口','商城 → 订单管理 → '+key('逾期订单列表')+'。原催收管理下保留应收支付单列表。'),
@@ -1266,6 +1266,7 @@ function prd(){
  field('原有列','按原顺序显示订单信息、商品信息、用户信息、账单信息和跟进情况。每个订单占一行，逾期金额、当前催收员和最新跟进集中在原“跟进情况”列。'),
  field('新增列','在跟进情况与操作之间新增'+key('追回情况')+'，逐项展示已追回账单金额、已追回设备价值、已追回其他金额。账单金额取系统计算的累计实收，设备价值和其他金额取人工登记的累计值，单位为元。'),
  field('固定操作','操作列固定在右侧。按角色显示跟进、操作记录、修改催收类型及修改追回金额等操作。'),
+ field('操作列标注','「修改追回金额」标为新增。「更新跟进情况」和「修改催收类型」标为调整。账单结清时，「修改逾期类型」置灰并标为调整。操作记录、加入黑名单沿用原入口样式。'),
  field('共用字段','催收列表的逾期账单数使用逾期期数，收货地址使用收货人地址。平台、推广渠道、店铺、跟进状态等共用字段沿用原分栏。'),
  field('统一结果','按订单唯一标识关联账单、当前催收归属、最新跟进和追回数据。'+key('每单一行')+'，不按客户合单，多条跟进不重复计数。'))+
  part(3,'需求内容',field('何时可以修改催收类型',key('商城运营（管理员）可修改仍有未结清逾期账单的订单')+'，全员催收和平台催收均适用。商家账号和催收员账号没有修改权限。'),
