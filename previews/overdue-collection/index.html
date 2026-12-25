@@ -316,6 +316,7 @@ const dateAfter=(date,days)=>new Date(Date.parse(date+'T00:00:00Z')+days*8640000
 const members={'cs_01':'催收员甲','cs_02':'催收员乙','cs_03':'催收员丙'},operators={admin:'管理员',merchant_201:'商家运营',...members},types=['正常','待跟进','坏账','延期','恶意'],modes=['全员催收','平台催收'],states=['无','电话联系不上','微信联系不上','撸机客户','恶意不支付','待对公走流程','已通知，最近会处理','待跟进','其他'],titles=['逾期订单列表','催收列表'],sections=['订单管理','催收管理'];
 const merchantShopId=201;
 const paymentSources=['小程序用户主动支付','应收支付单','批量核销'];
+const firstOverdueReviewIndex=30;
 const deviceStates=['无','未归还','已回收','部分收回'];
 const adjusted='<span class="change-tag adjusted">本次调整</span>', money=n=>'¥'+Number(n).toFixed(2), name=id=>members[id]||'暂无',who=id=>operators[id]+'（'+id+'）',tag=(t,c='')=>`<span class="tag ${c}">${esc(t)}</span>`;
 const latest=o=>o.log.find(e=>e.kind==='跟进'),entries=o=>o.log.filter(e=>e.kind==='跟进'),origin=()=>'逾期订单列表';
@@ -371,17 +372,22 @@ function addPaidSampleOrders(data){
  }
 }
 
+function addFirstOverdueSample(data,index,firstDate,overrides={}){
+ if(data.orders.some(order=>order.id===sampleOrderId(index,data.cutoff)))return;
+ const order=sampleOrder(index,data.cutoff,{
+   type:'待跟进',days:0,due:firstDate,firstOverdueAt:firstDate+' 00:00:00',mode:modes[0],cs:'',...overrides
+ });
+ order.log=[];
+ data.orders.push(order);
+}
+
 function withListFields(data){
  data.payments??=[];
  addPaidSampleOrders(data);
- const firstOverdueIndex=29;
- if(!data.orders.some(order=>order.id===sampleOrderId(firstOverdueIndex,data.cutoff))){
-   const order=sampleOrder(firstOverdueIndex,data.cutoff,{
-     type:'待跟进',days:0,due:data.cutoff,firstOverdueAt:data.cutoff+' 00:00:00',mode:modes[0],cs:''
-   });
-   order.log=[];
-   data.orders.push(order);
- }
+ addFirstOverdueSample(data,29,data.cutoff);
+ addFirstOverdueSample(data,firstOverdueReviewIndex,today,{
+   created:dateAfter(data.cutoff,-50)+' 10:30:00'
+ });
  if(!data.todayAdditionSamplesApplied){
    for(const [index,type] of [[1,'待跟进'],[2,'延期'],[5,'坏账'],[13,'恶意']]){
      const order=data.orders[index];
@@ -1222,6 +1228,7 @@ function prd(){
  const detail=(t,...body)=>`<details><summary>${t}</summary>${body.join('')}</details>`;
  $('prdPanel').scrollTop=0;
  $('prd').innerHTML=`<h2>${origin()} · 合并版</h2><div class="prd-focus">沿用逾期订单列表。订单、商品、用户、账单和跟进信息直接显示在每一行，新增一列「追回情况」。</div>`+
+ (role==='admin'?field('首次逾期样例',`点击「今日新增 → 待跟进」，默认排序下首笔为 ${key(sampleOrderId(firstOverdueReviewIndex,db.cutoff))}。在操作列把逾期类型改为「延期」并确认，待跟进立即减 1，延期立即加 1。订单会移出当前列表，可点击「今日新增 → 延期」查看。同一浏览器已完成走查时，可用「恢复样例」重新演示。`):'')+
  part(1,'需求背景与目的',p('业务反馈，订单分配后无法持续更新跟进情况。运营与催收员还要跨菜单核对处理进度和追回金额。合并后可在一处完成处理并追溯全过程。'))+
  part(2,'两个列表怎么合并',field('统一入口','商城 → 订单管理 → '+key('逾期订单列表')+'。原催收管理下保留应收支付单列表。'),
  field('两种类型的关系',key('逾期类型和催收类型是同层级业务字段')+'。逾期类型描述订单分类，包括正常、待跟进、坏账、延期、恶意。催收类型描述处理归属，仅保留全员催收和平台催收。同一逾期类型下可同时存在多种催收类型，同一催收类型也可跨多个逾期分类。'),
