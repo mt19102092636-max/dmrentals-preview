@@ -252,13 +252,19 @@ function extensionStatus(order){
   return hasSalesExtension(order)?'已生效':'无有效申请';
 }
 
+function salesTypeBlockReason(order){
+  return order.type==='恶意'?'恶意订单的逾期类型不可由销售修改。':'';
+}
+
 function extensionBlockReason(order,adjusting=false){
   if(role!=='sales'||!order?.identity) return '订单信息或销售权限不足。';
+  const typeBlock=salesTypeBlockReason(order);
+  if(typeBlock) return typeBlock;
   if(!Number.isInteger(order.day)||order.day<=0||order.amount<=0||['已结清','已完结','已取消','已关闭'].includes(order.status)){
     return '订单须处于未结清逾期状态。';
   }
   if(order.day>SALES_OVERDUE_CUTOFF) return '订单已超过45天，进入判恶核验，不可申请或调整。';
-  if(order.collector||['恶意','坏账'].includes(order.type)) return '订单已有催收归属或已进入恶意、坏账处置，不可申请或调整。';
+  if(order.collector||order.type==='坏账') return '订单已有催收归属或已进入坏账处置，不可申请或调整。';
   if(adjusting){
     if(!hasSalesExtension(order)) return '当前没有可调整的生效申请。';
     if(order.extensionRequest.applicant!==SALES_SAMPLE_ACCOUNT) return '仅原申请销售可调整。';
@@ -331,6 +337,7 @@ function salesInlineSelect(orderId,field,label,current,choices){
 function salesRow(order){
   const request=hasSalesExtension(order)?order.extensionRequest:null;
   const follow=order.salesFollow;
+  const typeBlock=salesTypeBlockReason(order);
   return `<tr>
     <td>${salesLine('创建时间',order.createdAt+' 10:00:00')}${salesLine('订单编号',order.id)}
       ${salesLine('平台类型',order.platform)}${salesLine('收款方式',order.appType==='小程序'?'自动代扣':'线下支付')}
@@ -346,13 +353,14 @@ function salesRow(order){
     <td>${salesLine('账单金额',currency(order.amount*2))}${salesLine('账单期数','12期')}${salesLine('退款金额',currency(0))}
       ${salesLine('已付金额',currency(order.amount))}${salesLine('应付金额租金',currency(order.amount))}</td>
     <td><b>逾期信息</b>${salesLine('逾期期数','1')}<p>逾期金额：<span class="crm-overdue-amount">${currency(order.amount)}</span></p>
-      ${salesInlineSelect(order.id,'type','逾期类型',order.type,salesTypes.slice(1))}
+      ${typeBlock?`<p>逾期类型：<span class="tag red">恶意</span></p>`:salesInlineSelect(order.id,'type','逾期类型',order.type,salesTypes.slice(1))}
       ${salesInlineSelect(order.id,'device','设备状态',order.deviceState??'无',salesDeviceStates)}
       <b class="crm-follow-heading">最后跟进记录</b>${salesLine('逾期日期',order.overdueDate+' 00:00:00')}
       ${salesLine('催收类型','全员催收')}${salesLine('催收员',memberName(order.collector))}
       ${salesLine('时间',follow?.time??'')}${salesLine('状态',follow?.status??'无')}${salesLine('备注',follow?.note??'')}
       <p class="extension-line"><span>延期申请：${extensionStatus(order)}${request?' · '+request.days+'天':''}</span><span class="change-tag extension-new">本次新增</span></p></td>
     <td>${[['follow','更新跟进情况'],['type','修改逾期类型'],['log','操作记录'],['detail','查看详情']].map(([action,label])=>{
+      if(action==='type'&&typeBlock) return '';
       const button=`<button class="link" data-sales-action="${action}" data-sales-id="${order.id}">${label}</button>`;
       return action==='type'?`<div class="extension-line">${button}<span class="change-tag extension-new">本次调整</span></div>`:button;
     }).join('')}
@@ -539,6 +547,9 @@ function openSalesExtension(orderId){
 }
 
 function openSalesTypeEditor(order,initialType=order.type){
+  if(role!=='sales') return;
+  const typeBlock=salesTypeBlockReason(order);
+  if(typeBlock){toast(typeBlock);return;}
   const origin=document.activeElement;
   const request=hasSalesExtension(order)?order.extensionRequest:null;
   const adjusting=Boolean(request);
@@ -560,7 +571,10 @@ function openSalesTypeEditor(order,initialType=order.type){
     </div>
     <div class="sales-type-row"><span id="salesSyncLabel" class="sales-type-label">同步逾期类型</span><div>
       <details id="salesSyncOrders" class="sales-type-sync"><summary id="salesSyncSummary" aria-labelledby="salesSyncLabel salesSyncSummary">请选择订单号</summary>
-        <div class="sales-type-options">${related.length?related.map(entry=>`<label><input type="checkbox" name="sync" value="${esc(entry.id)}">${esc(entry.id)} <small>逾期 ${entry.day} 天</small></label>`).join(''):'<span class="rule-note">暂无可同步的关联订单</span>'}</div></details>
+        <div class="sales-type-options">${related.length?related.map(entry=>{
+          const locked=Boolean(salesTypeBlockReason(entry));
+          return `<label><input type="checkbox" name="sync" value="${esc(entry.id)}" ${locked?'disabled':''}>${esc(entry.id)} <small>逾期 ${entry.day} 天${locked?' · 恶意订单不可修改':''}</small></label>`;
+        }).join(''):'<span class="rule-note">暂无可同步的关联订单</span>'}</div></details>
       <p id="salesSyncExtensionNote" class="rule-note" hidden>勾选的订单将与当前订单使用相同的申请延期天数和原因。</p>
     </div></div>
     <div id="salesTypeError" class="errors" role="alert" hidden></div>
@@ -597,6 +611,8 @@ function openSalesTypeEditor(order,initialType=order.type){
     if(!choices.includes(type)) return;
     const syncIds=new Set(data.getAll('sync'));
     const orders=[order,...related.filter(entry=>syncIds.has(entry.id))];
+    const locked=orders.find(entry=>salesTypeBlockReason(entry));
+    if(locked){showError(locked.id+'：'+salesTypeBlockReason(locked));return;}
     const scroll=document.querySelector('.sales-table-pane .table-scroll')?.scrollLeft??0;
     if(isExtension){
       const days=Number(data.get('days')),reason=String(data.get('reason')??'').trim();
@@ -1002,7 +1018,7 @@ function renderPrd(){
   if(role==='sales'){
     title='CRM 逾期订单列表 · PRD';
     content=psec('列表调整',`<p>补齐<strong>租期及起止日期</strong>。收货人、收货人手机号、收货地址和实名手机号默认脱敏，点击可查看完整样例。</p><p>跟进情况支持行内编辑逾期类型和设备状态。「最后跟进记录」末尾新增<strong>延期状态和申请天数</strong>，操作列新增「查看申请」。</p>`)
-      +psec('申请与调整入口',`<p>从行内逾期类型或<strong>「修改逾期类型」选择「延期」</strong>，在同一弹窗填写并提交。已有申请可从「查看申请」回看历史，并在符合条件时重新进入调整。</p><p>${key('一期提交即生效')}，订单进入「延期」页签。申请到期后的处理、跨销售调整和调整频次待确认。</p>`)
+      +psec('申请与调整入口',`<p>${key('恶意订单的逾期类型对销售只读')}，关联订单同步时也不可选。</p><p>从行内逾期类型或<strong>「修改逾期类型」选择「延期」</strong>，在同一弹窗填写并提交。已有申请可从「查看申请」回看历史，并在符合条件时重新进入调整。</p><p>${key('一期提交即生效')}，订单进入「延期」页签。申请到期后的处理、跨销售调整和调整频次待确认。</p>`)
       +psec('导出与上线观察',`<p>按当前组织、筛选、页签和排序<strong>跨页导出，一行一单</strong>。新增申请状态、天数、申请时逾期天数、账号、提交与生效时间、原因及调整次数。</p><p>上线后观察申请订单数、申请占比和按销售分布，再评估是否引入审批。</p>`);
   }else if(screen==='list'){
     title='逾期订单列表 · PRD';
