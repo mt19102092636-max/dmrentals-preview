@@ -4,25 +4,25 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&
 const btn=(act,t,cls='')=>`<button type="button" class="${cls}" data-do="${esc(act)}">${t}</button>`
 const icon=i=>'<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M3 10L12 3l9 7v11H3zM9 21v-8h6v8','M3 4h18v13H3zM12 17v4m-4 0h8','M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h5','M4 9v12h16V9M2 9l3-6h14l3 6q-2 4-5 0-2 4-5 0-2 4-5 0-3 4-5 0M9 21v-6h6v6','M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0','M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-6 2v4','M12 2l9 4v6q-1 6-9 10-8-4-9-10V6zM8 12l3 3 5-6','M3 19V5h18v14zM4 17l6-6 4 4 3-3 4 4M15 8h1','M3 20h18M6 16v-4m6 4V5m6 11V9'][i]+'"/></svg>'
 const modules={
- banner:['Banner 管理','/','tag title desc img mobile cta path second other'],carousel:['轮播设置','/','seconds'],category:['商品分类','/','title'],pick:['精选商品','/','sku badge'],benefit:['服务优势','/','title desc anchor'],partner:['合作伙伴','/','title img'],
- mode:['租赁类型','/solution','title desc icon'],scene:['租赁场景','/solution','mode title desc product img'],guide:['服务流程','/service','title body'],faq:['常见问题','/faq','title desc'],
+ banner:['Banner 管理','/','tag title desc img mobile cta path second other'],carousel:['轮播设置','/','autoplay seconds'],category:['商品分类','/','title img'],pick:['精选商品','/','sku badge'],benefit:['服务优势','/','title desc img anchor'],partner:['合作伙伴','/','title img'],
+ mode:['租赁类型','/solution','title desc icon img'],scene:['租赁场景','/solution','mode title desc product img'],guide:['服务流程','/service','title body'],faq:['常见问题','/faq','title desc'],
  news:['雕马快报','/news','title cat date img desc body source url top product seo deadline place'],channel:['新闻分类','/news','title'],about:['品牌介绍','/about','title desc body img'],profile:['业务与网点','/about','title desc body img'],culture:['品牌文化','/about','title value mission vision'],legal:['版权与小程序','/','title police icp fastCode flashCode'],honor:['荣誉资质','/about','title desc img'],case:['客户案例','/case','title desc img path cta'],
- recruit:['招商首页','/join','title desc img cta path'],support:['经营支持','/join','title desc icon'],stage:['入驻流程','/join','title desc body'],policy:['招商政策与问答','/join','title desc'],
- nav:['顶部导航','/','title path'],footer:['页脚导航','/','title column path'],contact:['联系方式','/contact','phone email hours qr'],seo:['SEO 配置','/','path title desc keywords img']
+ recruit:['招商首页','/join','title desc img cta path'],support:['经营支持','/join','title desc icon img'],stage:['入驻流程','/join','title desc body'],policy:['招商政策与问答','/join','title desc'],
+ topic:['联系服务卡片','/contact','title desc icon img cta path second other'],nav:['顶部导航','/','title path'],footer:['页脚导航','/','title column path'],contact:['联系方式','/contact','phone email hours qr'],seo:['SEO 配置','/','path title desc keywords img']
 }
-const groups=[['首页装修','banner carousel category pick benefit partner'],['租赁服务','mode scene guide faq'],['品宣内容','news channel about profile culture honor case media'],['商家招商','recruit support stage policy merchant'],['客资管理','leads follow'],['网站配置','nav footer legal contact seo'],['系统管理','review team log']]
+const groups=[['首页装修','banner category pick benefit partner'],['租赁服务','mode scene guide faq'],['品宣内容','news channel about profile culture honor case media'],['商家招商','recruit support stage policy merchant'],['客资管理','leads follow'],['网站配置','nav footer legal contact topic seo'],['系统管理','review team log']]
 const names={home:'运营工作台',review:'审核发布',leads:'租赁咨询',merchant:'商家入驻意向',follow:'跟进记录',team:'账号与角色',media:'素材中心',log:'操作日志',stats:'数据概览',...Object.fromEntries(Object.entries(modules).map(([k,v])=>[k,v[0]]))}
-const labels={fastCode:"雕马快租小程序码",flashCode:"雕马闪租小程序码",column:'页脚分组',value:'价值',mission:'使命',vision:'愿景',police:'公安备案',icp:'ICP备案',title:'标题',desc:'内容说明',body:'详细内容',tag:'眉题',img:'展示图片',mobile:'手机端图片',cta:'按钮文字',path:'跳转地址',second:'第二按钮',other:'第二按钮链接',seconds:'切换间隔（秒）',sku:'关联商城商品',badge:'推荐标签',anchor:'关联指南章节',icon:'图标',product:'关联产品类型',mode:'租赁类型',cat:'新闻分类',date:'发布日期',source:'内容来源',url:'来源链接',top:'置顶推荐',seo:'搜索标题',deadline:'报名截止日期',place:'活动地点',phone:'咨询热线',email:'客服邮箱',hours:'工作时间',qr:'商务微信二维码',keywords:'搜索关键词',sort:'排序值（小的靠前）',start:'定时上线',end:'定时下线'}
-const fixed=['profile','culture','legal','carousel','contact','mode','guide','about','recruit','category','channel','seo']
+const labels={autoplay:'自动轮播',fastCode:"雕马快租小程序码",flashCode:"雕马闪租小程序码",column:'页脚分组',value:'价值',mission:'使命',vision:'愿景',police:'公安备案',icp:'ICP备案',title:'标题',desc:'内容说明',body:'详细内容',tag:'眉题',img:'展示图片',mobile:'手机端图片',cta:'按钮文字',path:'跳转地址',second:'第二按钮',other:'第二按钮链接',seconds:'切换间隔（秒）',sku:'关联商城商品',badge:'推荐标签',anchor:'关联指南章节',icon:'图标',product:'关联产品类型',mode:'租赁类型',cat:'新闻分类',date:'发布日期',source:'内容来源',url:'来源链接',top:'置顶推荐',seo:'搜索标题',deadline:'报名截止日期',place:'活动地点',phone:'咨询热线',email:'客服邮箱',hours:'工作时间',qr:'商务微信二维码',keywords:'搜索关键词',sort:'排序值（小的靠前）',start:'定时上线',end:'定时下线'}
+const fixed=['topic','profile','culture','legal','carousel','contact','mode','guide','about','recruit','category','channel','seo']
 const roles=['超级管理员','官网运营','品宣编辑','内容审核员','招商运营','客服人员'],modes=['个人短租','个人长租','企业短租','企业长租']
 let role=0,actor=0,seed,db,cur='home',opened=new Set([0]),q='',status='',page=1,limit=10,working=null,device=false,delay,feedback,filtered=[],group=0
 const active=r=>r.draft||r.live||r.old||{},kind=id=>id.split('-')[0],now=()=>new Date().toLocaleString('sv-SE').slice(0,16),uid=()=>crypto.randomUUID().slice(0,10)
 const person=()=>db.users[actor].name
-const editOK=k=>role===0||role===1&&[0,1,5].includes(groups.findIndex(g=>g[1].split(' ').includes(k)))||role===2&&groups[2][1].split(' ').includes(k)||role===4&&groups[3][1].split(' ').includes(k)
+const editOK=k=>role===0||role===1&&(k==='carousel'||[0,1,5].includes(groups.findIndex(g=>g[1].split(' ').includes(k))))||role===2&&groups[2][1].split(' ').includes(k)||role===4&&groups[3][1].split(' ').includes(k)
 const canReview=()=>role===0||role===3
 const rows=k=>Object.values(db.records).filter(r=>!k||kind(r.id)===k).sort((a,b)=>active(a).sort-active(b).sort)
-const state=r=>r.draft?r.stage:r.live?r.start&&Date.parse(r.start)>Date.now()?'待生效':r.end&&Date.parse(r.end)<=Date.now()?'已下架':'已发布':'已下架'
-const tag=s=>'<span class="tag '+({'已发布':'ok','已完成':'ok','待审核':'warn','已退回':'bad','待生效':'blue','跟进中':'blue'}[s]||'')+'">'+esc(s)+'</span>'
+const state=r=>r.stage==='待审核'?'待审核':!r.live&&!r.old?'未发布':r.live?r.start&&Date.parse(r.start)>Date.now()?'待生效':r.end&&Date.parse(r.end)<=Date.now()?'已下架':'已发布':'已下架'
+const tag=s=>'<span class="tag '+({'已发布':'ok','已完成':'ok','待审核':'warn','待生效':'blue','跟进中':'blue'}[s]||'')+'">'+esc(s)+'</span>'
 const name=d=>d.sku?seed.products.find(x=>x[0]===d.sku)?.[1]:d.title
 const image=d=>{const key=d.sku?seed.products.find(x=>x[0]===d.sku)?.[2]:d.img||d.qr;return seed.art[key]||({'mac-air':seed.art.mall11,'iphone':seed.art.mall23})[key]||db.assets[key]?.src||(/^data:image\//.test(key)?key:'')}
 const select=(items,value)=>items.map(x=>{const [k,t]=Array.isArray(x)?x:[x,x];return '<option value="'+esc(k)+'" '+(String(k)===String(value)?'selected':'')+'>'+esc(t)+'</option>'}).join('')
@@ -41,7 +41,8 @@ function load(){
  const raw=localStorage.getItem(D)
  if(raw){
   const data=JSON.parse(raw)
-  for(const k of ['profile','culture','legal','footer','guide'])for(const v of seed.defaults[k]){
+  for(const record of Object.values(data.records))if(record.stage!=='待审核')delete record.stage
+  for(const k of ['profile','culture','legal','footer','guide','topic'])for(const v of seed.defaults[k]){
    const r=data.records[v.id]??={id:v.id,live:v,history:[]}
    if(k==='footer')for(const d of [r.live,r.draft,r.old])if(d)d.column??=v.column
   }
@@ -70,6 +71,7 @@ function persist(action,title,live=false){
  closeAll();render();notify(action+'成功'+(live?'，官网已同步':''))
 }
 function go(k){
+ if(k==='carousel')k='banner'
  if(!names[k])return
  cur=k;page=1;q=status='';group=groups.findIndex(g=>g[1].split(' ').includes(k));if(group>=0)opened.add(group)
  if(innerWidth<=800)document.body.classList.add('collapsed')
@@ -89,7 +91,7 @@ function leads(){
 function home(){
  const all=rows(),pending=all.filter(r=>state(r)==='待审核'),recent=db.log.slice(0,5)
  return `<div class="hero"><div><h1>你好，${esc(person())}</h1><p>今天是 ${now().slice(0,10)}　·　${roles[role]}　·　雕马快租官网</p></div><div class="row">${btn('go:review','审核中心','secondary')}${btn('go:banner','装修首页 →','primary')}</div></div>
- <div class="metrics">${[['已发布内容',all.filter(r=>state(r)==='已发布').length,3,'review','已发布'],['待审核',pending.length,7,'review','待审核'],['草稿与退回',all.filter(r=>r.draft&&r.stage!=='待审核').length,8,'review','编辑中'],['待跟进客资',leads().filter(l=>!l.state||l.state==='待跟进').length,5,'follow','']].map(([t,n,i,k,filter])=>btn('metric:'+k+':'+filter,t+'<span>'+icon(i)+'</span><strong>'+n+'</strong><small>查看明细 ›</small>')).join('')}</div>
+ <div class="metrics">${[['已发布内容',all.filter(r=>state(r)==='已发布').length,3,'review','已发布'],['待审核',pending.length,7,'review','待审核'],['待生效',all.filter(r=>state(r)==='待生效').length,8,'review','待生效'],['待跟进客资',leads().filter(l=>!l.state||l.state==='待跟进').length,5,'follow','']].map(([t,n,i,k,filter])=>btn('metric:'+k+':'+filter,t+'<span>'+icon(i)+'</span><strong>'+n+'</strong><small>查看明细 ›</small>')).join('')}</div>
  <section class="panel"><h2>常用功能</h2><div class="quick">${[['banner',8],['pick',2],['scene',0],['news',3],['recruit',4],['contact',5]].map(([k,i])=>btn('go:'+k,'<i>'+icon(i)+'</i>'+names[k])).join('')}</div></section>
  <div class="dash"><section class="panel"><div class="flex"><h2>待办事项</h2>${btn('go:review','查看全部 →')}</div>
  ${pending.slice(0,5).map(r=>'<div class="listRow">'+tag(state(r))+'<div class="grow">'+esc(name(active(r)))+'</div>'+btn('preview:'+r.id,'查看详情')+'</div>').join('')||'<div class="empty">当前没有待审核内容</div>'}
@@ -100,41 +102,53 @@ function home(){
 function table(cols,lines){return '<div class="scroll"><table><thead><tr>'+cols.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+lines.map(c=>'<tr>'+c.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(!lines.length?'<div class="empty">暂无匹配记录</div>':'')}
 function actions(r){
  const k=kind(r.id),id=r.id,pending=state(r)==='待审核'
- return btn('preview:'+id,'预览')+(pending?(canReview()?btn('approve:'+id,'通过并发布')+btn('reject:'+id,'退回','danger'):'')+(editOK(k)?btn('withdraw:'+id,'撤回'):''):editOK(k)?btn('edit:'+id,'编辑')+(r.draft?btn('submit:'+id,'提交审核')+btn('discard:'+id,'放弃草稿','danger'):''):'')+(r.history.length?btn('history:'+id,'版本'):'')+(r.live&&!pending&&(!fixed.includes(k)||k==='category')&&canReview()?btn('hide:'+id,'下架','danger'):'')
+ return btn('preview:'+id,'预览')+(pending?(canReview()?btn('approve:'+id,'通过并发布')+btn('reject:'+id,'退回','danger'):'')+(editOK(k)?btn('withdraw:'+id,'撤回'):''):editOK(k)?btn('edit:'+id,'编辑')+(r.draft?btn('submit:'+id,'提交审核')+btn('discard:'+id,'放弃修改','danger'):''):'')+(r.history.length?btn('history:'+id,'版本'):'')+(r.live&&!pending&&(!fixed.includes(k)||k==='category')&&canReview()?btn('hide:'+id,'下架','danger'):'')
+}
+function rotationPanel(){
+ const r=db.records['carousel-0'],v=r.live
+ return '<div class="rotationPanel"><div><b>轮播设置</b>　'+tag(state(r))+'<small>当前'+(v.autoplay===false?'手动切换':'每 '+v.seconds+' 秒切换')+(r.draft?'　·　修改后 '+(r.draft.autoplay===false?'手动切换':r.draft.seconds+' 秒'):'')+'</small>'+(r.reason?'<small>审核意见 · '+esc(r.reason)+'</small>':'')+'</div><div class="buttons">'+actions(r)+'</div></div>'
 }
 function listing(){
  let review=cur==='review',all=rows(review?null:cur)
  if(review)all.sort((a,b)=>(b.time||'').localeCompare(a.time||''))
- const opts=['全部','待审核','草稿','已退回','待生效','已发布','已下架']
- filtered=all.filter(r=>(!status||status==='全部'||(status==='编辑中'?['草稿','已退回'].includes(state(r)):state(r)===status))&&[name(active(r)),active(r).desc,names[kind(r.id)],r.id,modes[active(r).mode]].join(' ').toLowerCase().includes(q.toLowerCase()))
+ const opts=['全部','待审核',...(all.some(r=>state(r)==='未发布')?['未发布']:[]),...(!fixed.includes(cur)||review?['待生效']:[]),'已发布',...(!fixed.includes(cur)||cur==='category'||review?['已下架']:[])]
+ filtered=all.filter(r=>(!status||status==='全部'||(state(r)===status))&&[name(active(r)),active(r).desc,names[kind(r.id)],r.id,modes[active(r).mode]].join(' ').toLowerCase().includes(q.toLowerCase()))
  const max=Math.max(1,Math.ceil(filtered.length/limit));page=Math.min(page,max)
- return `<section class="panel"><div class="flex"><div><h2>${names[cur]}</h2><p class="headHint">${review?'审核草稿并发布，退回时请注明修改要求。':'草稿与线上内容分开保存，审核通过后生效。'}</p></div>${!review&&editOK(cur)&&!fixed.includes(cur)?btn('add','＋ 新增'+names[cur].replace(' 管理',''),'primary'):''}</div>
- <form class="tools" id="query">关键词 <input name="q" placeholder="搜索标题、编号或说明" value="${esc(q)}"><button class="primary">查询</button>${btn('reset','重置','plain')}${cur==='banner'?btn('go:carousel','轮播设置','secondary'):''}</form>
+ return `<section class="panel"><div class="flex"><div><h2>${names[cur]}</h2><p class="headHint">${review?'审核通过后发布，退回时请注明修改要求。':'修改后可预览，提交审核并通过后更新官网。'}</p></div>${!review&&editOK(cur)&&!fixed.includes(cur)?btn('add','＋ 新增'+names[cur].replace(' 管理',''),'primary'):''}</div>
+ ${cur==="banner"?rotationPanel():""}
+ <form class="tools" id="query">关键词 <input name="q" placeholder="搜索标题、编号或说明" value="${esc(q)}"><button class="primary">查询</button>${btn('reset','重置','plain')}</form>
  <div class="tabs">${opts.map(s=>btn('filter:'+s,s+(s==='待审核'?' ('+all.filter(r=>state(r)===s).length+')':''),s===(status||'全部')?'on':'')).join('')}</div>
- ${table([review?'所属模块':'排序','内容名称 / 说明','发布状态','最近操作人','最近修改时间','操作'],filtered.slice((page-1)*limit,page*limit).map(r=>{
- const d=active(r),img=image(d)
- return [review?names[kind(r.id)]:esc(d.sort),'<div class="itemTitle">'+(img?'<img alt="" src="'+esc(img)+'">':'')+'<div><b>'+esc(name(d))+'</b><small>'+esc((d.mode!=null?modes[d.mode]+' · ':'')+(d.desc||d.phone||d.path||d.badge||r.id).slice(0,42))+'</small></div></div>',tag(state(r))+(r.draft&&r.live?'<small> 原版在线</small>':'')+(r.reason?'<div class="danger">'+esc(r.reason)+'</div>':''),esc(r.by||'系统初始化'),'<span class="stamp">'+esc(r.time||'—')+'</span>','<div class="buttons">'+actions(r)+'</div>']
+ ${table([review?'所属模块':'排序',cur==='benefit'?'图标 / 服务说明':'内容名称 / 说明','发布状态','最近操作人','最近修改时间','操作'],filtered.slice((page-1)*limit,page*limit).map(r=>{
+ const d=active(r),img=image(d)||defaultIcon(d)
+ return [review?names[kind(r.id)]:esc(d.sort),'<div class="itemTitle">'+(img?'<img alt="" src="'+esc(img)+'">':'')+'<div><b>'+esc(name(d))+'</b><small>'+esc((d.mode!=null?modes[d.mode]+' · ':'')+(d.desc||d.phone||d.path||d.badge||r.id).slice(0,42))+'</small></div></div>',tag(state(r))+(r.draft?'<small>'+(r.stage==='待审核'?(r.live?'原版在线':''):'修改待提交')+'</small>':'')+(r.reason?'<div class="danger">审核意见 · '+esc(r.reason)+'</div>':''),esc(r.by||'系统初始化'),'<span class="stamp">'+esc(r.time||'—')+'</span>','<div class="buttons">'+actions(r)+'</div>']
  }))}<div class="pager">共 ${filtered.length} 条<select id="limit">${select([10,20,50],limit)}</select>${page>1?btn('page:'+(page-1),'‹'):''}<b>${page} / ${max}</b>${page<max?btn('page:'+(page+1),'›'):''}</div></section>`
 }
 const fieldList=k=>[...modules[k][2].split(' '),...(!fixed.includes(k)?['sort','start','end']:k==='category'?['sort']:[])]
+const iconModules=['benefit','category','topic','support','mode']
+function defaultIcon(d){return kind(d.id)==='benefit'?seed.art['benefitIcon'+(+d.id.split('-')[1]||0)]:''}
 function field(k,key,v){
+ if(key==='autoplay')return '<label class="field"><input type="checkbox" name="autoplay" '+(v===false?'':'checked')+'> 自动轮播</label>'
+ const iconField=iconModules.includes(k)&&key==='img'
+ if(iconField&&k==='benefit'&&!v)v=defaultIcon(working.data)?'benefitIcon'+(+working.data.id.split('-')[1]||0):''
+
  if(k==="profile"&&working?.data?.id==="profile-3"&&key==="img")return ""
- const optional=['fastCode','flashCode','mobile','second','other','start','end','qr','seo','keywords','badge','url','deadline','place','top'].includes(key)||k==='seo'&&['desc','img'].includes(key)
+ const optional=iconField||['fastCode','flashCode','mobile','second','other','start','end','qr','seo','keywords','badge','url','deadline','place','top'].includes(key)&&!(k==='topic'&&['second','other'].includes(key))||k==='seo'&&['desc','img'].includes(key)
  const choices={column:['关于我们','租赁指南','售后服务','资质公示'],mode:modes.map((n,i)=>[i,n]),icon:['person','home','pin','renew','box','category','desktop','notebook','cameraBag','live','mobile','tablet','printer','robot','desk','game','bag','cart','doc','search','chat','edit','phone','check','shield','panel'],sku:seed.products,product:seed.goods.map((t,i)=>[i,t]),cat:rows('channel').map(r=>[r.live.code,r.live.title]),anchor:rows('guide').map(r=>[r.live.anchor,r.live.title])}
  const attr='name="'+key+'" '+(optional?'':'required')
  const type=({start:'datetime-local',end:'datetime-local',date:'date',deadline:'date',seconds:'number',sort:'number',email:'email',url:'url'})[key]||'text'
  let ctrl
  if(['img','qr','mobile','fastCode','flashCode'].includes(key)){
  const imgs=Object.entries(db.assets).map(([id,a])=>[id,a.title]).concat([['hero','设备合影'],['office','办公空间'],['camera','相机'],['event','会场'],['laptop','笔记本'],['tower','城市建筑'],['phone','手机'],['drone','航拍'],['gimbal','云台'],...seed.products.map(([id,t,p])=>[p,t]),...seed.defaults.partner.map(p=>[p.img,p.title])])
+ if(iconField){imgs.splice(Object.keys(db.assets).length);if(k==='benefit')imgs.push(...seed.defaults.benefit.map((x,i)=>['benefitIcon'+i,x.title]))}
  if(k==='legal')imgs.splice(Object.keys(db.assets).length)
  if(k==='banner')imgs.unshift(['mac-air','动态笔记本'],['iphone','动态手机'])
  if(v&&!imgs.some(([id])=>id===v))imgs.push([v,v])
- ctrl='<select '+attr+'>'+select([['',k==='legal'?'未上传时展示官网预览码':'选择素材或上传'],...imgs],v)+'</select><img data-pic="'+key+'" alt="" '+(image({img:v})?'src="'+esc(image({img:v}))+'"':'hidden')+'><input data-file="'+key+'" type="file" accept="image/jpeg,image/png,image/webp">'
+ ctrl='<select '+attr+'>'+select([['',iconField?'使用默认图标':k==='legal'?'未上传时展示官网预览码':'选择素材或上传'],...imgs],v)+'</select><img data-pic="'+key+'" alt="" '+(image({img:v})?'src="'+esc(image({img:v}))+'"':'hidden')+'><input data-file="'+key+'" type="file" accept="image/jpeg,image/png,image/webp">'
  }else if(choices[key])ctrl='<select '+attr+'>'+select(choices[key],v)+'</select>'
  else if(key==='top')ctrl='<input type="checkbox" name="top" '+(v?'checked':'')+'>'
  else if(['desc','body'].includes(key)||key==='title'&&['banner','recruit'].includes(k))ctrl='<textarea '+attr+' rows="'+(key==='body'?8:3)+'" maxlength="'+(key==='body'?15000:key==='desc'?320:50)+'">'+esc(v)+'</textarea>'
  else ctrl='<input '+attr+' type="'+type+'" '+(key==='path'||key==='other'?'list="destinations" placeholder="选择站内页面或输入 HTTPS 网址"':'')+(type==='number'?(key==='seconds'?'min="2" max="60" step="0.1"':'min="0" max="9999" step="any"'):'')+' value="'+esc(v)+'">'
- const title=(k==='profile'&&working?.data?.id==='profile-3'&&key==='body')?'覆盖城市（用顿号分隔）':(k==='legal'&&key==='title')?'版权信息':(k==='culture'&&key==='title')?'品牌口号':(k==='seo'&&key==='path')?'页面路径':key==='title'&&k==='banner'?'主标题（可换行）':key==='title'&&k==='mode'?'租赁类型':labels[key]
+ const title=k==='topic'&&key==='cta'?'主按钮文字':iconField?'上传图标（建议透明 PNG，96 × 96）':(k==='profile'&&working?.data?.id==='profile-3'&&key==='body')?'覆盖城市（用顿号分隔）':(k==='legal'&&key==='title')?'版权信息':(k==='culture'&&key==='title')?'品牌口号':(k==='seo'&&key==='path')?'页面路径':key==='title'&&k==='banner'?'主标题（可换行）':key==='title'&&k==='mode'?'租赁类型':labels[key]
  return '<label class="field">'+(optional?'':'<em>* </em>')+title+ctrl+'</label>'
 }
 function getDraft(){
@@ -142,12 +156,14 @@ function getDraft(){
  for(const key of fieldList(working.k)){
   const e=f.elements[key]
   if(!e)continue
-  d[key]=key==='top'?e.checked:['seconds','product','sort','cat','mode'].includes(key)?Number(e.value):e.value.trim()
+  d[key]=['top','autoplay'].includes(key)?e.checked:['seconds','product','sort','cat','mode'].includes(key)?Number(e.value):e.value.trim()
  }
  return d
 }
 function check(d,k){
- for(const key of ['path','other','url'])if(d[key]&&!/^(\/[^\\/]|\/$|https:\/\/[^\s]+)/.test(d[key]))throw Error('请使用站内路径或 HTTPS 链接')
+ if(k==='topic'&&(!d.second||!d.other))throw Error('请补充第二按钮文字和链接')
+ if(k==='carousel'&&(!Number.isFinite(d.seconds)||d.seconds<2||d.seconds>60))throw Error('切换间隔请填写 2 至 60 秒')
+ for(const key of ['path','other','url'])if(d[key]&&!(k==='topic'&&/^(tel:[0-9-]+|mailto:[^\s<>]+)$/.test(d[key]))&&!/^(\/[^\\/]|\/$|https:\/\/[^\s]+)/.test(d[key]))throw Error('请使用站内路径或 HTTPS 链接')
  if(k==='seo'&&!seed.paths.includes(d.path))throw Error('请选择已有页面的站内路径')
  if(d.second&&!d.other)throw Error('请填写第二按钮链接')
  if(d.phone&&!/^[0-9 -]{6,22}$/.test(d.phone))throw Error('请核对热线号码')
@@ -175,8 +191,8 @@ function preview(){
 function editor(r,view=false,version=null){
  const k=kind(r.id),d=version||active(r)
  working={data:{...d,id:r.id},k,r}
- const footer=version?btn('close','关闭','plain'):view?btn('close','关闭','plain')+(state(r)==='待审核'&&canReview()?btn('reject:'+r.id,'退回修改','plain')+btn('approve:'+r.id,'通过并发布','primary'):editOK(k)&&state(r)!=='待审核'?btn('edit:'+r.id,'编辑','primary'):''):btn('close','取消','plain')+btn('draft','保存草稿','secondary')+btn('send','提交审核','primary')
- const summary=fieldList(k).filter(a=>d[a]!==''&&d[a]!=null).map(a=>'<div class="field"><small>'+labels[a]+'</small><div style="overflow-wrap:anywhere;white-space:pre-line">'+esc(({product:seed.goods[d.product],mode:modes[d.mode],sku:name(d),top:d.top?'是':'否'})[a]??d[a])+'</div></div>').join('')
+ const footer=version?btn('close','关闭','plain'):view?btn('close','关闭','plain')+(state(r)==='待审核'&&canReview()?btn('reject:'+r.id,'退回修改','plain')+btn('approve:'+r.id,'通过并发布','primary'):editOK(k)&&state(r)!=='待审核'?btn('edit:'+r.id,'编辑','primary'):''):btn('close','取消','plain')+btn('draft','暂存修改','secondary')+btn('send','提交审核','primary')
+ const summary=fieldList(k).filter(a=>d[a]!==''&&d[a]!=null).map(a=>'<div class="field"><small>'+labels[a]+'</small><div style="overflow-wrap:anywhere;white-space:pre-line">'+esc(({product:seed.goods[d.product],mode:modes[d.mode],sku:name(d),autoplay:d.autoplay===false?'关闭':'开启',top:d.top?'是':'否'})[a]??d[a])+'</div></div>').join('')
  modal(pop,(version?'历史版本':view?'内容预览':db.records[r.id]?'编辑':'新增')+' · '+names[k],'<div class="layout">'+(view?'<div class="editor">'+tag(state(r))+'<div class="hint">'+esc(name(d)||'')+'</div>'+summary+'</div>':'<form id="editor" class="editor">'+(r.reason?'<div class="hint">'+esc(r.reason)+'</div>':'')+fieldList(k).map(key=>field(k,key,d[key])).join('')+'<datalist id="destinations">'+seed.paths.map(p=>'<option value="'+esc(p)+'">').join('')+'</datalist></form>')+stage()+'</div>',footer,'big')
  preview()
 }
@@ -189,8 +205,8 @@ function saveDraft(send){
   for(const e of f.elements)if(e.required&&!e.value.trim()){e.focus();throw Error('请完整填写必填项')}
   check(d,k)
  }
- r.draft=d;r.stage=send?'待审核':'草稿';r.reason='';r.time=now();r.by=person();db.records[r.id]=r
- persist(send?'提交审核':'保存草稿',name(d))
+ r.draft=d;r.stage=send?'待审核':'';r.reason='';r.time=now();r.by=person();db.records[r.id]=r
+ persist(send?'提交审核':'暂存修改',name(d))
 }
 function publish(r,hide){
  if(!canReview())return
@@ -205,9 +221,9 @@ function publish(r,hide){
  persist(hide?'下架':r.before?'定时发布':'审核发布',name(d),true)
 }
 function fresh(){
- const id=cur+'-'+uid(),data={id,title:'',sort:10+Math.max(0,...rows(cur).map(r=>+active(r).sort||0)),date:now().slice(0,10),cat:1,mode:0,product:0,img:'hero',source:'雕马快租',path:'/catalog',icon:'chat',anchor:'flow',sku:cur==='pick'?seed.products[0][0]:undefined}
+ const id=cur+'-'+uid(),data={id,title:'',sort:10+Math.max(0,...rows(cur).map(r=>+active(r).sort||0)),date:now().slice(0,10),cat:1,mode:0,product:0,img:iconModules.includes(cur)?'':'hero',source:'雕马快租',path:'/catalog',icon:'chat',anchor:'flow',sku:cur==='pick'?seed.products[0][0]:undefined}
  if(cur==='news')data.slug=id
- editor({id,history:[],draft:data,stage:'草稿'})
+ editor({id,history:[],draft:data,stage:''})
 }
 function media(){
  return '<section class="panel"><div class="flex"><h2>素材中心</h2>'+(editOK('media')||editOK('banner')||editOK('recruit')?'<input type="file" data-file="lib" accept="image/png,image/webp,image/jpeg">':'')+'</div><p class="hint">上传图片后，可在各模块的素材选择框中复用。仅使用有权展示的图片，单张不超过 5 MB。</p><div class="library">'+[...Object.entries(db.assets).map(([id,a])=>[id,a.title,a.src,true]),...Object.entries(seed.art).filter(([id])=>!id.startsWith('ops')&&!id.startsWith('item')).map(([id,v])=>[id,seed.products.find(p=>p[2]===id)?.[1]||id,v])].map(([id,t,v,user])=>'<article><img loading="lazy" alt="" src="'+esc(v)+'"><p>'+esc(t)+'</p>'+(user&&role===0?btn('remove:'+id,'删除','danger'):'')+'</article>').join('')+'</div></section>'
@@ -245,7 +261,7 @@ function reorder(id,target,after){
  const pos=rest.findIndex(x=>x.id===target)+(after?1:0)
  const lo=pos?active(rest[pos-1]).sort:0,hi=pos<rest.length?active(rest[pos]).sort:lo+20
  if(hi-lo<0.001)return notify('相邻排序值过近，请编辑排序值')
- r.draft={...active(r),sort:+((lo+hi)/2).toFixed(4)};r.stage='草稿';r.by=person();r.time=now();persist('调整排序并保存草稿',name(r.draft))
+ r.draft={...active(r),sort:+((lo+hi)/2).toFixed(4)};r.stage='';r.by=person();r.time=now();persist('调整排序并暂存修改',name(r.draft))
 }
 function render(){
  shell()
@@ -272,7 +288,7 @@ async function exportSite(){
  const str=JSON.stringify(bundle()).replaceAll('<','\\u003c')
  const html=source.replace('const archiveConfig=null',()=> 'const archiveConfig='+str)
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));a.download='雕马快租官网-'+now().slice(0,10)+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
- notify('已导出官网，不包含未发布草稿或询盘')
+ notify('已导出官网，不包含未发布修改或询盘')
 }
 function act(action){
  const [op,id,n]=action.split(':'),r=db.records[id],k=kind(id||''),d=r&&active(r)
@@ -297,12 +313,12 @@ function act(action){
  case 'submit':editor(r);saveDraft(true);break
  case 'approve':confirmAction('通过并发布',name(d)+' 将按设置的生效时间更新官网。',()=>publish(r,false));break
  case 'hide':confirmAction('确认下架','下架后官网将不再展示「'+name(r.live)+'」，可在版本记录恢复。',()=>publish(r,true));break
- case 'reject':confirmAction('退回修改',name(d),reason=>{r.reason=reason;r.stage='已退回';r.by=person();r.time=now();persist('退回修改',name(d))},true);break
- case 'withdraw':r.stage='草稿';r.by=person();r.time=now();persist('撤回审核',name(d));break
- case 'discard':confirmAction('放弃草稿','原已发布版本将继续展示。',()=>{delete r.draft;delete r.reason;delete r.stage;if(!r.live&&!r.history.length)delete db.records[id];persist('放弃草稿',name(d))});break
- case 'history':modal(pop,'历史版本 · '+name(d),'<p class="hint">保留最近 10 个旧版本。恢复后生成新草稿，审核发布后才会替换当前内容。</p>'+r.history.map((h,i)=>'<div class="listRow"><div class="grow">'+esc(name(h.value))+'<small>'+esc(h.time+' · '+h.by)+'</small></div>'+btn('old:'+id+':'+i,'预览')+(editOK(k)&&!r.draft?btn('restore:'+id+':'+i,'恢复为草稿'):'')+'</div>').join(''));break
+ case 'reject':confirmAction('退回修改',name(d),reason=>{r.reason=reason;r.stage='';r.by=person();r.time=now();persist('退回修改',name(d))},true);break
+ case 'withdraw':r.stage='';r.by=person();r.time=now();persist('撤回审核',name(d));break
+ case 'discard':confirmAction('放弃修改','原已发布版本将继续展示。',()=>{delete r.draft;delete r.reason;delete r.stage;if(!r.live&&!r.history.length)delete db.records[id];persist('放弃修改',name(d))});break
+ case 'history':modal(pop,'历史版本 · '+name(d),'<p class="hint">保留最近 10 个旧版本。恢复后可继续编辑，审核发布后才会替换当前内容。</p>'+r.history.map((h,i)=>'<div class="listRow"><div class="grow">'+esc(name(h.value))+'<small>'+esc(h.time+' · '+h.by)+'</small></div>'+btn('old:'+id+':'+i,'预览')+(editOK(k)&&!r.draft?btn('restore:'+id+':'+i,'恢复为待提交版本'):'')+'</div>').join(''));break
  case 'old':editor(r,true,r.history[n].value);break
- case 'restore':r.draft={...r.history[n].value,start:'',end:''};r.by=person();r.time=now();r.stage='草稿';persist('恢复为草稿',name(r.draft));break
+ case 'restore':r.draft={...r.history[n].value,start:'',end:''};r.by=person();r.time=now();r.stage='';persist('恢复为待提交版本',name(r.draft));break
  case 'export':return exportSite()
  case 'demo':if(localStorage.getItem(K+'.demo'))localStorage.removeItem(K+'.demo');else localStorage.setItem(K+'.demo','1');render();break
  case 'track':follow(id);break

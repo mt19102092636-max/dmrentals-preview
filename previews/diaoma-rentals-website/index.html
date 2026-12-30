@@ -1096,6 +1096,11 @@ main{width:91.6%;margin:0 auto;padding:3.3cqw 0 6cqw;max-width:1300px}main>p{mar
 .endGrid .endQR{justify-content:center}
 }
 .cnMap svg>g:first-child path:last-child{stroke:#77b79f;stroke-width:1.7}
+#prototypeBoard img.configIcon{display:inline-block;object-fit:contain;width:24px;height:24px;flex:none;vertical-align:middle}
+#prototypeBoard .six img.configIcon{width:clamp(31px,3.4cqw,50px);height:auto;aspect-ratio:1;filter:drop-shadow(0 3px 3px #27bf6633)}
+#prototypeBoard .deptLink img.configIcon{width:18px;height:18px}
+#prototypeBoard .topicGrid img.configIcon{width:42px;height:42px}
+#prototypeBoard .joinTools img.configIcon{width:36px;height:36px}
 </style></head>
 <body class="public">
 <header class="bar"><div class="row"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="3" width="20" height="18" rx="4"/><path d="M2 9h20M9 9v12"/></svg><strong>雕马官网重构</strong><span>｜</span><small id="where"></small></div><button data-a="full">⛶　全屏预览</button></header>
@@ -1373,7 +1378,7 @@ function finder(q=''){
 }
 function chooser(){
  return `<section class="allNav" aria-label="商品分类">${link('/catalog',icon('category')+'全部商品分类'+icon('right'),'allTitle')}
- <div class="classList" style="--deptCount:${ops.category.length}">${ops.category.map(r=>({...catalog.find(c=>c.id===r.code),name:esc(r.title)})).map(c=>`<div class="department">${link(c.path,icon(c.id)+'<span>'+c.name+'</span>'+icon('right'),'deptLink')}
+ <div class="classList" style="--deptCount:${ops.category.length}">${ops.category.map(r=>({...catalog.find(c=>c.id===r.code),img:r.img,name:esc(r.title)})).map(c=>`<div class="department">${link(c.path,configIcon(c,c.id)+'<span>'+c.name+'</span>'+icon('right'),'deptLink')}
  <section class="fly">${group('<h3>'+icon(c.id)+c.name+'</h3>',link(c.path,'查看分类 '+icon('right'),'green'))}
  ${c.items.map(item=>`<div class="branch">${link(shop.catalogLink(c,item),item.label,'groupLink')}<div>${item.tags.filter(t=>shop.inventory.some(p=>p.i===item.i&&(t.includes(p.brand)||p.brand==='苹果'&&t.startsWith('Apple')||p.spec.includes(t)||goods[p.i][1]===t))).map(t=>link(shop.catalogLink(c,item,t),t)).join('')}</div></div>`).join('')}
  </section></div>`).join('')}${link('/catalog',icon('category')+'全部分类','allMobile')}</div></section>`
@@ -1635,7 +1640,9 @@ const serviceSet=[
  ['全程保修','故障报修与换机协助','return','<path d="M16 26 6 13l4-4 13 10 17 17q3 5-1 7t-6-1Z" fill="#95ded5"/><path d="M29 5q-8 3-7 14L6 34a6 6 0 0 0 8 9l16-17q14 2 14-15l-9 8-6-6 8-9Z"/><circle cx="11" cy="38" r="2.4" fill="white"/>'],
  ['高性价比','按配置和租期比价','flow','<path d="M4 10q0-5 5-5h16l19 19q2 2 0 5L29 44q-3 2-6 0L4 25Z"/><circle cx="13" cy="14" r="4" fill="#fff"/><path stroke="#fff" stroke-width="3.5" d="m21 31 11-11"/><circle cx="21" cy="21" r="2.5" fill="white"/><circle cx="32" cy="31" r="2.5" fill="white"/>']
 ]
-function six(){return '<section class="six">'+serviceSet.map(([name,desc,key,shape],i)=>link('/service?section='+key,`<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="service${i}" x2=".75" y2="1"><stop stop-color="#92ee92"/><stop offset=".55" stop-color="#38cc75"/><stop offset="1" stop-color="#0ea17d"/></linearGradient></defs><g fill="url(#service${i})">${shape}</g></svg><span><b>${name}</b><small>${desc}</small></span>`)).join('')+'</section>'}
+function configIcon(row,key){return row.img?picture(row.img,'configIcon'):icon(key)}
+function six(){if(ops.benefit)return '<section class="six">'+ops.benefit.map(r=>link('/service?section='+r.anchor,picture(r.img,'configIcon')+'<span><b>'+esc(r.title)+'</b><small>'+esc(r.desc)+'</small></span>')).join('')+'</section>'
+return '<section class="six">'+serviceSet.map(([name,desc,key,shape],i)=>link('/service?section='+key,`<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="service${i}" x2=".75" y2="1"><stop stop-color="#92ee92"/><stop offset=".55" stop-color="#38cc75"/><stop offset="1" stop-color="#0ea17d"/></linearGradient></defs><g fill="url(#service${i})">${shape}</g></svg><span><b>${name}</b><small>${desc}</small></span>`)).join('')+'</section>'}
 function rentalGuide(raw=false){
  const chapters=[
  ['flow','租赁流程',`<p>从确认需求到签收设备，共有四步。</p>
@@ -1716,7 +1723,7 @@ const sceneGroups=[
  ]
 ]
 function rentalScenes(){
- return `<div class="sceneSwitch" role="group" aria-label="按租赁类型查看方案">${rentalModes.map(([name,,k],i)=>`<button type="button" data-scene="${i}" aria-pressed="${!i}">${icon(ops.mode[i].icon)}${esc(ops.mode[i].title)}</button>`).join('')}</div>
+ return `<div class="sceneSwitch" role="group" aria-label="按租赁类型查看方案">${rentalModes.map(([name,,k],i)=>`<button type="button" data-scene="${i}" aria-pressed="${!i}">${configIcon(ops.mode[i],ops.mode[i].icon)}${esc(ops.mode[i].title)}</button>`).join('')}</div>
  ${sceneGroups.map((rows,i)=>`<div class="sceneCards" data-scenes="${i}" ${i?'hidden':''}>${rows.map(([product,img,title,copy])=>{
  const c=catalog.find(group=>group.items.some(x=>x.i===product))
  const path=c?shop.catalogLink(c,c.items.find(x=>x.i===product)):'/business'
@@ -1728,7 +1735,7 @@ function rentalScenes(){
 function businessRequest(){
  return `<section class="bizBox"><div class="bizHeading"><div><h2>租赁需求</h2><p>选择租赁类型，告诉我们需要什么设备、租多久。具体可租时长与报价以确认为准。</p></div><a href="tel:4009961833">${icon('phone')} 400-996-1833</a></div>
  <form id="bizRequest">
- <fieldset class="whole rentModes"><legend>租赁类型</legend>${rentalModes.map(([name,hint,k],i)=>`<label><input type="radio" name="mode" value="${name}" ${i?'':'checked'}>${icon(ops.mode[i].icon)}<span>${esc(ops.mode[i].title)}<small>${esc(hint)}</small></span></label>`).join('')}</fieldset>
+ <fieldset class="whole rentModes"><legend>租赁类型</legend>${rentalModes.map(([name,hint,k],i)=>`<label><input type="radio" name="mode" value="${name}" ${i?'':'checked'}>${configIcon(ops.mode[i],ops.mode[i].icon)}<span>${esc(ops.mode[i].title)}<small>${esc(hint)}</small></span></label>`).join('')}</fieldset>
  <label class="wide" hidden><i>*</i>企业名称<input disabled name="company" pattern=".*\\S.*" maxlength="50" placeholder="请输入企业全称"></label>
  <label><i>*</i>联系人<input required name="person" pattern=".*\\S.*" maxlength="20" placeholder="请输入姓名"></label>
  <label><i>*</i>联系电话<input required name="phone" type="tel" pattern="1[3-9][0-9]{9}" maxlength="11" placeholder="11 位手机号码"></label>
@@ -1743,7 +1750,7 @@ function businessRequest(){
  <div class="whole bizDraft" hidden><textarea readonly rows="6" aria-label="租赁需求邮件内容"></textarea><a class="green">打开邮箱确认发送 ${icon('arrow')}</a><p>也可复制以上内容发送至 2848821489@qq.com。</p></div>
  </form></section>`
 }
-function contactHub(){
+function contactHub(raw=false){
  const topics=[
  ['notebook','租前选型与报价','个人和企业均可咨询短租或长租，填写设备、租期和预算，方便选型报价。','/solution?request=rental','填写租赁需求','/catalog','挑选设备'],
  ['box','订单与配送','查看订单进度和收货信息。需要修改已下单的地址，请尽快致电客服并提供订单号。','/order/list','查看我的订单','/account/shoppingAddress','管理地址'],
@@ -1751,8 +1758,10 @@ function contactHub(){
  ['chat','故障报修与售后','请准备订单号、设备编号和故障描述。需要补充照片时，可通过客服邮箱发送。','tel:4009961833','致电报修','/service?section=return','售后说明'],
  ['doc','发票与合同','请先核对订单主体、发票抬头和税号，再联系商务经理确认开票金额和接收邮箱。','/service?section=invoice','开票说明','mailto:2848821489@qq.com?subject=发票与合同咨询','邮件咨询'],
  ['home','商家入驻与合作','准备好主营品类、服务城市和可租库存，了解开店条件或洽谈品牌合作。','/join','了解商家入驻','mailto:2848821489@qq.com?subject=商务合作','商务合作']]
+ if(raw)return topics
+ topics.splice(0,topics.length,...ops.topic.map(r=>[r.icon,esc(r.title),esc(r.desc),r.path,esc(r.cta),r.other,esc(r.second)]))
  return `<main class="contactHub"><section class="reach"><div><h1>联系我们</h1><p>人工服务时间　工作日 9:00–18:00</p></div><a href="tel:4009961833">${icon('phone')}<span>客服热线<strong>400-996-1833</strong></span></a><a href="mailto:2848821489@qq.com">${icon('chat')}<span>客服邮箱<strong>2848821489@qq.com</strong></span></a></section>
- <h2>你需要哪方面的帮助？</h2><div class="topicGrid">${topics.map(([i,t,p,a,b,c,d])=>`<section><h3>${icon(i)}${t}</h3><p>${p}</p><div>${link(a,b+''+icon('arrow'),'green')}${link(c,d)}</div></section>`).join('')}</div>
+ <h2>你需要哪方面的帮助？</h2><div class="topicGrid">${topics.map(([i,t,p,a,b,c,d],j)=>`<section><h3>${configIcon(ops.topic[j],i)}${t}</h3><p>${p}</p><div>${link(a,b+''+icon('arrow'),'green')}${link(c,d)}</div></section>`).join('')}</div>
  <div class="helpTail"><span>想了解免押条件、配送或退租规则？</span>${link('/faq','查看常见问题'+icon('arrow'),'green')}</div></main>`
 }
 function infoPage(path,title){
@@ -1920,7 +1929,7 @@ function merchantLanding(raw=false){
  <div class="sectorTabs">${sectors.map(([t],i)=>`<button type="button" aria-pressed="${i===0}" data-sector="${i}">${t}</button>`).join('')}</div>
  ${sectors.map(([t,title,pic,desc,list,word],i)=>`<article class="sectorPanel" ${i?'hidden':''}><img src="/art/${pic}" alt="${t}"><div><h3>${title}</h3><p>${desc}</p><p><b>上架前准备</b>　${list}</p>${link(termPath(word),'查看在租商品 '+icon('arrow'),'green')}${consult}</div></article>`).join('')}</section>
  <h2>开店后，雕马能帮你做什么？</h2>
- <div class="joinTools">${services.map(([i,t,p])=>`<section><span>${icon(i)}</span><h3>${t}</h3><p>${p}</p></section>`).join('')}</div>
+ <div class="joinTools">${services.map(([i,t,p],j)=>`<section><span>${configIcon(ops.support[j],i)}</span><h3>${t}</h3><p>${p}</p></section>`).join('')}</div>
  <h2>租前、租中、租后，把好三道关</h2><div class="joinCare">
  ${[['office','租前 · 信用审核','确认免押结果和合同条款，再安排出库。'],['event','租中 · 履约跟踪','按设备编号核对签收、到期日和续租记录。'],['tower','租后 · 验收与争议处理','核对退回配件，留存交接凭证，按约处理异常。']].map(([img,t,d])=>`<section><img src="/art/${img}" alt=""><h3>${t}</h3><p>${d}</p></section>`).join('')}</div>
  <h2>入驻流程</h2><div class="joinFlow">${stages.map(([t,a,b,shape],i)=>`<section><div><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="url(#jg)" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${shape}</g></svg></div><h3><span>0${i+1}</span>${t}</h3><p>${a}</p><p>${b}</p></section>`).join('')}</div>
@@ -2294,6 +2303,13 @@ function buildOps(){
  add('carousel',[{title:'首页轮播',seconds:5.6}])
  add('category',catalog.map(c=>({title:c.name,code:c.id})))
  add('pick',['t14','dm5242','ip15','air3'].map(sku=>({sku,badge:''})))
+ const sample=document.createElement('div')
+ sample.innerHTML=six()
+ sample.querySelectorAll('svg').forEach((el,i)=>{
+  el.setAttribute('xmlns','http://www.w3.org/2000/svg')
+  art['benefitIcon'+i]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(el.outerHTML)
+ })
+ add('topic',texts(contactHub(true),['icon','title','desc','path','cta','other','second']))
  add('benefit',texts(serviceSet.map(a=>a.slice(0,3)),['title','desc','anchor']))
  add('partner',partners(true).map(([img,title])=>({title,img:'partner'+img})))
  add('mode',texts(rentalModes,['title','desc','icon']))
@@ -2345,6 +2361,7 @@ function buildOps(){
   }
  }
  if(studio==='seed')return
+ for(const r of ops.benefit)r.img=r.img||'benefitIcon'+(Number(r.id.split('-')[1])||0)
  for(const item of ops.channel)cats[item.code]=esc(item.title)
  for(const [i,r] of ops.mode.entries()){rentalModes[i][1]=r.desc}
  sceneGroups.forEach((a,i)=>a.splice(0,a.length,...ops.scene.filter(x=>x.mode==i).map(x=>[+x.product,x.img,esc(x.title),esc(x.desc)])))
@@ -2389,7 +2406,7 @@ function opsPage(){
    const kind=focus.split('-')[0]
    if(kind==='banner'){paused=true;showAuto();changeSlide(ops.banner.indexOf(item))}
    if(kind==='scene'||kind==='mode')document.querySelector('[data-scene="'+(item.mode??ops.mode.indexOf(item))+'"]')?.click()
-   const selector={partner:'.alliances',pick:'.featured',faq:'details',policy:'.joinFaq',support:'.joinTools',stage:'.joinFlow',guide:'#guide-'+item.anchor,profile:'#'+brandSectionKey(item),culture:'#culture',legal:'.endQR',footer:'.infoLinks',honor:'.opsHonor'}[kind]
+   const selector={benefit:'.six',topic:'.topicGrid',partner:'.alliances',pick:'.featured',faq:'details',policy:'.joinFaq',support:'.joinTools',stage:'.joinFlow',guide:'#guide-'+item.anchor,profile:'#'+brandSectionKey(item),culture:'#culture',legal:'.endQR',footer:'.infoLinks',honor:'.opsHonor'}[kind]
    if(selector)requestAnimationFrame(()=>{const el=kind==='faq'?document.querySelectorAll('details')[ops.faq.indexOf(item)]:document.querySelector(selector);if(el){if(kind==='faq')el.open=true;el.scrollIntoView({block:'center'})}})
   }
  }
@@ -3310,7 +3327,7 @@ function initShop(){
  if($('.guideGrid')&&chapter)requestAnimationFrame(()=>goChapter(chapter))
  initPartners()
  accountState()
- clearInterval(rotation);posterIndex=0;photo=0;paused=reduced.matches
+ clearInterval(rotation);posterIndex=0;photo=0;paused=reduced.matches||ops.carousel[0].autoplay===false
  showAuto()
  if($('#units')){
   updatePrice()
@@ -3319,7 +3336,7 @@ function initShop(){
   $('#units').addEventListener('blur',updatePrice)
  }
 }
-reduced.addEventListener('change',()=>{paused=reduced.matches;showAuto()})
+reduced.addEventListener('change',()=>{paused=reduced.matches||ops.carousel[0].autoplay===false;showAuto()})
 if(pub)window.addEventListener('pageshow',e=>{
  if(!e.persisted)return
  if(modal.open)closeModal()

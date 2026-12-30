@@ -21,3 +21,8 @@ dialog{padding:0;border:0;border-radius:9px;background:white;width:min(740px,96v
 .expanded .editor{display:none}.expanded .layout{display:block}.expanded .stage{height:100%!important}
 button.sidebtn:hover{filter:none;background:#eff7ff;color:#347be9}
 @media(max-width:800px){.popHead{min-height:47px}.stage .row{gap:4px}.stage .row button{font-size:12px;padding:5px 7px}}
+.rotationPanel{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:18px 0;background:#f4fcf6;border:1px solid #d6efde;border-radius:6px;padding:16px}
+.rotationPanel small{display:block;margin-top:6px;color:#576879}
+#editor [data-file="img"]{max-width:100%}
+#editor [data-pic=img]{object-fit:contain}
+#editor input[name=autoplay]{display:inline-block;vertical-align:middle;width:16px;height:16px;accent-color:#36be5b}
