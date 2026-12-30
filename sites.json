@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-30T16:20:14+08:00",
+  "updatedAt": "2026-12-30T17:34:29+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -117,17 +117,17 @@
     {
       "slug": "diaoma-rentals-website",
       "name": "雕马快租官网重构与新闻中心",
-      "summary": "体验个人及企业选租、扫码付款、个人中心、招商与雕马快报，支持运营后台联动预览。",
+      "summary": "体验个人及企业选租、品牌介绍、售后指南、资质公示与雕马快报，支持运营后台联动预览。",
       "path": "previews/diaoma-rentals-website/",
-      "updatedAt": "2026-12-30T15:31:08+08:00",
+      "updatedAt": "2026-12-30T17:34:29+08:00",
       "createdAt": "2026-12-30T11:10:45+08:00"
     },
     {
       "slug": "diaoma-website-ops",
       "name": "雕马快租 · 官网运营管理后台",
-      "summary": "配置首页、租赁场景、快报和招商内容，体验预览、审核发布、历史版本及本机官网同步。",
+      "summary": "配置首页、租赁场景、品牌与页脚，体验预览、审核发布、历史版本及本机官网同步。",
       "path": "previews/diaoma-website-ops/",
-      "updatedAt": "2026-12-30T15:31:08+08:00",
+      "updatedAt": "2026-12-30T17:34:29+08:00",
       "createdAt": "2026-12-30T15:31:08+08:00"
     },
     {

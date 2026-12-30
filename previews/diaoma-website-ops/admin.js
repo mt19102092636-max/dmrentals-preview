@@ -6,14 +6,14 @@ const icon=i=>'<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24
 const modules={
  banner:['Banner 管理','/','tag title desc img mobile cta path second other'],carousel:['轮播设置','/','seconds'],category:['商品分类','/','title'],pick:['精选商品','/','sku badge'],benefit:['服务优势','/','title desc anchor'],partner:['合作伙伴','/','title img'],
  mode:['租赁类型','/solution','title desc icon'],scene:['租赁场景','/solution','mode title desc product img'],guide:['服务流程','/service','title body'],faq:['常见问题','/faq','title desc'],
- news:['雕马快报','/news','title cat date img desc body source url top product seo deadline place'],channel:['新闻分类','/news','title'],about:['品牌介绍','/about','title desc body img'],honor:['荣誉资质','/about','title desc img'],case:['客户案例','/case','title desc img path cta'],
+ news:['雕马快报','/news','title cat date img desc body source url top product seo deadline place'],channel:['新闻分类','/news','title'],about:['品牌介绍','/about','title desc body img'],profile:['业务与网点','/about','title desc body img'],culture:['品牌文化','/about','title value mission vision'],legal:['版权与商城','/','title police icp qr path'],honor:['荣誉资质','/about','title desc img'],case:['客户案例','/case','title desc img path cta'],
  recruit:['招商首页','/join','title desc img cta path'],support:['经营支持','/join','title desc icon'],stage:['入驻流程','/join','title desc body'],policy:['招商政策与问答','/join','title desc'],
- nav:['顶部导航','/','title path'],footer:['页脚导航','/','title path'],contact:['联系方式','/contact','phone email hours qr'],seo:['SEO 配置','/','path title desc keywords img']
+ nav:['顶部导航','/','title path'],footer:['页脚导航','/','title column path'],contact:['联系方式','/contact','phone email hours qr'],seo:['SEO 配置','/','path title desc keywords img']
 }
-const groups=[['首页装修','banner carousel category pick benefit partner'],['租赁服务','mode scene guide faq'],['品宣内容','news channel about honor case media'],['商家招商','recruit support stage policy merchant'],['客资管理','leads follow'],['网站配置','nav footer contact seo'],['系统管理','review team log']]
+const groups=[['首页装修','banner carousel category pick benefit partner'],['租赁服务','mode scene guide faq'],['品宣内容','news channel about profile culture honor case media'],['商家招商','recruit support stage policy merchant'],['客资管理','leads follow'],['网站配置','nav footer legal contact seo'],['系统管理','review team log']]
 const names={home:'运营工作台',review:'审核发布',leads:'租赁咨询',merchant:'商家入驻意向',follow:'跟进记录',team:'账号与角色',media:'素材中心',log:'操作日志',stats:'数据概览',...Object.fromEntries(Object.entries(modules).map(([k,v])=>[k,v[0]]))}
-const labels={title:'标题',desc:'内容说明',body:'详细内容',tag:'眉题',img:'展示图片',mobile:'手机端图片',cta:'按钮文字',path:'跳转地址',second:'第二按钮',other:'第二按钮链接',seconds:'切换间隔（秒）',sku:'关联商城商品',badge:'推荐标签',anchor:'关联指南章节',icon:'图标',product:'关联产品类型',mode:'租赁类型',cat:'新闻分类',date:'发布日期',source:'内容来源',url:'来源链接',top:'置顶推荐',seo:'搜索标题',deadline:'报名截止日期',place:'活动地点',phone:'咨询热线',email:'客服邮箱',hours:'工作时间',qr:'商务微信二维码',keywords:'搜索关键词',sort:'排序值（小的靠前）',start:'定时上线',end:'定时下线'}
-const fixed=['carousel','contact','mode','guide','about','recruit','category','channel','seo']
+const labels={column:'页脚分组',value:'价值',mission:'使命',vision:'愿景',police:'公安备案',icp:'ICP备案',title:'标题',desc:'内容说明',body:'详细内容',tag:'眉题',img:'展示图片',mobile:'手机端图片',cta:'按钮文字',path:'跳转地址',second:'第二按钮',other:'第二按钮链接',seconds:'切换间隔（秒）',sku:'关联商城商品',badge:'推荐标签',anchor:'关联指南章节',icon:'图标',product:'关联产品类型',mode:'租赁类型',cat:'新闻分类',date:'发布日期',source:'内容来源',url:'来源链接',top:'置顶推荐',seo:'搜索标题',deadline:'报名截止日期',place:'活动地点',phone:'咨询热线',email:'客服邮箱',hours:'工作时间',qr:'商务微信二维码',keywords:'搜索关键词',sort:'排序值（小的靠前）',start:'定时上线',end:'定时下线'}
+const fixed=['profile','culture','legal','carousel','contact','mode','guide','about','recruit','category','channel','seo']
 const roles=['超级管理员','官网运营','品宣编辑','内容审核员','招商运营','客服人员'],modes=['个人短租','个人长租','企业短租','企业长租']
 let role=0,actor=0,seed,db,cur='home',opened=new Set([0]),q='',status='',page=1,limit=10,working=null,device=false,delay,feedback,filtered=[],group=0
 const active=r=>r.draft||r.live||r.old||{},kind=id=>id.split('-')[0],now=()=>new Date().toLocaleString('sv-SE').slice(0,16),uid=()=>crypto.randomUUID().slice(0,10)
@@ -39,7 +39,14 @@ function confirmAction(t,desc,yes,reason=false){
 }
 function load(){
  const raw=localStorage.getItem(D)
- if(raw)return JSON.parse(raw)
+ if(raw){
+  const data=JSON.parse(raw)
+  for(const k of ['profile','culture','legal','footer','guide'])for(const v of seed.defaults[k]){
+   const r=data.records[v.id]??={id:v.id,live:v,history:[]}
+   if(k==='footer')for(const d of [r.live,r.draft,r.old])if(d)d.column??=v.column
+  }
+  return data
+ }
  const records={}
  Object.values(seed.defaults).flat().forEach(v=>records[v.id]={id:v.id,live:v,history:[]})
  return {records,assets:{},log:[],follow:{},users:roles.map((_,i)=>({name:['管理员','小林','小文','审核组','小周','小陈'][i],role:i})),rev:0}
@@ -109,12 +116,13 @@ function listing(){
 const fieldList=k=>[...modules[k][2].split(' '),...(!fixed.includes(k)?['sort','start','end']:k==='category'?['sort']:[])]
 function field(k,key,v){
  const optional=['mobile','second','other','start','end','qr','seo','keywords','badge','url','deadline','place','top'].includes(key)||k==='seo'&&['desc','img'].includes(key)
- const choices={mode:modes.map((n,i)=>[i,n]),icon:['person','home','pin','renew','box','category','desktop','notebook','cameraBag','live','mobile','tablet','printer','robot','desk','game','bag','cart','doc','search','chat','edit','phone','check','shield','panel'],sku:seed.products,product:seed.goods.map((t,i)=>[i,t]),cat:rows('channel').map(r=>[r.live.code,r.live.title]),anchor:rows('guide').map(r=>[r.live.anchor,r.live.title])}
+ const choices={column:['关于我们','租赁指南','售后服务','资质公示'],mode:modes.map((n,i)=>[i,n]),icon:['person','home','pin','renew','box','category','desktop','notebook','cameraBag','live','mobile','tablet','printer','robot','desk','game','bag','cart','doc','search','chat','edit','phone','check','shield','panel'],sku:seed.products,product:seed.goods.map((t,i)=>[i,t]),cat:rows('channel').map(r=>[r.live.code,r.live.title]),anchor:rows('guide').map(r=>[r.live.anchor,r.live.title])}
  const attr='name="'+key+'" '+(optional?'':'required')
  const type=({start:'datetime-local',end:'datetime-local',date:'date',deadline:'date',seconds:'number',sort:'number',email:'email',url:'url'})[key]||'text'
  let ctrl
  if(['img','qr','mobile'].includes(key)){
  const imgs=Object.entries(db.assets).map(([id,a])=>[id,a.title]).concat([['hero','设备合影'],['office','办公空间'],['camera','相机'],['event','会场'],['laptop','笔记本'],['tower','城市建筑'],['phone','手机'],['drone','航拍'],['gimbal','云台'],...seed.products.map(([id,t,p])=>[p,t]),...seed.defaults.partner.map(p=>[p.img,p.title])])
+ if(k==='legal')imgs.unshift(['mallQR','雕马手机商城'])
  if(k==='banner')imgs.unshift(['mac-air','动态笔记本'],['iphone','动态手机'])
  if(v&&!imgs.some(([id])=>id===v))imgs.push([v,v])
  ctrl='<select '+attr+'>'+select([['','选择素材或上传'],...imgs],v)+'</select><img data-pic="'+key+'" alt="" '+(image({img:v})?'src="'+esc(image({img:v}))+'"':'hidden')+'><input data-file="'+key+'" type="file" accept="image/jpeg,image/png,image/webp">'
@@ -122,7 +130,7 @@ function field(k,key,v){
  else if(key==='top')ctrl='<input type="checkbox" name="top" '+(v?'checked':'')+'>'
  else if(['desc','body'].includes(key)||key==='title'&&['banner','recruit'].includes(k))ctrl='<textarea '+attr+' rows="'+(key==='body'?8:3)+'" maxlength="'+(key==='body'?15000:key==='desc'?320:50)+'">'+esc(v)+'</textarea>'
  else ctrl='<input '+attr+' type="'+type+'" '+(key==='path'||key==='other'?'list="destinations" placeholder="选择站内页面或输入 HTTPS 网址"':'')+(type==='number'?(key==='seconds'?'min="2" max="60" step="0.1"':'min="0" max="9999" step="any"'):'')+' value="'+esc(v)+'">'
- const title=(k==='seo'&&key==='path')?'页面路径':key==='title'&&k==='banner'?'主标题（可换行）':key==='title'&&k==='mode'?'租赁类型':labels[key]
+ const title=(k==='legal'&&key==='qr')?'手机商城二维码':(k==='legal'&&key==='title')?'版权信息':(k==='culture'&&key==='title')?'品牌口号':(k==='seo'&&key==='path')?'页面路径':key==='title'&&k==='banner'?'主标题（可换行）':key==='title'&&k==='mode'?'租赁类型':labels[key]
  return '<label class="field">'+(optional?'':'<em>* </em>')+title+ctrl+'</label>'
 }
 function getDraft(){
