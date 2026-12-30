@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-30T15:31:08+08:00",
+  "updatedAt": "2026-12-30T16:20:14+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -129,6 +129,14 @@
       "path": "previews/diaoma-website-ops/",
       "updatedAt": "2026-12-30T15:31:08+08:00",
       "createdAt": "2026-12-30T15:31:08+08:00"
+    },
+    {
+      "slug": "miniapp-id-photo",
+      "name": "雕马快租小程序 · 身份证照片补传",
+      "summary": "演示登录后按照片状态提醒、从「我的」补传身份证、查看水印与保密说明及提交审核的流程。",
+      "path": "previews/miniapp-id-photo/",
+      "updatedAt": "2026-12-30T16:20:14+08:00",
+      "createdAt": "2026-12-30T16:20:14+08:00"
     }
   ]
 }
