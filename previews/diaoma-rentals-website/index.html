@@ -53,7 +53,7 @@ main{width:91.6%;margin:0 auto;padding:3.3cqw 0 6cqw;max-width:1300px}main>p{mar
 .allNav{position:relative;background:white;border:1px solid var(--line);border-radius:13px;font-size:clamp(14px,1.38cqw,17px);display:flex;flex-direction:column;z-index:2}
 .allTitle,.deptLink,.groupTitle,.fly h3{display:flex;align-items:center;gap:10px}
 .allTitle{border-radius:12px 12px 0 0;background:var(--brand);color:white;font-weight:650;padding:0 1.4cqw;height:clamp(43px,4cqw,56px);margin:-1px}
-.allTitle:hover{color:white;background:var(--brand-hover)}.classList{display:grid;grid-template-rows:repeat(11,1fr);padding:6px 0;flex:1}
+.allTitle:hover{color:white;background:var(--brand-hover)}.classList{display:grid;grid-template-rows:repeat(var(--deptCount,11),1fr);padding:6px 0;flex:1}
 .deptLink{height:100%;min-height:clamp(32px,3.03cqw,44px);padding:0 1.4cqw}
 .deptLink svg:first-child{color:var(--green)}.deptLink svg:last-child,.allTitle svg:last-child{margin-left:auto;width:14px;opacity:.64}
 .allMobile,.fly{display:none}
@@ -1092,7 +1092,7 @@ function catalogLink(c,item,tag){
 }
 function card(p,from,k){
  const href=p.path+'?choice='+(p.choice||0)+(from?'&from='+encodeURIComponent(from):'')
- return `<a class="skuCard" style="--delay:${k*32}ms" href="${esc(href)}"><div class="skuPhoto">${visual(p)}<span>${goods[p.i][1]}</span></div><div class="skuText"><h3>${esc(p.title)}</h3><p>${esc(p.variants[p.choice||0].label)}</p><div class="between"><div class="rate"><em>¥</em>${money(p.price)}<small>/天</small></div><span class="cardArrow">${icon('arrow')}</span></div></div></a>`
+ return `<a class="skuCard" style="--delay:${k*32}ms" href="${esc(href)}"><div class="skuPhoto">${visual(p)}<span>${esc(p.badge||goods[p.i][1])}</span></div><div class="skuText"><h3>${esc(p.title)}</h3><p>${esc(p.variants[p.choice||0].label)}</p><div class="between"><div class="rate"><em>¥</em>${money(p.price)}<small>/天</small></div><span class="cardArrow">${icon('arrow')}</span></div></div></a>`
 }
 function grid(rows,from){return '<div class="skuGrid">'+rows.map((p,k)=>card(p,from,k)).join('')+'</div>'}
 function catalogPage(c,u){
@@ -1229,7 +1229,7 @@ function heroDrawing(p,mode,instance){
  else shape=rect(101,25,118,186,8,light)+rect(102,38,116,28,3,'#303944')+rect(119,72,82,72,4,'#76848e')+rect(152,70,16,22,4,'#bfced9')+circle(161,51,6,'#96e3df')
  return `<svg class="device" viewBox="0 0 320 235" aria-label="${p.title} 示意图" role="img"><defs>${[['w',color],['m',metal],['l',['#fcfdfd','#b0bac3','#e2e5e8']],['wave',[color[2],color[1],color[0]]]].map(([k,colors])=>`<linearGradient id="${id+k}" x2="0.85" y2="1">${colors.map((v,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${v}"/>`).join('')}</linearGradient>`).join('')}</defs>${shape}</svg>`
 }
-function featured(){return '<section class="featured">'+group('<h2>精选租赁</h2>',link('/catalog','全部商品 '+icon('arrow'),'green'),'heading')+grid(['t14','dm5242','ip15','air3'].map(id=>inventory.find(p=>p.id===id)),'/')+'<p class="skuTip">所示为参考日租金，实际报价以订单确认为准。</p></section>'}
+function featured(){return '<section class="featured">'+group('<h2>精选租赁</h2>',link('/catalog','全部商品 '+icon('arrow'),'green'),'heading')+grid(ops.pick.map(r=>({...inventory.find(p=>p.id===r.sku),badge:r.badge})).filter(p=>p.path),'/')+'<p class="skuTip">所示为参考日租金，实际报价以订单确认为准。</p></section>'}
 function heroArt(id){return heroDrawing({id,n:1,i:id==='mac-air'?4:3,brand:'苹果',title:'苹果',category:{id:id==='mac-air'?'notebook':'mobile'}},0,'hero')}
 return {inventory,byPath,termButtons,money,parseList,catalogLink,catalogPage,description,featured,visual,heroArt,grid}
 }
@@ -1282,7 +1282,7 @@ function finder(q=''){
 }
 function chooser(){
  return `<section class="allNav" aria-label="商品分类">${link('/catalog',icon('category')+'全部商品分类'+icon('right'),'allTitle')}
- <div class="classList">${catalog.map(c=>`<div class="department">${link(c.path,icon(c.id)+'<span>'+c.name+'</span>'+icon('right'),'deptLink')}
+ <div class="classList" style="--deptCount:${ops.category.length}">${ops.category.map(r=>({...catalog.find(c=>c.id===r.code),name:esc(r.title)})).map(c=>`<div class="department">${link(c.path,icon(c.id)+'<span>'+c.name+'</span>'+icon('right'),'deptLink')}
  <section class="fly">${group('<h3>'+icon(c.id)+c.name+'</h3>',link(c.path,'查看分类 '+icon('right'),'green'))}
  ${c.items.map(item=>`<div class="branch">${link(shop.catalogLink(c,item),item.label,'groupLink')}<div>${item.tags.filter(t=>shop.inventory.some(p=>p.i===item.i&&(t.includes(p.brand)||p.brand==='苹果'&&t.startsWith('Apple')||p.spec.includes(t)||goods[p.i][1]===t))).map(t=>link(shop.catalogLink(c,item,t),t)).join('')}</div></div>`).join('')}
  </section></div>`).join('')}${link('/catalog',icon('category')+'全部分类','allMobile')}</div></section>`
@@ -1532,12 +1532,9 @@ function products(kind){
  return shop.grid(choices,kind==='企业快租'?'/business':'/personal')
 }
 function spotlight(){
- const slides=[
-  [picture('hero'),'<strong>雕马租赁</strong><h1>万物皆可租<br>信用即使用</h1><p>全国领先全品类信用免押租赁生态品牌</p>',link('/personal','个人闪租 '+icon('arrow'),'primary')+' '+link('/business','企业快租 '+icon('arrow'),'secondary')],
-  ['<div class="orbital">'+shop.heroArt('mac-air')+'</div>','<strong>精选笔记本</strong><h1>轻装上阵<br>随时开工</h1><p>按处理器、内存与预算找电脑</p>',link('/catalog/notebook','挑选笔记本 '+icon('arrow'),'primary')],
-  ['<div class="orbital">'+shop.heroArt('iphone')+'</div>','<strong>手机租赁</strong><h1>换个视角<br>记录生活</h1><p>按品牌、配置和预算选手机</p>',link('/catalog/mobile','挑选手机 '+icon('arrow'),'primary')]
- ]
- return '<div class="spotlight">'+slides.map(([image,title,cta],i)=>'<section class="hero poster poster'+i+(i?'':' active')+'" '+(i?'inert':'')+'>'+image+'<div>'+title+cta+'</div></section>').join('')+'<div class="spotNav">'+slides.map((_,i)=>btn('poster:'+i,'',i?'':'current','aria-label="查看第 '+(i+1)+' 张"')).join('')+btn('autoplay','Ⅱ','pauseSpot','aria-label="暂停轮播"')+'</div></div>'
+ const slides=ops.banner.map(opsSlide)
+ if(!slides.length)return ''
+ return '<div class="spotlight">'+slides.map(([image,title,cta],i)=>'<section class="hero poster poster'+(['mac-air','iphone'].includes(ops.banner[i].img)?(ops.banner[i].img==='mac-air'?1:2):0)+(i?'':' active')+'" '+(i?'inert':'')+'>'+image+'<div>'+title+cta+'</div></section>').join('')+'<div class="spotNav">'+slides.map((_,i)=>btn('poster:'+i,'',i?'':'current','aria-label="查看第 '+(i+1)+' 张"')).join('')+btn('autoplay','Ⅱ','pauseSpot','aria-label="暂停轮播"')+'</div></div>'
 }
 const serviceSet=[
  ['免保证金','按信用评估结果办理','deposit','<path d="M24 3 42 10v12q0 14-18 23Q6 36 6 22V10Z"/><path fill="#fff" opacity=".25" d="M24 6 9 12v11q0 7 15 17Z"/><path fill="none" stroke="#fff" stroke-width="4" d="m15 23 6 6 12-13"/>'],
@@ -1548,7 +1545,7 @@ const serviceSet=[
  ['高性价比','按配置和租期比价','flow','<path d="M4 10q0-5 5-5h16l19 19q2 2 0 5L29 44q-3 2-6 0L4 25Z"/><circle cx="13" cy="14" r="4" fill="#fff"/><path stroke="#fff" stroke-width="3.5" d="m21 31 11-11"/><circle cx="21" cy="21" r="2.5" fill="white"/><circle cx="32" cy="31" r="2.5" fill="white"/>']
 ]
 function six(){return '<section class="six">'+serviceSet.map(([name,desc,key,shape],i)=>link('/service?section='+key,`<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="service${i}" x2=".75" y2="1"><stop stop-color="#92ee92"/><stop offset=".55" stop-color="#38cc75"/><stop offset="1" stop-color="#0ea17d"/></linearGradient></defs><g fill="url(#service${i})">${shape}</g></svg><span><b>${name}</b><small>${desc}</small></span>`)).join('')+'</section>'}
-function rentalGuide(){
+function rentalGuide(raw=false){
  const chapters=[
  ['flow','租赁流程',`<p>从确认需求到签收设备，共有四步。</p>
  <ol class="rentSteps">${[
@@ -1563,6 +1560,9 @@ function rentalGuide(){
  ['return','退租与售后',`<p><b>到期退租</b>　请提前 7 天提交申请，确认上门取件或寄回方式。归还前请备份资料、退出账号并清点配件。仓库验收后办理费用结算和押金退款。</p><p><b>故障报修</b>　请准备订单号、设备序列号和故障说明，拨打 <a class="green" href="tel:4009961833">400-996-1833</a>。符合保修条件的非人为故障可申请免费维修或换机。参考服务时效为 2 小时内响应、48 小时内换机。</p>`],
  ['invoice','发票与合同',`<p><b>申请发票</b>　核对发票抬头、税号及接收邮箱，可按自然月或整个租期申请增值税普通发票或专用发票。</p><p><b>获取合同</b>　签约后可联系商务经理获取电子合同。如需纸质合同，请在发货前联系商务经理，确认随设备寄出。</p>`]
  ]
+ if(raw)return chapters
+ chapters.splice(0,chapters.length,...ops.guide.map(r=>{
+ const i=+r.id.split('-')[1];return [r.anchor,esc(r.title),r.body===defaults.guide[i]?.body?chapters[i][2]:'<p>'+esc(r.body).replaceAll('\n','<br>')+'</p>']}))
  return `<main class="infoPage guidePage rentalHub">${rentalHead('/service')}
  <div class="guideGrid"><nav aria-label="租赁指南目录">${chapters.map(([k,t],i)=>btn('chapter:'+k,t,i?'':'on',i?'':'aria-current="location"')).join('')}</nav>
  <article>${chapters.map(([k,t,body])=>'<section id="guide-'+k+'" tabindex="-1"><h2>'+t+'</h2>'+body+'</section>').join('')}
@@ -1577,10 +1577,13 @@ const subNav=[['/faq','常见问题'],['/case','客户案例'],['/personal','个
 function leadForm(ref){return `<form class="directLead"><input name="company" maxlength="50" placeholder="公司名称（个人可不填）" aria-label="公司名称"><input required name="person" maxlength="30" pattern=".*\\S.*" placeholder="联系人" aria-label="联系人"><input required name="phone" type="tel" pattern="1[3-9][0-9]{9}" placeholder="联系电话（手机号）" aria-label="联系电话"><select required aria-label="意向品类" name="product"><option value="">意向品类</option>${goods.map((g,i)=>'<option value="'+i+'">'+g[1]+'</option>').join('')}</select><input type="hidden" name="ref" value="${ref}"><input name="kind" type="hidden" value="租赁咨询"><label><input type="checkbox" name="accept" required> ${ref==='/'?'同意仅用于本次租赁咨询':'同意仅为本次租赁咨询使用上述信息'}</label><button class="primary">立即咨询</button></form>`}
 function connect(ref){return `<section class="connect"><div><small>雕马快租　/　租赁咨询</small><h2>我要租赁</h2><p>留下联系方式，与商务经理确认设备、数量和租期。</p><a href="tel:4009961833">400-996-1833</a><br><a href="mailto:2848821489@qq.com">2848821489@qq.com</a><p>工作日 9:00–18:00</p></div>
 ${leadForm(ref)}</section>${ref==='/contact'?wechatPanel():''}`}
-function partners(){
+function partners(raw=false){
  const brands=[['Samsung','三星'],['Lenovo','联想'],['Siemens','西门子'],['China_Post','中国邮政'],['Hitachi','日立'],['Oppo','OPPO'],['Audi','奥迪'],['Philips','飞利浦'],['Canon','佳能'],['IBM','IBM'],['Huawei','华为'],['Sony','索尼'],['Nvidia','英伟达'],['Dell','戴尔'],['Panasonic','松下'],['Xiaomi','小米'],['Intel','英特尔'],['Epson','爱普生']]
- return `<section class="alliances" aria-label="合作伙伴"><header class="between"><h2>合作伙伴</h2><span class="brandTools">${link('/case','客户案例 '+icon('arrow'),'green')}<span class="brandControls" hidden><button type="button" value="-1" aria-label="上一列">${icon('left')}</button><button type="button" class="brandPlay" aria-label="暂停合作伙伴轮播">Ⅱ</button><button type="button" value="1" aria-label="下一列">${icon('right')}</button></span></span></header>
- <ul class="brandRow" aria-label="品牌标志，使用左右方向键浏览" tabindex="0">${brands.map(([k,n])=>'<li><img draggable="false" src="/art/partner'+k+'" alt="'+n+'"></li>').join('')}</ul>
+ if(raw)return brands
+ if(!ops.partner.length)return ''
+ brands.splice(0,brands.length,...ops.partner.map(r=>[r.img,esc(r.title)]))
+ return `<section class="alliances"  aria-label="合作伙伴"><header class="between"><h2>合作伙伴</h2><span class="brandTools">${link('/case','客户案例 '+icon('arrow'),'green')}<span class="brandControls" hidden><button type="button" value="-1" aria-label="上一列">${icon('left')}</button><button type="button" class="brandPlay" aria-label="暂停合作伙伴轮播">Ⅱ</button><button type="button" value="1" aria-label="下一列">${icon('right')}</button></span></span></header>
+ <ul class="brandRow" aria-label="品牌标志，使用左右方向键浏览" tabindex="0">${brands.map(([k,n])=>'<li><img draggable="false" src="/art/'+k+'" alt="'+n+'"></li>').join('')}</ul>
  <small>品牌展示示例，合作关系与标志授权待确认。</small></section>`
 }
 const questions=[
@@ -1621,7 +1624,7 @@ const sceneGroups=[
  ]
 ]
 function rentalScenes(){
- return `<div class="sceneSwitch" role="group" aria-label="按租赁类型查看方案">${rentalModes.map(([name,,k],i)=>`<button type="button" data-scene="${i}" aria-pressed="${!i}">${icon(k)}${name}</button>`).join('')}</div>
+ return `<div class="sceneSwitch" role="group" aria-label="按租赁类型查看方案">${rentalModes.map(([name,,k],i)=>`<button type="button" data-scene="${i}" aria-pressed="${!i}">${icon(ops.mode[i].icon)}${esc(ops.mode[i].title)}</button>`).join('')}</div>
  ${sceneGroups.map((rows,i)=>`<div class="sceneCards" data-scenes="${i}" ${i?'hidden':''}>${rows.map(([product,img,title,copy])=>{
  const c=catalog.find(group=>group.items.some(x=>x.i===product))
  const path=c?shop.catalogLink(c,c.items.find(x=>x.i===product)):'/business'
@@ -1633,7 +1636,7 @@ function rentalScenes(){
 function businessRequest(){
  return `<section class="bizBox"><div class="bizHeading"><div><h2>租赁需求</h2><p>选择租赁类型，告诉我们需要什么设备、租多久。具体可租时长与报价以确认为准。</p></div><a href="tel:4009961833">${icon('phone')} 400-996-1833</a></div>
  <form id="bizRequest">
- <fieldset class="whole rentModes"><legend>租赁类型</legend>${rentalModes.map(([name,hint,k],i)=>`<label><input type="radio" name="mode" value="${name}" ${i?'':'checked'}>${icon(k)}<span>${name}<small>${hint}</small></span></label>`).join('')}</fieldset>
+ <fieldset class="whole rentModes"><legend>租赁类型</legend>${rentalModes.map(([name,hint,k],i)=>`<label><input type="radio" name="mode" value="${name}" ${i?'':'checked'}>${icon(ops.mode[i].icon)}<span>${esc(ops.mode[i].title)}<small>${esc(hint)}</small></span></label>`).join('')}</fieldset>
  <label class="wide" hidden><i>*</i>企业名称<input disabled name="company" pattern=".*\\S.*" maxlength="50" placeholder="请输入企业全称"></label>
  <label><i>*</i>联系人<input required name="person" pattern=".*\\S.*" maxlength="20" placeholder="请输入姓名"></label>
  <label><i>*</i>联系电话<input required name="phone" type="tel" pattern="1[3-9][0-9]{9}" maxlength="11" placeholder="11 位手机号码"></label>
@@ -1671,7 +1674,7 @@ function infoPage(path,title){
  '/faq':['注册、免押、退租、售后与开票',()=>faq+link('/contact','仍需帮助？联系我们 →','green')],
 
 
- '/case':['以下为参考站的匿名场景示例',()=>tiles([['office','互联网团队扩编','按入职批次部署办公本，统一内存和硬盘规格，方便调配。','/business','查看企业设备'],['camera','影视工作室拍摄','根据项目周期租用相机与镜头，拍摄结束后按约归还。','/catalog/cameraBag','查看影像设备']])]
+ '/case':['租赁应用场景',()=>tiles(ops.case.map(r=>[r.img,esc(r.title),esc(r.desc),opsLink(r.path),esc(r.cta)]))]
  }
  const [intro,render]=pages[path]
  if(path==='/solution'||path==='/faq')return '<main class="infoPage rentalHub">'+rentalHead(path)+'<h2>'+(path==='/solution'?'按使用场景选择租赁方案':'常见问题')+'</h2>'+render()+'</main>'
@@ -1760,7 +1763,7 @@ function front(list,route){
  const active=[...nav,...subNav].find(([k])=>k===path||k==='/catalog'&&selected||k==='/news'&&path.startsWith('/news/'))
  const current=list.find(d=>articleLink(d)===path)
  const tab=memberPaths.includes(path)?memberNav.find(row=>row[0]===path)[1]:path==='/pay/confirm'?'确认租赁订单':active?.[1]||'页面不存在'
- const header=`<header class="siteNav">${logo()}<nav>${nav.filter(([k])=>k!=='/service').map(([k,v])=>link(k,k==='/solution'?'租赁服务':v,(v===tab||k==='/solution'&&['/personal','/business','/service','/faq'].includes(path)||k==='/about'&&path==='/case')?'on':'')).join('')}</nav><div class="navActions">${btn('orders','我的订单','ordersLink')}<span class="accountControls">${btn('account:password','登录','accountLogin')}${btn('account:register','注册','accountRegister')}</span></div></header>`
+ const header=`<header class="siteNav">${logo()}<nav>${ops.nav.map(({path:k,title:v})=>link(opsLink(k),esc(v),(k===active?.[0]||k==='/solution'&&['/personal','/business','/service','/faq'].includes(path)||k==='/about'&&path==='/case')?'on':'')).join('')}</nav><div class="navActions">${btn('orders','我的订单','ordersLink')}<span class="accountControls">${btn('account:password','登录','accountLogin')}${btn('account:register','注册','accountRegister')}</span></div></header>`
  let main
  if(path==='/')main=home(list)
  else if(memberPaths.includes(path))main='<main id="memberCenter" class="memberCenter"><div class="blank">正在读取个人中心…</div></main>'
@@ -1770,15 +1773,15 @@ function front(list,route){
  else if(sku)main=shop.description(sku,u.searchParams)
  else if(catalogPaths.includes(path))main=shop.catalogPage(selected,u.searchParams)
  else if(path==='/news')main=newsPage(list,u.searchParams)
- else if(path==='/about')main=`<main><h1>关于雕马</h1>${picture('office','aboutPhoto')}<h2>全国领先全品类信用免押租赁生态品牌</h2><p>雕马快租面向企业与团队，支持办公设备批量配置。雕马闪租面向个人，满足旅行拍摄、日常创作与短期用机需求。信用免押资格及额度以实际评估为准。</p><p>租赁咨询　<a href="tel:4009961833">400-996-1833</a></p><div class="tabs">${[1,2,5].map(i=>link(category(i),cats[i]+icon('arrow'))).join('')}</div>${cards(list.filter(d=>[1,2,5].includes(d.cat)).slice(0,3))}</main>`
+ else if(path==='/about')main=`<main><h1>${esc(ops.about[0].title)}</h1>${picture(ops.about[0].img,'aboutPhoto')}<h2>${esc(ops.about[0].desc)}</h2><p>${esc(ops.about[0].body)}</p><div class="planGrid opsHonor">${ops.honor.map(r=>'<section>'+picture(r.img)+'<h2>'+esc(r.title)+'</h2><p>'+esc(r.desc)+'</p></section>').join('')}</div><p>租赁咨询　<a href="tel:4009961833">400-996-1833</a></p><div class="tabs">${[1,2,5].map(i=>link(category(i),cats[i]+icon('arrow'))).join('')}</div>${cards(list.filter(d=>[1,2,5].includes(d.cat)).slice(0,3))}</main>`
  else if(path==='/business'||path==='/personal')main=`<main><h1>${tab}</h1><p>${path==='/personal'?'雕马闪租 · 为旅行、学习和创作灵活选租':'雕马快租 · 按团队规模、交付城市与使用周期获取方案'}</p>${products(tab)}<small>实际租金及免押资格以订单审核结果为准。</small></main>`
  else main=detail(current,list)
- return {title:current?.title||sku?.title||selected?.name||tab,current,html:header+main+'<div class="infoLinks">'+[...subNav,...extraNav.slice(-2)].map(([k,t])=>link(k,t)).join('')+'</div>'+group(logo(), '<a href="tel:4009961833">咨询热线　400-996-1833</a>','foot')}
+ return {title:current?.title||sku?.title||selected?.name||tab,current,html:header+main+'<div class="infoLinks">'+ops.footer.map(r=>link(opsLink(r.path),esc(r.title))).join('')+'</div>'+group(logo(), '<a href="tel:4009961833">咨询热线　400-996-1833</a>','foot')}
 }
 
 if(typeof module!=='undefined')module.exports={expireRental,memberPaths,changeLease,leaseUnits,rentalDay,shop,catalog,catalogPaths,confirmSelection,createRental,rentalQuote,cancelRental,front,esc,today,order,initial,transition,validateLead}
 
-function merchantLanding(){
+function merchantLanding(raw=false){
  const stages=[
  ['准备资料','准备公司营业执照、法人证件及企业支付宝账户资料。','核对企业名称和证件有效期，确保照片清晰完整。','<rect x="7" y="14" width="48" height="34" rx="6"/><circle cx="21" cy="28" r="5" fill="white"/><path d="M13 40q8-14 16 0" fill="white"/><path d="M34 26h14m-14 7h8"/>'],
  ['入驻申请','使用手机号注册或登录，填写店铺名称、主营类目和运营联系人。','按页面提示上传对应资质，检查联系方式后提交。','<rect x="13" y="8" width="37" height="48" rx="6"/><path d="M21 21h20M21 30h16M21 39h9"/><path fill="#23ac75" d="M34 53l2-9 17-17 7 7-17 17z"/>'],
@@ -1810,12 +1813,17 @@ function merchantLanding(){
  ['客户申请免押，商家如何核对？','免押需按订单审核结果确认。发货前核对订单状态、押金方案及交付要求。如有疑问，请先与平台确认。'],
  ['设备退回时发现损坏怎么办？','建议发货前记录设备编号和外观，收回时核对配件并拍摄验收过程。发现异常后保留凭证，及时联系平台按合同约定处理。']
  ]
- const apply='<a class="primary" target="_blank" rel="noopener" href="https://merchant.dmrentals.com.cn/#/register">立即入驻 '+icon('arrow')+'</a>'
+ const apply='<a class="primary" target="_blank" rel="noopener" href="'+esc(opsLink(ops.recruit?.[0]?.path||'/join'))+'">'+esc(ops.recruit?.[0]?.cta)+' '+icon('arrow')+'</a>'
  const consult='<button type="button" class="secondary" data-join-contact>咨询入驻</button>'
  stages.push(['接单履约','核对设备编号和配件，按约发货。','跟进签收、续租和退还验收。','<path d="M8 52V33h12v19zm18 0V23h12v29zm18 0V12h12v40z"/>'])
+ if(raw)return {stages,services,faq}
+ const recruit=ops.recruit[0]
+ services.splice(0,services.length,...ops.support.map(r=>[r.icon,esc(r.title),esc(r.desc)]))
+ faq.splice(0,faq.length,...ops.policy.map(r=>[esc(r.title),esc(r.desc)]))
+ stages.splice(0,stages.length,...ops.stage.map((r,i)=>[esc(r.title),esc(r.desc),esc(r.body),stages[+r.id.split('-')[1]]?.[3]||stages[0][3]]))
  return `<main class="merchant24 recruit">
  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="jg" x2="1" y2="1"><stop stop-color="#a3ee68"/><stop offset="1" stop-color="#16bf85"/></linearGradient></defs></svg>
- <section class="pitch"><img src="/art/hero" alt=""><div><b>雕马快租　·　商家招募</b><h1>让你的设备，<br>遇见更多租客</h1><p>从个人短租到企业批量用机，开一家线上租赁店，把现有库存变成可选、可租的商品。</p><div class="joinButtons">${apply}${consult}</div></div></section>
+ <section class="pitch"><img src="/art/${recruit.img}" alt=""><div><b>雕马快租　·　商家招募</b><h1>${esc(recruit.title).replaceAll("\n","<br>")}</h1><p>${esc(recruit.desc)}</p><div class="joinButtons">${apply}${consult}</div></div></section>
  <section class="sellerCases"><h2>你的设备，适合怎么租？</h2>
  <div class="sectorTabs">${sectors.map(([t],i)=>`<button type="button" aria-pressed="${i===0}" data-sector="${i}">${t}</button>`).join('')}</div>
  ${sectors.map(([t,title,pic,desc,list,word],i)=>`<article class="sectorPanel" ${i?'hidden':''}><img src="/art/${pic}" alt="${t}"><div><h3>${title}</h3><p>${desc}</p><p><b>上架前准备</b>　${list}</p>${link(termPath(word),'查看在租商品 '+icon('arrow'),'green')}${consult}</div></article>`).join('')}</section>
@@ -2176,11 +2184,123 @@ async function advancePayment(el,op){
 ;
 const $=s=>document.querySelector(s),board=$('#prototypeBoard'),modal=$('#modal')
 const offline=cfg.mode==='offline',pub=cfg.mode==='public',desk=cfg.mode==='desk'
+const opsKey='dm.ops.3', opsURL=new URL(location.href), studio=opsURL.searchParams.get('studio')
+const archiveConfig=null
+const liveBundle=archiveConfig||JSON.parse((studio==='preview'?sessionStorage.getItem(opsKey+'.preview'):studio?null:localStorage.getItem(opsKey+'.live'))||'{}')
+const defaults={},ops={}
+function buildOps(){
+ const add=(key,items)=>defaults[key]=items.map((v,i)=>({sort:(i+1)*10,...v,id:key+'-'+i}))
+ const texts=(a,fields)=>a.map(row=>Object.fromEntries(fields.map((k,i)=>[k,row[i]])))
+ const plain=html=>{const el=document.createElement('div');el.innerHTML=html;return el.innerText||el.textContent}
+ add('banner',texts([
+ ['雕马租赁','万物皆可租\n信用即使用','全国领先全品类信用免押租赁生态品牌','hero','个人闪租','/personal','企业快租','/business'],
+ ['精选笔记本','轻装上阵\n随时开工','按处理器、内存与预算找电脑','mac-air','挑选笔记本','/catalog/notebook','',''],
+ ['手机租赁','换个视角\n记录生活','按品牌、配置和预算选手机','iphone','挑选手机','/catalog/mobile','','']
+ ],['tag','title','desc','img','cta','path','second','other']))
+ add('carousel',[{title:'首页轮播',seconds:5.6}])
+ add('category',catalog.map(c=>({title:c.name,code:c.id})))
+ add('pick',['t14','dm5242','ip15','air3'].map(sku=>({sku,badge:''})))
+ add('benefit',texts(serviceSet.map(a=>a.slice(0,3)),['title','desc','anchor']))
+ add('partner',partners(true).map(([img,title])=>({title,img:'partner'+img})))
+ add('mode',texts(rentalModes,['title','desc','icon']))
+ add('scene',sceneGroups.flatMap((a,mode)=>a.map(([product,img,title,desc])=>({mode,product,img,title,desc}))))
+ add('guide',rentalGuide(true).map(([anchor,title,h])=>({anchor,title,body:plain(h.replace(/<\/(p|li|h3)>/g,'$&\n')).trim()})))
+ add('faq',texts(questions,['title','desc']))
+ add('channel',cats.slice(1).map((title,i)=>({title,code:i+1})))
+ add('news',initial().map(r=>({...r.live,slug:r.id})))
+ add('about',[{title:'关于雕马',desc:'全国领先全品类信用免押租赁生态品牌',img:'office',body:'雕马快租面向企业与团队，支持办公设备批量配置。雕马闪租面向个人，满足旅行拍摄、日常创作与短期用机需求。信用免押资格以实际评估为准。'}])
+ add('honor',[])
+ add('case',texts([['office','互联网团队扩编','按入职批次部署办公本，统一内存和硬盘规格，方便调配。','/business','查看企业设备'],['camera','影视工作室拍摄','根据项目周期租用相机与镜头，拍摄结束后按约归还。','/catalog/cameraBag','查看影像设备']],['img','title','desc','path','cta']))
+ const m=merchantLanding(true)
+ add('recruit',[{title:'让你的设备，\n遇见更多租客',desc:'从个人短租到企业批量用机，开一家线上租赁店，把现有库存变成可选、可租的商品。',img:'hero',cta:'立即入驻',path:'https://merchant.dmrentals.com.cn/#/register'}])
+ add('support',texts(m.services,['icon','title','desc']))
+ add('policy',texts(m.faq,['title','desc']))
+ add('stage',texts(m.stages,['title','desc','body']))
+ add('nav',texts([['/','首页'],['/catalog','商品分类'],['/solution','租赁服务'],...extraNav.slice(2)],['path','title']))
+ add('footer',texts([...subNav,...extraNav.slice(-2)],['path','title']))
+ add('contact',[{title:'客服与商务联系',phone:'400-996-1833',email:'2848821489@qq.com',hours:'工作日 9:00–18:00',qr:''}])
+ add('seo',defaults.nav.map(d=>({path:d.path,title:d.title+' · 雕马快租',desc:'',keywords:'',img:''})))
+ window.dmBridge={defaults,art,products:shop.inventory.map(p=>[p.id,p.title,p.img]),goods:goods.map(g=>g[1]),paths:[...new Set([...defaults.nav,...defaults.footer].map(d=>d.path).concat('/service',...catalogPaths,...shop.inventory.map(p=>p.path)))]}
+ const now=Date.now()
+ for(const [k,rows] of Object.entries(defaults)){
+  const patches=liveBundle.items||{}
+  const keys=new Set([...rows.map(x=>x.id),...Object.keys(patches).filter(s=>s.startsWith(k+'-'))])
+  ops[k]=Array.from(keys,id=>{
+   const r=patches[id],base=rows.find(x=>x.id===id)
+   if(!r)return base
+   return r.start&&now<Date.parse(r.start)?r.before||base:r.end&&now>=Date.parse(r.end)?null:r.value
+  }).filter(Boolean).sort((a,b)=>a.sort-b.sort)
+ }
+ for(const item of Object.values(ops).flat()){
+  for(const key of ['img','mobile','qr'])if(/^data:image\/(jpeg|png|webp);base64,/.test(item[key]||'')){
+   art['ops'+item.id+key]=item[key];item[key]='ops'+item.id+key
+  }
+ }
+ if(studio==='seed')return
+ for(const item of ops.channel)cats[item.code]=esc(item.title)
+ for(const [i,r] of ops.mode.entries()){rentalModes[i][1]=r.desc}
+ sceneGroups.forEach((a,i)=>a.splice(0,a.length,...ops.scene.filter(x=>x.mode==i).map(x=>[+x.product,x.img,esc(x.title),esc(x.desc)])))
+ questions.splice(0,questions.length,...ops.faq.map(x=>[esc(x.title),esc(x.desc)]))
+ serviceSet.splice(0,serviceSet.length,...ops.benefit.map((r,i)=>[esc(r.title),esc(r.desc),r.anchor,serviceSet[+r.id.split('-')[1]]?.[3]||serviceSet[0][3]]))
+ const articles=ops.news.map(x=>({...x,id:x.slug||x.id,cat:+x.cat,product:+x.product,top:!!x.top}))
+ ops.articles=articles
+}
+function opsLink(url){return /^\/(?![\/\\])|^https:\/\//.test(url||'')?url:'/'}
+function opsSlide(x){
+ const img=innerWidth<=640&&x.mobile?x.mobile:x.img
+ return [['mac-air','iphone'].includes(img)?'<div class="orbital">'+shop.heroArt(img)+'</div>':picture(img),'<strong>'+esc(x.tag)+'</strong><h1>'+esc(x.title).replace(/\n/g,'<br>')+'</h1><p>'+esc(x.desc)+'</p>',link(opsLink(x.path),esc(x.cta)+' '+icon('arrow'),'primary')+(x.second?' '+link(opsLink(x.other),esc(x.second)+' '+icon('arrow'),'secondary'):'')]
+}
+function opsPage(){
+ if(ops.contact[0].qr&&document.querySelector('.reach')){
+  const img=document.createElement('img')
+  img.src=art[ops.contact[0].qr];img.alt='商务微信';img.width=98
+  document.querySelector('.reach').append(img)
+ }
+ const page=route.split('?')[0],seo=ops.seo.find(r=>r.path===page)
+ const setMeta=(k,v)=>{let el=document.head.querySelector('meta[name="'+k+'"]');if(!el){el=document.createElement('meta');el.name=k;document.head.append(el)}el.content=v||''}
+ document.title=ops.articles.find(d=>'/news/'+d.id===page)?.seo||seo?.title||document.title
+ setMeta('description',seo?.desc);setMeta('keywords',seo?.keywords)
+ let og=document.head.querySelector('meta[property="og:image"]')
+ if(!og){og=document.createElement('meta');og.setAttribute('property','og:image');document.head.append(og)}
+ og.content=art[seo?.img]||''
+ const c=ops.contact[0]
+ if(c){
+ const replace=t=>t.replaceAll('400-996-1833',()=>c.phone).replaceAll('4009961833',()=>c.phone.replace(/\D/g,'')).replaceAll('2848821489@qq.com',()=>c.email).replaceAll('工作日 9:00–18:00',()=>c.hours)
+ const it=document.createTreeWalker(board,NodeFilter.SHOW_TEXT)
+ while(it.nextNode())it.currentNode.nodeValue=replace(it.currentNode.nodeValue)
+ board.querySelectorAll('a[href^="tel:"],a[href^="mailto:"]').forEach(a=>a.href=replace(a.getAttribute('href')))
+ }
+ if(studio==='preview'){
+  const focus=sessionStorage.getItem(opsKey+'.focus')
+  const item=Object.values(ops).flat().find(d=>d.id===focus)
+  if(item){
+   const kind=focus.split('-')[0]
+   if(kind==='banner'){paused=true;showAuto();changeSlide(ops.banner.indexOf(item))}
+   if(kind==='scene'||kind==='mode')document.querySelector('[data-scene="'+(item.mode??ops.mode.indexOf(item))+'"]')?.click()
+   const selector={partner:'.alliances',pick:'.featured',faq:'details',policy:'.joinFaq',support:'.joinTools',stage:'.joinFlow',guide:'#guide-'+item.anchor,footer:'.infoLinks',honor:'.opsHonor'}[kind]
+   if(selector)requestAnimationFrame(()=>{const el=kind==='faq'?document.querySelectorAll('details')[ops.faq.indexOf(item)]:document.querySelector(selector);if(el){if(kind==='faq')el.open=true;el.scrollIntoView({block:'center'})}})
+  }
+ }
+ if(!studio&&!archiveConfig&&top===window){
+  const k=opsKey+'.stats',s=JSON.parse(localStorage.getItem(k)||'{}')
+  s[page]=(s[page]||0)+1;localStorage.setItem(k,JSON.stringify(s))
+ }
+}
+buildOps()
+if(!studio&&!archiveConfig){
+ window.addEventListener('storage',e=>{if(e.key===opsKey+'.live')location.reload()})
+ const now=Date.now()
+ for(const item of Object.values(liveBundle.items||{}))for(const date of [item.start,item.end]){
+  const ms=Date.parse(date)-now
+  if(ms>0)setTimeout(()=>location.reload(),Math.min(ms+200,2147483647))
+ }
+}
+
 const key='dm-site-review-v1'
 let store={rows:[],leads:[]},role=cfg.role||'编辑',route='',working,filter='',state='',back='',timer
 function read(){if(offline){try{return JSON.parse(localStorage.getItem(key))||{rows:initial(),leads:[]}}catch{return {rows:initial(),leads:[]}}}return cfg.data}
 store=read()
-const list=()=>order(store.rows),row=id=>store.rows.find(r=>r.id===id)
+const list=()=>ops.articles.slice().sort((a,b)=>b.date.localeCompare(a.date)||a.sort-b.sort),row=id=>store.rows.find(r=>r.id===id)
 const options=(arr,v)=>arr.map(([k,t])=>`<option value="${esc(k)}"${String(k)===String(v)?' selected':''}>${esc(t)}</option>`).join('')
 const choices=a=>a.map((t,i)=>[i,t])
 function hydrate(root){if(offline)root.querySelectorAll('img[src^="/art/"]').forEach(im=>{const k=im.getAttribute('src').slice(5);im.dataset.photo=k;im.src=art[k]})}
@@ -2675,11 +2795,11 @@ document.addEventListener('submit',async e=>{
  if(f.id==='bizRequest'){
   if(data.customTerm)data.term=data.customTerm.trim()
   data.note=[data.mode,data.company?.trim(),data.person.trim(),data.qty+' 台 / 套',data.term,data.memo.trim()].filter(Boolean).join(' · ')
-  if(offline&&document.body.classList.contains('public')){
+  if(offline&&!localStorage.getItem(opsKey+'.demo')&&document.body.classList.contains('public')){
    const draft=f.querySelector('.bizDraft')
    const body=['租赁类型　'+data.mode,...(data.company?['企业名称　'+data.company]:[]),'联系人　'+data.person,'联系电话　'+data.phone,'产品类型　'+goods[data.product][1],'设备数量　'+data.qty,'期望租期　'+data.term,'备注　'+data.memo].join('\n')
    draft.querySelector('textarea').value=body
-   draft.querySelector('a').href='mailto:2848821489@qq.com?subject='+encodeURIComponent(data.mode+'需求 · '+goods[data.product][1])+'&body='+encodeURIComponent(body)
+   draft.querySelector('a').href='mailto:'+ops.contact[0].email+'?subject='+encodeURIComponent(data.mode+'需求 · '+goods[data.product][1])+'&body='+encodeURIComponent(body)
    draft.hidden=false;draft.scrollIntoView({block:'nearest'});return
   }
  }
@@ -2688,6 +2808,7 @@ document.addEventListener('submit',async e=>{
  const submit=f.querySelector('.primary');submit.disabled=true
  try{
  if(offline){
+ if(studio)return notify('预览状态不写入询盘')
  const fresh=read(),l=validateLead(data)
  if(l.kind==='活动报名'&&!order(fresh.rows).some(x=>articleLink(x)===l.ref&&x.cat===4&&x.deadline>=today()))throw Error('报名已结束')
  fresh.leads.unshift(l);localStorage.setItem(key,JSON.stringify(fresh));store=fresh
@@ -2718,8 +2839,8 @@ function showAuto(){
  $('.spotlight').classList.toggle('paused',paused)
  clearInterval(rotation)
  if(!paused)rotation=setInterval(()=>{
-  if(!document.hidden&&!modal.open&&!$('.spotlight:hover,.spotlight a:focus-visible')&&$('.spotlight'))changeSlide((posterIndex+1)%3)
- },5600)
+  if(!document.hidden&&!modal.open&&!$('.spotlight:hover,.spotlight a:focus-visible')&&$('.spotlight'))changeSlide((posterIndex+1)%ops.banner.length)
+ },1000*ops.carousel[0].seconds)
 }
 function changeSlide(i){
  posterIndex=i
@@ -2816,7 +2937,7 @@ function initWechat(){
  if(!area)return
  const slot=area.querySelector('.wxSlot'),status=area.querySelector('.wxStatus')
  const storageKey='dm-local-business-wechat'
- let img=offline?(localStorage.getItem(storageKey)||art.wechat):(cfg.hasWechat?'/art/wechat':'')
+ let img=ops.contact[0].qr?art[ops.contact[0].qr]:offline?(localStorage.getItem(storageKey)||art.wechat):(cfg.hasWechat?'/art/wechat':'')
  const draw=()=>{
   if(img){
    slot.innerHTML='<button type="button" aria-label="放大微信二维码"><img alt="商务经理微信二维码"></button>'
@@ -2830,7 +2951,7 @@ function initWechat(){
  }
  draw()
  if(document.body.classList.contains('public')){
-  if(!img)area.innerHTML='<a class="green" href="tel:4009961833">电话联系商务经理</a>'
+  if(!img)area.innerHTML='<a class="green" href="tel:'+ops.contact[0].phone.replace(/\D/g,'')+'">电话联系商务经理</a>'
   return
  }
  const input=document.createElement('input')
@@ -2922,13 +3043,22 @@ function initMerchant(){
   form.elements.person.focus({preventScroll:true})
  })
  const draft=form.querySelector('.mailDraft')
+ if(!studio&&localStorage.getItem(opsKey+'.demo')){
+  form.querySelector('h3').textContent='商家入驻咨询'
+  form.querySelector('small').textContent='演示模式，仅保存到本机后台，请使用测试资料。'
+  form.querySelector('button').textContent='登记入驻意向'
+ }
  form.oninput=()=>draft.hidden=true
  form.onsubmit=e=>{
   e.preventDefault()
   const d=Object.fromEntries(new FormData(form))
+  if(!studio&&localStorage.getItem(opsKey+'.demo')){
+    const fresh=read();fresh.leads.unshift({date:today(),kind:'商家入驻',ref:'/join',product:0,phone:d.phone,note:[d.person,d.sector,d.city].join(' · ')})
+    localStorage.setItem(key,JSON.stringify(fresh));notify('已登记本机演示招商意向');form.reset();return
+  }
   const message=['您好，我想咨询雕马快租商家入驻。','联系人　'+d.person.trim(),'联系电话　'+d.phone,'主营品类　'+d.sector,'所在地区　'+d.city.trim()].join('\n')
   draft.querySelector('textarea').value=message
-  draft.querySelector('a').href='mailto:2848821489@qq.com?subject='+encodeURIComponent('商家入驻咨询 · '+d.sector)+'&body='+encodeURIComponent(message)
+  draft.querySelector('a').href='mailto:'+ops.contact[0].email+'?subject='+encodeURIComponent('商家入驻咨询 · '+d.sector)+'&body='+encodeURIComponent(message)
   draft.hidden=false;draft.scrollIntoView({block:'nearest'})
  }
 }
@@ -2936,7 +3066,7 @@ function initMerchant(){
 function initBusinessRequest(){
  const f=$('#bizRequest')
  if(!f)return
- const mail=offline&&document.body.classList.contains('public')
+ const mail=offline&&!localStorage.getItem(opsKey+'.demo')&&document.body.classList.contains('public')
  const draft=f.querySelector('.bizDraft')
  if(mail){
   f.querySelector('button').textContent='生成租赁需求邮件'
@@ -2959,7 +3089,7 @@ function initBusinessRequest(){
   const i=rentalModes.findIndex(([name])=>name===mode.value)
   tabs.forEach((t,n)=>t.setAttribute('aria-pressed',String(i===n)))
   document.querySelectorAll('[data-scenes]').forEach((panel,n)=>panel.hidden=n!==i)
-  product.value=products[mode.value]??sceneGroups[i][0][0]
+  product.value=products[mode.value]??sceneGroups[i][0]?.[0]??4
  }
  product.onchange=()=>{products[mode.value]=product.value;sceneHint();draft.hidden=true}
  const selectGroup=(i,id)=>{
@@ -2996,6 +3126,7 @@ function initBusinessRequest(){
  if(['business','rental'].includes(request))requestAnimationFrame(show)
 }
 function initShop(){
+ queueMicrotask(opsPage)
  initBusinessRequest()
  initMerchant()
  if($('#memberCenter'))mountMember()
@@ -3026,7 +3157,8 @@ if(pub)window.addEventListener('pageshow',e=>{
 })
 if(pub)window.addEventListener('popstate',()=>{if(location.pathname.startsWith('/catalog'))go(location.pathname+location.search,true)})
 
-if(offline){
+if(studio==='preview'){document.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();notify('预览仅用于核对展示，不会提交数据')},true)}
+if(offline&&studio==='seed'){}else if(offline){
  const loadPage=()=>{store=read();let dest=location.hash.slice(1)||'/';if(dest===route&&dest.startsWith('/catalog'))return;go(dest.startsWith('/')?dest:'/news')}
  window.addEventListener('hashchange',loadPage);loadPage()
 }else if(desk)work()
