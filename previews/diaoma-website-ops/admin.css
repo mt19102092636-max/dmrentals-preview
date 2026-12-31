@@ -26,3 +26,26 @@ button.sidebtn:hover{filter:none;background:#eff7ff;color:#347be9}
 #editor [data-file="img"]{max-width:100%}
 #editor [data-pic=img]{object-fit:contain}
 #editor input[name=autoplay]{display:inline-block;vertical-align:middle;width:16px;height:16px;accent-color:#36be5b}
+dialog.picker{width:min(1220px,96vw)}
+.picker .popFoot{justify-content:space-between;align-items:center}
+#skuSearch{margin:0 0 16px;gap:14px;flex-wrap:wrap}
+#skuSearch label{display:flex;align-items:center;gap:8px;white-space:nowrap}
+#skuSearch input,#skuSearch select{width:155px;min-width:0}
+#skuResults .scroll{max-height:48vh}
+#skuResults table{min-width:810px}
+#skuResults th{position:sticky;top:0;background:#f4f7fb;z-index:1}
+#skuResults td:first-child{width:32%}
+#skuResults .itemTitle img,#skuBox img{width:58px;height:58px;object-fit:contain}
+#skuBox .itemTitle,#skuBox button{margin-top:10px}
+#skuBox button{display:block;width:100%}
+#skuResults .pager{flex-wrap:wrap;gap:8px}
+#skuResults .pager button{padding:5px 10px;height:30px}
+#guideControls{margin:18px 0}
+.buttonConfig{background:#f7f9fc;border:1px solid #dde6ef;border-radius:6px;margin-top:12px;padding:14px}
+.buttonConfig label{display:block;font-size:13px;margin-top:10px}
+.buttonConfig .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.buttonConfig input,.buttonConfig select{display:block;width:100%;min-width:0;margin-top:6px}
+.buttonConfig .danger{margin-left:12px}
+#skuResults .pager button.primary{background:#34bd58;color:#fff}
+.stepsEditor summary{cursor:pointer;color:#248642;font-size:14px;font-weight:600}
+.stepsEditor textarea{width:100%;margin-top:6px}

@@ -44,6 +44,7 @@ function load(){
   for(const record of Object.values(data.records))if(record.stage!=='待审核')delete record.stage
   for(const k of ['profile','culture','legal','footer','guide','topic'])for(const v of seed.defaults[k]){
    const r=data.records[v.id]??={id:v.id,live:v,history:[]}
+   if(k==='guide')for(const d of [r.live,r.draft,r.old,...r.history.map(h=>h.value)])if(d&&!d.buttons){d.buttons=v.buttons;if(d.body===v.legacy){d.body=v.body;d.steps=v.steps}}
    if(k==='footer')for(const d of [r.live,r.draft,r.old])if(d)d.column??=v.column
   }
   return data
@@ -127,13 +128,16 @@ const fieldList=k=>[...modules[k][2].split(' '),...(!fixed.includes(k)?['sort','
 const iconModules=['benefit','category','topic','support','mode']
 function defaultIcon(d){return kind(d.id)==='benefit'?seed.art['benefitIcon'+(+d.id.split('-')[1]||0)]:''}
 function field(k,key,v){
+ if(key==='sku')return skuField(v)
+ if(k==='guide'&&key==='body')return '<label class="field"><em>* </em>详细内容<textarea name="body" required rows="6" maxlength="15000">'+esc(v)+'</textarea></label>'+stepFields(working.data.steps)+buttonFields(working.data.buttons)
+ if(k==='guide'&&key==='title'&&working.data.anchor==='bottom')return '<input name="title" type="hidden" value="页底操作区">'
  if(key==='autoplay')return '<label class="field"><input type="checkbox" name="autoplay" '+(v===false?'':'checked')+'> 自动轮播</label>'
  const iconField=iconModules.includes(k)&&key==='img'
  if(iconField&&k==='benefit'&&!v)v=defaultIcon(working.data)?'benefitIcon'+(+working.data.id.split('-')[1]||0):''
 
  if(k==="profile"&&working?.data?.id==="profile-3"&&key==="img")return ""
  const optional=iconField||['fastCode','flashCode','mobile','second','other','start','end','qr','seo','keywords','badge','url','deadline','place','top'].includes(key)&&!(k==='topic'&&['second','other'].includes(key))||k==='seo'&&['desc','img'].includes(key)
- const choices={column:['关于我们','租赁指南','售后服务','资质公示'],mode:modes.map((n,i)=>[i,n]),icon:['person','home','pin','renew','box','category','desktop','notebook','cameraBag','live','mobile','tablet','printer','robot','desk','game','bag','cart','doc','search','chat','edit','phone','check','shield','panel'],sku:seed.products,product:seed.goods.map((t,i)=>[i,t]),cat:rows('channel').map(r=>[r.live.code,r.live.title]),anchor:rows('guide').map(r=>[r.live.anchor,r.live.title])}
+ const choices={column:['关于我们','租赁指南','售后服务','资质公示'],mode:modes.map((n,i)=>[i,n]),icon:['person','home','pin','renew','box','category','desktop','notebook','cameraBag','live','mobile','tablet','printer','robot','desk','game','bag','cart','doc','search','chat','edit','phone','check','shield','panel'],sku:seed.products,product:seed.goods.map((t,i)=>[i,t]),cat:rows('channel').map(r=>[r.live.code,r.live.title]),anchor:rows('guide').filter(r=>r.live.anchor!=='bottom').map(r=>[r.live.anchor,r.live.title])}
  const attr='name="'+key+'" '+(optional?'':'required')
  const type=({start:'datetime-local',end:'datetime-local',date:'date',deadline:'date',seconds:'number',sort:'number',email:'email',url:'url'})[key]||'text'
  let ctrl
@@ -158,9 +162,21 @@ function getDraft(){
   if(!e)continue
   d[key]=['top','autoplay'].includes(key)?e.checked:['seconds','product','sort','cat','mode'].includes(key)?Number(e.value):e.value.trim()
  }
+ if(working.k==='guide'){
+  d.buttons=readButtons()
+  d.steps=[...f.querySelectorAll('.stepFields')].map(el=>[el.querySelector('input').value.trim(),el.querySelector('textarea').value.trim()])
+ }
  return d
 }
 function check(d,k){
+ if(k==='pick'&&!seed.items.some(p=>p.id===d.sku))throw Error('请先选择商品')
+ if(k==='guide'&&d.steps?.some(a=>a.some(v=>!v)))throw Error('请补全每一步的标题和说明')
+ if(k==='guide')for(const b of d.buttons||[]){
+  if(!b.label)throw Error('请填写按钮文字')
+  if(b.type==='page'&&!/^\/(?![\/\\])[^\s]*$/.test(b.target))throw Error('请选择站内页面')
+  if(b.type==='web'&&!/^https:\/\/[^\s]+$/.test(b.target))throw Error('请填写 HTTPS 链接')
+  if(b.type==='phone'&&!/^[0-9 -]{6,22}$/.test(b.target))throw Error('请填写联系电话')
+ }
  if(k==='topic'&&(!d.second||!d.other))throw Error('请补充第二按钮文字和链接')
  if(k==='carousel'&&(!Number.isFinite(d.seconds)||d.seconds<2||d.seconds>60))throw Error('切换间隔请填写 2 至 60 秒')
  for(const key of ['path','other','url'])if(d[key]&&!(k==='topic'&&/^(tel:[0-9-]+|mailto:[^\s<>]+)$/.test(d[key]))&&!/^(\/[^\\/]|\/$|https:\/\/[^\s]+)/.test(d[key]))throw Error('请使用站内路径或 HTTPS 链接')
@@ -180,6 +196,7 @@ function preview(){
  if(!working||!$('#frame'))return
  const d=$('#editor')?getDraft():working.data,k=working.k
  try{
+  if(k==='pick'&&!d.sku)throw Error('请选择关联商品')
   if(!d.title&&!d.sku)throw Error('请先补充标题或商品')
   if(k==='news'&&(!d.body||!d.date))throw Error('请补充正文和日期')
   check({...d,end:''},k)
@@ -192,15 +209,17 @@ function editor(r,view=false,version=null){
  const k=kind(r.id),d=version||active(r)
  working={data:{...d,id:r.id},k,r}
  const footer=version?btn('close','关闭','plain'):view?btn('close','关闭','plain')+(state(r)==='待审核'&&canReview()?btn('reject:'+r.id,'退回修改','plain')+btn('approve:'+r.id,'通过并发布','primary'):editOK(k)&&state(r)!=='待审核'?btn('edit:'+r.id,'编辑','primary'):''):btn('close','取消','plain')+btn('draft','暂存修改','secondary')+btn('send','提交审核','primary')
- const summary=fieldList(k).filter(a=>d[a]!==''&&d[a]!=null).map(a=>'<div class="field"><small>'+labels[a]+'</small><div style="overflow-wrap:anywhere;white-space:pre-line">'+esc(({product:seed.goods[d.product],mode:modes[d.mode],sku:name(d),autoplay:d.autoplay===false?'关闭':'开启',top:d.top?'是':'否'})[a]??d[a])+'</div></div>').join('')
+ const summary=(k==='guide'?(d.buttons||[]).map(b=>'<p>'+esc(b.label)+' · '+esc(types[b.type])+' · '+esc(b.target)+'</p>').join(''):'')+fieldList(k).filter(a=>d[a]!==''&&d[a]!=null).map(a=>'<div class="field"><small>'+labels[a]+'</small><div style="overflow-wrap:anywhere;white-space:pre-line">'+esc(({product:seed.goods[d.product],mode:modes[d.mode],sku:name(d),autoplay:d.autoplay===false?'关闭':'开启',top:d.top?'是':'否'})[a]??d[a])+'</div></div>').join('')
  modal(pop,(version?'历史版本':view?'内容预览':db.records[r.id]?'编辑':'新增')+' · '+names[k],'<div class="layout">'+(view?'<div class="editor">'+tag(state(r))+'<div class="hint">'+esc(name(d)||'')+'</div>'+summary+'</div>':'<form id="editor" class="editor">'+(r.reason?'<div class="hint">'+esc(r.reason)+'</div>':'')+fieldList(k).map(key=>field(k,key,d[key])).join('')+'<datalist id="destinations">'+seed.paths.map(p=>'<option value="'+esc(p)+'">').join('')+'</datalist></form>')+stage()+'</div>',footer,'big')
  preview()
 }
 function saveDraft(send){
  const {r,k}=working,f=$('#editor'),d=getDraft()
  if(!editOK(k))return
+ if(send&&f.querySelector('details :invalid'))f.querySelector('details').open=true
  if(send&&!f.reportValidity())return
- if(!d.title&&!d.sku)throw Error('请填写标题或选择商品')
+ if(k==='pick'&&!d.sku)throw Error('请选择关联商品')
+  if(!d.title&&!d.sku)throw Error('请填写标题或选择商品')
  if(send){
   for(const e of f.elements)if(e.required&&!e.value.trim()){e.focus();throw Error('请完整填写必填项')}
   check(d,k)
@@ -221,7 +240,7 @@ function publish(r,hide){
  persist(hide?'下架':r.before?'定时发布':'审核发布',name(d),true)
 }
 function fresh(){
- const id=cur+'-'+uid(),data={id,title:'',sort:10+Math.max(0,...rows(cur).map(r=>+active(r).sort||0)),date:now().slice(0,10),cat:1,mode:0,product:0,img:iconModules.includes(cur)?'':'hero',source:'雕马快租',path:'/catalog',icon:'chat',anchor:'flow',sku:cur==='pick'?seed.products[0][0]:undefined}
+ const id=cur+'-'+uid(),data={id,title:'',sort:10+Math.max(0,...rows(cur).map(r=>+active(r).sort||0)),date:now().slice(0,10),cat:1,mode:0,product:0,img:iconModules.includes(cur)?'':'hero',source:'雕马快租',path:'/catalog',icon:'chat',anchor:'flow',sku:cur==='pick'?'':undefined}
  if(cur==='news')data.slug=id
  editor({id,history:[],draft:data,stage:''})
 }
@@ -293,6 +312,11 @@ async function exportSite(){
 function act(action){
  const [op,id,n]=action.split(':'),r=db.records[id],k=kind(id||''),d=r&&active(r)
  switch(op){
+ case 'chooseSku':openPicker();break
+ case 'takeSku':$('#skuBox').outerHTML=skuField(id);box.close();preview();break
+ case 'skuPage':showGoods(+id);break
+ case 'skuReset':$('#skuSearch').reset();showGoods(1);break
+ case 'guideAdd':case 'guideRemove':case 'guideUp':updateButtons(op,+id);break
  case 'toggle':document.body.classList.toggle('collapsed');break
  case 'group':opened.has(+id)?opened.delete(+id):opened.add(+id);shell();break
  case 'go':go(id);break
@@ -342,7 +366,7 @@ function act(action){
  }
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)try{Promise.resolve(act(b.dataset.do)).catch(e=>notify(e.message))}catch(e){notify(e.message)}})
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='query'){q=e.target.elements.q.value.trim();status=e.target.elements.filter?.value??status;page=1;render()}})
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='skuSearch')showGoods(1);if(e.target.id==='query'){q=e.target.elements.q.value.trim();status=e.target.elements.filter?.value??status;page=1;render()}})
 document.addEventListener('input',e=>{
  if(!e.target.closest('#editor')||e.target.type==='file')return
  const t=e.target,pic=document.querySelector('[data-pic="'+t.name+'"]')
@@ -351,6 +375,8 @@ document.addEventListener('input',e=>{
 })
 document.addEventListener('change',e=>{
  if(e.target.id==='role'){actor=Number(e.target.value);role=db.users[actor].role;render();notify('已切换至'+roles[role])}
+ if(e.target.id==='skuSize'){skuSize=+e.target.value;showGoods(1)}
+ if(e.target.matches('[data-type]'))updateButtons('type',+e.target.dataset.type)
  if(e.target.id==='limit'){limit=Number(e.target.value);page=1;render()}
  if(e.target.dataset.file)upload(e.target).catch(e=>notify(e.message))
 })
@@ -366,3 +392,47 @@ $('#source').onload=()=>{
  }catch(e){$('#page').innerHTML='<div class="panel">官网配置尚未加载，请刷新页面重试。</div>';console.error(e)}
 }
 $('#source').src=site+'?studio=seed'
+function stepFields(steps=[]){
+ return steps.length?'<details class="stepsEditor"><summary>编辑租赁步骤（'+steps.length+' 步）</summary>'+steps.map(([t,p],i)=>'<section class="stepFields buttonConfig"><label>第 '+(i+1)+' 步<input required value="'+esc(t)+'"></label><label>步骤说明<textarea rows="3" required>'+esc(p)+'</textarea></label></section>').join('')+'</details>':''
+}
+const types={page:'站内页面',register:'注册弹窗',login:'登录弹窗',phone:'拨打电话',web:'外部网址'}
+function buttonFields(list=[]){
+ return '<div id="guideControls"><div class="flex"><b>操作按钮</b>'+(list.length<4?btn('guideAdd','＋ 添加按钮','secondary'):'')+'</div>'+list.map((b,i)=>{
+ const target=b.type==='page'?'<select required data-target>'+select([...new Set([...seed.paths.filter(p=>p.startsWith('/')),b.target].filter(Boolean))].map(p=>[p,(seed.defaults.nav.concat(seed.defaults.footer).find(n=>n.path===p)?.title||seed.items.find(n=>'/product/'+n.id===p)?.title||'')+' '+p]),b.target)+'</select>':['web','phone'].includes(b.type)?'<input required data-target value="'+esc(b.target)+'" placeholder="'+(b.type==='phone'?'联系电话':'https://')+'">':''
+ return '<section class="buttonConfig"><div class="flex"><b>按钮 '+(i+1)+'</b><span>'+(i?btn('guideUp:'+i,'上移'):'')+btn('guideRemove:'+i,'删除','danger')+'</span></div><label>按钮文字<input data-label maxlength="24" required value="'+esc(b.label)+'"></label><div class="pair"><label>样式<select data-style>'+select([['primary','实心按钮'],['secondary','描边按钮'],['green','文字链接']],b.style)+'</select></label><label>点击动作<select data-type="'+i+'">'+select(Object.entries(types),b.type)+'</select></label></div>'+(target?'<label>跳转目标'+target+'</label>':'')+'</section>'
+ }).join('')+'</div>'
+}
+function readButtons(){
+ return [...document.querySelectorAll('#guideControls section')].map(s=>({label:s.querySelector('[data-label]').value.trim(),style:s.querySelector('[data-style]').value,type:s.querySelector('[data-type]').value,target:s.querySelector('[data-target]')?.value.trim()||''}))
+}
+function updateButtons(op,i){
+ const a=readButtons()
+ if(op==='guideAdd'&&a.length<4)a.push({label:'',type:'page',target:'/catalog',style:'primary'})
+ if(op==='guideRemove')a.splice(i,1)
+ if(op==='guideUp')[a[i-1],a[i]]=[a[i],a[i-1]]
+ if(op==='type')a[i].target=a[i].type==='page'?'/catalog':a[i].type==='phone'?seed.defaults.contact[0].phone:''
+ $('#guideControls').outerHTML=buttonFields(a)
+ if(op==='guideAdd')$('#guideControls section:last-child input').focus()
+ preview()
+}
+let skuSize=5
+function skuInfo(p){
+ return '<div class="itemTitle"><img alt="" src="'+esc(seed.art[p.img])+'"><div><b>'+esc(p.title)+'</b><small>商品 ID　'+esc(p.num)+'</small><small>店铺　'+esc(p.store)+'</small></div></div>'
+}
+function skuField(id){
+ const p=seed.items.find(x=>x.id===id)
+ return '<div id="skuBox" class="field"><em>* </em>关联商城商品<input type="hidden" name="sku" value="'+esc(id)+'">'+(p?skuInfo(p):'')+btn('chooseSku',p?'更换商品':'＋ 选择商品','secondary')+'</div>'
+}
+function openPicker(){
+ modal(box,'选择商品','<form id="skuSearch" class="tools"><label>商品名称<input name="title" placeholder="输入商品名称"></label><label>商品 ID<input name="num" placeholder="输入商品 ID"></label><label>店铺名称<input name="store" placeholder="输入店铺名称"></label><label>品类<select name="cat">'+select([['','全部品类'],...new Set(seed.items.map(p=>p.cat))],'')+'</select></label><label>首页推荐<select name="used"><option value="">全部</option><option>已推荐</option><option>未推荐</option></select></label><button class="primary">查询</button>'+btn('skuReset','重置','plain')+'</form><div id="skuResults"></div>','<small>官网商品快照，成色、库存与商城上下架状态暂未接入。</small>'+btn('back','取消','plain'),'picker')
+ showGoods(1)
+}
+function showGoods(pg){
+ const f=Object.fromEntries(new FormData($('#skuSearch')))
+ const used=new Set(rows('pick').filter(r=>r.live&&state(r)!=='已下架').map(r=>r.live.sku))
+ const status=p=>used.has(p.id)?'已推荐':'未推荐'
+ const data=seed.items.filter(p=>['title','num','store'].every(k=>p[k].toLowerCase().includes(f[k].trim().toLowerCase()))&&(!f.cat||f.cat===p.cat)&&(!f.used||status(p)===f.used))
+ const pages=Math.ceil(data.length/skuSize)||1
+ pg=Math.min(pages,Math.max(1,pg))
+ $('#skuResults').innerHTML=table(['商品信息','品类','参考日租金','商品押金','首页推荐','操作'],data.slice((pg-1)*skuSize,pg*skuSize).map(p=>[skuInfo(p),esc(p.cat),esc(p.rate),esc(p.deposit),tag(status(p)),p.id===$('#editor').elements.sku.value?'已选中':btn('takeSku:'+p.id,'选择')]))+'<div class="pager">共 '+data.length+' 条<select id="skuSize">'+select([5,10,20].map(n=>[n,n+' 条/页']),skuSize)+'</select>'+(pg>1?btn('skuPage:'+(pg-1),'上一页'):'')+Array.from({length:pages},(_,j)=>j+1).filter(n=>Math.abs(n-pg)<3||n===1||n===pages).map((n,i,a)=>(i&&n-a[i-1]>1?'…':'')+btn('skuPage:'+n,n,n===pg?'primary':'plain')).join('')+(pg<pages?btn('skuPage:'+(pg+1),'下一页'):'')+'</div>'
+}

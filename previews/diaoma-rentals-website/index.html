@@ -1660,13 +1660,16 @@ function rentalGuide(raw=false){
  ]
  chapters.push(['promise','售后承诺',`<p>租期内遇到设备故障，请先备份重要资料，记录故障现象和设备编号，再联系售后。客服会协助排查，并按合同约定安排维修或换机。</p><p>如需寄回设备，请先与客服确认收件信息、配件清单和运费。请保留快递单号，方便跟进处理进度。</p>${link('/contact','联系售后'+icon('arrow'),'green')}`])
  if(raw)return chapters
- chapters.splice(0,chapters.length,...ops.guide.map(r=>{
- const i=+r.id.split('-')[1];return [r.anchor,esc(r.title),r.body===defaults.guide[i]?.body?chapters[i][2]:'<p>'+esc(r.body).replaceAll('\n','<br>')+'</p>']}))
+ const bottom=ops.guide.find(r=>r.anchor==='bottom')
+ chapters.splice(0,chapters.length,...ops.guide.filter(r=>r!==bottom).map(r=>{
+ const i=+r.id.split('-')[1]
+ if(r.steps?.length)return [r.anchor,esc(r.title),'<p>'+esc(r.body)+'</p><ol class="rentSteps">'+r.steps.map(([title,desc],n)=>'<li><span>0'+(n+1)+'</span><div><b>'+esc(title)+'</b><p>'+esc(desc)+'</p></div></li>').join('')+'</ol>'+guideButtons(r)]
+ const original=chapters[i][2].replace(/<div class="guideActions">.*?<[/]div>|<button.*?<[/]button>|<a class="green" href="[/]contact".*?<[/]a>/g,'')
+ return [r.anchor,esc(r.title),(r.body===defaults.guide[i]?.body?original:'<p>'+esc(r.body).replaceAll('\n','<br>')+'</p>')+guideButtons(r)]}))
  return `<main class="infoPage guidePage rentalHub">${rentalHead('/service')}
  <div class="guideGrid"><nav aria-label="租赁指南目录">${chapters.map(([k,t],i)=>btn('chapter:'+k,t,i?'':'on',i?'':'aria-current="location"')).join('')}</nav>
  <article>${chapters.map(([k,t,body])=>'<section id="guide-'+k+'" tabindex="-1"><h2>'+t+'</h2>'+body+'</section>').join('')}
- <small>配送、押金、退租及售后时效以实际订单和签署的合同为准。</small>
- <div class="guideActions">${link('/contact','联系商务经理','primary')}${link('/faq','查看常见问题 '+icon('arrow'),'green')}</div></article></div></main>`
+ <div id="guide-bottom"><small>${esc(bottom.body)}</small>${guideButtons(bottom)}</div></article></div></main>`
 }
 function wechatPanel(){
  return `<section class="wechatPanel"><div class="wxSlot"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#40c665" d="M4 19a16 14 0 1 1 7 12L5 34l2-7A14 14 0 0 1 4 19"/><path fill="#159b54" stroke="white" stroke-width="2" d="M44 30a13 11 0 1 0-6 9l5 2-1-6Z"/><path stroke="white" stroke-width="3.5" stroke-linecap="round" d="M14 16h.1M25 16h.1M26 28h.1M36 28h.1"/></svg></div><div><b>扫码添加微信</b><small>联系商务经理</small><span class="wxStatus">业务码待上传</span></div></section>`
@@ -2314,7 +2317,19 @@ function buildOps(){
  add('partner',partners(true).map(([img,title])=>({title,img:'partner'+img})))
  add('mode',texts(rentalModes,['title','desc','icon']))
  add('scene',sceneGroups.flatMap((a,mode)=>a.map(([product,img,title,desc])=>({mode,product,img,title,desc}))))
- add('guide',rentalGuide(true).map(([anchor,title,h])=>({anchor,title,body:plain(h.replace(/<\/(p|li|h3)>/g,'$&\n')).trim()})))
+ const guideDefaults={
+ flow:[['查看租赁方案','page','/solution','primary'],['选择设备','page','/catalog','green']],
+ register:[['新用户注册','register','','green']],promise:[['联系售后','page','/contact','green']],
+ bottom:[['联系商务经理','page','/contact','primary'],['查看常见问题','page','/faq','green']]
+ }
+ add('guide',[...rentalGuide(true),['bottom','页底操作区','配送、押金、退租及售后时效以实际订单和签署的合同为准。']].map(([anchor,title,h])=>{
+  const clean=h.replace(/<div class="guideActions">.*?<\/div>|<button.*?<\/button>|<a class="green" href="\/contact".*?<\/a>/g,'')
+  const text=x=>plain(x.replace(/<\/(p|li|h3)>/g,'$&\n')).trim()
+  const node=document.createElement('div');node.innerHTML=clean
+  const steps=anchor==='flow'?[...node.querySelectorAll('li')].map(li=>[li.querySelector('b').textContent,li.querySelector('p').textContent]):[]
+  return {anchor,title,steps,body:steps.length?node.querySelector('p').textContent:text(clean),legacy:text(h),buttons:(guideDefaults[anchor]||[]).map(([label,type,target,style])=>({label,type,target,style}))}
+ }))
+
  add('faq',texts(questions,['title','desc']))
  add('channel',cats.slice(1).map((title,i)=>({title,code:i+1})))
  add('news',initial().map(r=>({...r.live,slug:r.id})))
@@ -2344,7 +2359,11 @@ function buildOps(){
  ],['path','title']).map((v,i)=>({...v,column:['售后服务','关于我们','租赁指南','租赁指南','关于我们','关于我们','关于我们','关于我们','租赁指南','租赁指南','租赁指南','售后服务','售后服务','售后服务','资质公示','资质公示','资质公示'][i]})))
  add('contact',[{title:'客服与商务联系',phone:'400-996-1833',email:'2848821489@qq.com',hours:'工作日 9:00–18:00',qr:''}])
  add('seo',defaults.nav.map(d=>({path:d.path,title:d.title+' · 雕马快租',desc:'',keywords:'',img:''})))
- window.dmBridge={defaults,art,products:shop.inventory.map(p=>[p.id,p.title,p.img]),goods:goods.map(g=>g[1]),paths:[...new Set([...defaults.nav,...defaults.footer].map(d=>d.path).concat('/service',...catalogPaths,...shop.inventory.map(p=>p.path)))]}
+ window.dmBridge={defaults,art,items:shop.inventory.map(p=>{
+ const rates=p.variants.flatMap(v=>v.rates)
+ const range=key=>{const a=rates.map(v=>v[key]).filter(Number.isFinite);return a.length?[...new Set([Math.min(...a),Math.max(...a)])].map(n=>'¥'+(n/100).toFixed(2)).join(' – '):'—'}
+ return {id:p.id,num:String(p.goodId),title:p.title,img:p.img,store:p.merchant.name,cat:p.category.name,rate:range('day'),deposit:range('deposit')}
+ }),products:shop.inventory.map(p=>[p.id,p.title,p.img]),goods:goods.map(g=>g[1]),paths:[...new Set([...defaults.nav,...defaults.footer].map(d=>d.path).concat('/service',...catalogPaths,...shop.inventory.map(p=>p.path)))]}
  const now=Date.now()
  for(const [k,rows] of Object.entries(defaults)){
   const patches=liveBundle.items||{}
@@ -2359,6 +2378,10 @@ function buildOps(){
   for(const key of ['img','mobile','qr','fastCode','flashCode'])if(/^data:image\/(jpeg|png|webp);base64,/.test(item[key]||'')){
    art['ops'+item.id+key]=item[key];item[key]='ops'+item.id+key
   }
+ }
+ for(const r of ops.guide){
+  const v=defaults.guide.find(g=>g.id===r.id)
+  if(v&&!r.buttons){if(r.body===v.legacy){r.body=v.body;r.steps=v.steps};r.buttons=v.buttons}
  }
  if(studio==='seed')return
  for(const r of ops.benefit)r.img=r.img||'benefitIcon'+(Number(r.id.split('-')[1])||0)
@@ -2407,7 +2430,7 @@ function opsPage(){
    if(kind==='banner'){paused=true;showAuto();changeSlide(ops.banner.indexOf(item))}
    if(kind==='scene'||kind==='mode')document.querySelector('[data-scene="'+(item.mode??ops.mode.indexOf(item))+'"]')?.click()
    const selector={benefit:'.six',topic:'.topicGrid',partner:'.alliances',pick:'.featured',faq:'details',policy:'.joinFaq',support:'.joinTools',stage:'.joinFlow',guide:'#guide-'+item.anchor,profile:'#'+brandSectionKey(item),culture:'#culture',legal:'.endQR',footer:'.infoLinks',honor:'.opsHonor'}[kind]
-   if(selector)requestAnimationFrame(()=>{const el=kind==='faq'?document.querySelectorAll('details')[ops.faq.indexOf(item)]:document.querySelector(selector);if(el){if(kind==='faq')el.open=true;el.scrollIntoView({block:'center'})}})
+   if(selector)requestAnimationFrame(()=>{const el=kind==='pick'?document.querySelectorAll('.featured .skuCard')[ops.pick.indexOf(item)]:kind==='faq'?document.querySelectorAll('details')[ops.faq.indexOf(item)]:document.querySelector(selector);if(el){if(kind==='faq')el.open=true;if(kind==='pick')el.style.outline='2px solid #46c762';el.scrollIntoView({block:'center'})}})
   }
  }
  if(!studio&&!archiveConfig&&top===window){
@@ -2485,6 +2508,17 @@ document.addEventListener('click',event=>{
   if(el.dataset.point===selected)el.parentNode.append(el)
  })
 })
+function guideButtons(r){
+ const buttons=(r.buttons||[]).map(b=>{
+ const cls=['primary','secondary','green'].includes(b.style)?b.style:'green'
+ const label=esc(b.label)+(cls==='green'?icon('arrow'):'')
+ if(b.type==='register'||b.type==='login')return btn('account:'+(b.type==='login'?'password':'register'),label,cls)
+ if(b.type==='phone')return link('tel:'+b.target.replace(/[^0-9]/g,''),label,cls)
+ if(b.type==='web'&&/^https:\/\//.test(b.target))return '<a class="'+cls+'" target="_blank" rel="noopener" href="'+esc(b.target)+'">'+label+'</a>'
+ return link(opsLink(b.target),label,cls)
+ }).join('')
+ return buttons?'<div class="guideActions">'+buttons+'</div>':''
+}
 
 const key='dm-site-review-v1'
 let store={rows:[],leads:[]},role=cfg.role||'编辑',route='',working,filter='',state='',back='',timer
