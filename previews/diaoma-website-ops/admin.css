@@ -49,3 +49,113 @@ dialog.picker{width:min(1220px,96vw)}
 #skuResults .pager button.primary{background:#34bd58;color:#fff}
 .stepsEditor summary{cursor:pointer;color:#248642;font-size:14px;font-weight:600}
 .stepsEditor textarea{width:100%;margin-top:6px}
+
+body{--side:184px;--notes:clamp(286px,24vw,395px);--top:58px}
+header{gap:16px;padding:0 18px}
+#side{padding-top:0}.sidebtn{padding:0 15px;height:42px}.sidebtn.sub{padding-left:42px;height:37px}
+#roleDock{padding:15px 12px;border-bottom:1px solid #edf0f5;margin-bottom:6px}
+#roleDock small{display:block;margin:0 0 6px;color:#607088;font-size:12px}
+#roleDock select{width:100%;font-size:13px;background:#f7f9fc;padding:7px}
+main{margin-right:calc(var(--notes) + 9px);min-width:0}
+body.fold main{margin-right:0}
+#crumb{gap:10px;padding:0 14px;font-size:13px;height:auto;min-height:48px;flex-wrap:wrap}
+#crumb button{font-size:13px}
+#page{padding:14px}.panel{padding:18px}
+#page .tools{padding:13px;gap:9px}
+#page .tools input{min-width:110px;max-width:100%}
+#page .tabs{gap:16px}.tabs button{white-space:nowrap}
+#page table{min-width:690px}
+#page .flex{flex-wrap:wrap}
+main{container:desk/inline-size}
+@container desk (max-width:940px){#page .quick{grid-template-columns:repeat(3,1fr)}#page .metrics{grid-template-columns:repeat(2,1fr)}#page .dash{grid-template-columns:1fr}#page .hero{padding:18px}#page .tools{flex-wrap:wrap}}
+@container desk (max-width:735px){#page .panel{padding:12px}#page .flex{gap:6px}#page .headHint{font-size:12px}#page table{font-size:12px;min-width:610px}#page td,#page th{padding:10px 7px}#page .buttons{min-width:82px}#page .tabs{gap:11px}}
+.prototype-prd,.modal-context-prd{background:white;min-width:0;overflow:auto;overscroll-behavior:contain;color:#425268;font-size:13px;line-height:1.8;overflow-wrap:anywhere}
+.prototype-prd{position:fixed;inset:var(--top) 0 0 auto;width:var(--notes);border-left:1px solid #e2e8ef}
+.prdTop{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:white;border-bottom:1px solid #e7ecf2;padding:14px 17px;z-index:2;font-size:15px;color:#26384c}
+.prdTop button{font-size:12px;color:#536884}
+.prdBody{padding:16px 18px 40px}
+.prdBody h2{font-size:18px;line-height:1.5;color:#1f2e43;margin-bottom:6px}
+.prdBody h3{font-size:14px;margin:20px 0 8px;color:#21334a;display:flex;align-items:center;gap:8px}
+.prdBody h3:before{content:'';display:block;width:3px;height:14px;background:#41c66a;border-radius:2px}
+.prdBody p{margin:0 0 9px}
+.prdBody b{color:#28374c;margin-right:7px}
+.prdBody details{margin:16px 0 0;border-top:1px solid #e8eef3;padding-top:12px}
+.prdBody summary{font-weight:600;margin-bottom:8px}
+.prdBody .context{font-size:12px;color:#6b7c93;margin-bottom:10px}
+#splitPRD{position:fixed;top:var(--top);bottom:0;right:var(--notes);width:9px;cursor:col-resize;touch-action:none;display:grid;place-items:center}
+#splitPRD:before{content:'';width:3px;height:52px;border-radius:4px;background:#bdc9d9}
+#splitPRD:hover:before,#splitPRD:focus-visible:before{background:#35b94a}
+.fold #splitPRD,.fold #pageNotes,#openNotes{display:none}
+.fold #openNotes{display:inline-block}
+body.resizing{user-select:none;cursor:col-resize}
+dialog.reviewed[open]{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,23vw,370px);gap:12px;align-items:start;overflow:hidden;width:min(1130px,97vw);background:transparent;box-shadow:none;border-radius:0}
+dialog.reviewed.big,dialog.reviewed.picker{width:min(1900px,97vw)}
+dialog.reviewed.small{width:min(890px,96vw)}
+.reviewCard,.modal-context-prd{border-radius:10px;max-height:93vh;background:white}
+.reviewCard{min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.big .reviewCard{height:93vh}
+.modal-context-prd{height:fit-content}
+.modal-context-prd .prdTop{padding:15px 16px}
+.reviewCard .popHead{justify-content:space-between;padding:14px 16px}
+.reviewCard .popFoot{padding:12px 16px;flex-wrap:wrap}
+.reviewCard .layout{grid-template-columns:min(320px,42%) minmax(0,1fr)}
+.reviewCard .editor{padding:16px}
+.reviewCard .stage .row{flex-wrap:wrap;gap:6px;padding:9px}
+.reviewCard .stage .row button{padding:5px 8px}
+.picker .scroll{min-height:126px}
+.picker #skuSearch{padding:12px;gap:10px}
+.picker #skuSearch input,.picker #skuSearch select{width:129px}
+.picker .content{padding:12px}
+#skuBox .change-tag{margin-left:5px}
+.reviewed.prdOff[open]{grid-template-columns:1fr}
+.reviewed.prdOff .modal-context-prd{display:none}
+.popHead .reviewToggle{font-size:12px;margin-left:auto;white-space:nowrap}
+@media(max-width:1190px){header nav{display:none}body{--side:161px}#page{padding:9px}.sidebtn.sub{padding-left:35px}.reviewCard .editor{padding:12px}}
+@media(max-width:1000px){
+ main{margin-right:0}#splitPRD{display:none}.prototype-prd{position:static;width:auto;margin:8px 12px 24px var(--side);border-radius:10px}.collapsed .prototype-prd{margin-left:12px}
+ dialog.reviewed[open]{display:block;overflow:auto;max-height:95vh;height:auto}.modal-context-prd{margin-top:10px;max-height:none}.reviewCard,.big .reviewCard{max-height:84vh}.big .reviewCard{height:84vh}
+}
+@media(max-width:800px){.prototype-prd{margin:12px}#roleDock{padding:9px}#page .panel{padding:10px}#crumb{font-size:12px;gap:6px;padding:6px 9px}#crumb button{font-size:12px;padding:5px}
+#page .metrics{gap:8px}header{gap:8px;padding:0 10px}header strong{font-size:12px}.reviewCard .popFoot{gap:6px;padding:9px}.reviewCard .popHead{gap:6px;padding:10px}.reviewCard .popHead h2{font-size:14px}.reviewCard .popHead .change-tag{font-size:10px}
+.picker #skuSearch label{flex:1 1 190px;justify-content:space-between}.picker #skuSearch input,.picker #skuSearch select{width:65%}.picker #skuResults .scroll{max-height:36vh}
+}
+/* Embed these review annotations in the prototype's existing style block. */
+.change-tag {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  padding: 2px 7px;
+  border: 1px solid #efaa9c;
+  border-radius: 4px;
+  background: #fff0eb;
+  color: #b42318;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.change-tag.adjusted {
+  border-color: #e4c576;
+  background: #fff7df;
+  color: #865b00;
+}
+button .change-tag,
+h1 .change-tag,
+h2 .change-tag {
+  margin-left: 7px;
+}
+.prototype-prd .prd-key,
+.modal-context-prd .prd-key {
+  color: #c62828;
+  font-weight: 700;
+}
+#page .scroll,#skuResults .scroll{isolation:isolate}
+#page table :is(td,th):last-child,#skuResults table :is(td,th):last-child{position:sticky;right:0;background:white;box-shadow:-4px 0 6px #27385808}
+#page table th:last-child,#skuResults table th:last-child{background:#f5f7fb;z-index:2}
+#skuResults table td:last-child{min-width:62px}
+#page .scroll:has(.buttons) td:last-child{max-width:168px}
+@media(max-width:800px){#page table :is(td,th):last-child{position:static}#page .tools input{min-width:0}.reviewCard .stage .row{padding:6px}.reviewCard .stage .row button{padding:4px 6px}}
+header .avatar{margin:0}
+#roleDock select{font-size:12px}
+#page .pager{flex-wrap:wrap}
+@media(min-width:1001px) and (max-width:1220px){#page table{min-width:560px!important}#page td .itemTitle img{width:38px;height:38px}#page th,#page td{font-size:12px}#page td small{font-size:12px}}

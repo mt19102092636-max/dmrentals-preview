@@ -1,6 +1,6 @@
 {
   "repository": "mt19102092636-max/dmrentals-preview",
-  "updatedAt": "2026-12-31T11:17:10+08:00",
+  "updatedAt": "2026-12-31T15:15:06+08:00",
   "sites": [
     {
       "slug": "butler-customer-drop-pool",
@@ -125,9 +125,9 @@
     {
       "slug": "diaoma-website-ops",
       "name": "雕马快租 · 官网运营管理后台",
-      "summary": "通过弹窗筛选推荐商品，配置服务流程、按钮及跳转动作，体验预览与审核发布。",
+      "summary": "三栏交互评审版，按角色体验选品、服务流程、审核发布与官网联动，随页面和弹窗查看逐字段 PRD。",
       "path": "previews/diaoma-website-ops/",
-      "updatedAt": "2026-12-31T11:17:10+08:00",
+      "updatedAt": "2026-12-31T15:15:06+08:00",
       "createdAt": "2026-12-30T15:31:08+08:00"
     },
     {
